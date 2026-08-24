@@ -18,7 +18,7 @@ interface Pagination {
   to: number | null;
 }
 
-export function useCrud<T extends { id: number }>({ endpoint, perPage = 15 }: UseCrudOptions) {
+export function useCrud<T extends { id: number }>({ endpoint, perPage = 10 }: UseCrudOptions) {
   const [data, setData] = useState<T[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [isLoading, setIsLoading] = useState(true);

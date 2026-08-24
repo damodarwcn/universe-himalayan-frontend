@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Saira, Roboto } from "next/font/google";
 import { AuthProvider } from "@/lib/auth-context";
+import { WishlistProvider } from "@/lib/wishlist-context";
+import { getGlobalLayoutData } from "@/lib/server-api";
+import { PublicShell } from "@/components/layout/public-shell";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -14,18 +17,54 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const saira = Saira({
+  variable: "--font-saira",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+});
+
+const roboto = Roboto({
+  variable: "--font-roboto",
+  subsets: ["latin"],
+  weight: ["400", "500", "700", "900"],
+});
+
 export const metadata: Metadata = {
-  title: "Travel Admin Panel",
-  description: "Admin panel for managing travel platform",
+  title: "Universe Himalayan Treks | Adventure Beyond the Ordinary",
+  description: "Specialized in Himalayan Trekking, Peak Climbing, and Tailor-Made Expeditions across Nepal.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const layoutData = await getGlobalLayoutData();
+
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${saira.variable} ${roboto.variable}`}
+    >
+      <head>
+        {/* Clash Display from Fontshare */}
+        <link
+          href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="min-h-screen bg-white text-gray-900 antialiased">
         <AuthProvider>
-          {children}
-          <Toaster position="top-right" richColors />
+          <WishlistProvider>
+            <PublicShell
+              settings={layoutData.settings}
+              headerMenu={layoutData.headerMenu}
+              footerMenu={layoutData.footerMenu}
+            >
+              {children}
+            </PublicShell>
+            <Toaster position="top-right" richColors />
+          </WishlistProvider>
         </AuthProvider>
       </body>
     </html>

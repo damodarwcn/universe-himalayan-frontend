@@ -7,7 +7,7 @@ import { CrudModal } from "@/components/admin/crud-modal";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { TextEditor } from "@/components/admin/text-editor";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -100,8 +100,7 @@ export default function FaqsPage() {
           <Input value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} placeholder="FAQ question" />
         </div>
         <div className="space-y-2">
-          <Label>Answer *</Label>
-          <Textarea value={form.answer} onChange={(e) => setForm({ ...form, answer: e.target.value })} placeholder="FAQ answer" rows={6} />
+          <TextEditor value={form.answer} onChange={(v) => setForm({ ...form, answer: v })} label="Answer *" placeholder="Write FAQ answer..." minHeight="150px" />
         </div>
         <div className="space-y-2">
           <Label>Sort Order</Label>

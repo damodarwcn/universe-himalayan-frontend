@@ -5,13 +5,15 @@ import { useCrud } from "@/hooks/use-crud";
 import { DataTable } from "@/components/admin/data-table";
 import { CrudModal } from "@/components/admin/crud-modal";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 interface Country {
@@ -23,10 +25,14 @@ interface Country {
   iso_code: string | null;
   is_active: boolean;
   sort_order: number;
+  seo_title: string | null;
+  seo_description: string | null;
+  seo_keywords: string | null;
+  seo_og_image: string | null;
 }
 
 export default function CountriesPage() {
-  const { data, pagination, isLoading, isSubmitting, search, page, setPage, handleSearch, fetchData, create, update, remove } =
+  const { data, pagination, isSubmitting, page, setPage, handleSearch, fetchData, create, update, remove } =
     useCrud<Country>({ endpoint: "/admin/countries" });
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -39,6 +45,11 @@ export default function CountriesPage() {
     iso_code: "",
     is_active: true,
     sort_order: 0,
+    image: null as string | null,
+    seo_title: "",
+    seo_description: "",
+    seo_keywords: "",
+    seo_og_image: null as string | null,
   });
 
   useEffect(() => {
@@ -49,27 +60,21 @@ export default function CountriesPage() {
         iso_code: editingItem.iso_code || "",
         is_active: editingItem.is_active,
         sort_order: editingItem.sort_order || 0,
+        image: editingItem.image || null,
+        seo_title: editingItem.seo_title || "",
+        seo_description: editingItem.seo_description || "",
+        seo_keywords: editingItem.seo_keywords || "",
+        seo_og_image: editingItem.seo_og_image || null,
       });
     } else {
-      setForm({ name: "", description: "", iso_code: "", is_active: true, sort_order: 0 });
+      setForm({ name: "", description: "", iso_code: "", is_active: true, sort_order: 0, image: null, seo_title: "", seo_description: "", seo_keywords: "", seo_og_image: null });
     }
   }, [editingItem]);
 
   const handleSubmit = async () => {
-    if (!form.name.trim()) {
-      toast.error("Country name is required");
-      return;
-    }
-    let success: boolean;
-    if (editingItem) {
-      success = await update(editingItem.id, form);
-    } else {
-      success = await create(form);
-    }
-    if (success) {
-      setModalOpen(false);
-      setEditingItem(null);
-    }
+    if (!form.name.trim()) { toast.error("Country name is required"); return; }
+    const success = editingItem ? await update(editingItem.id, form) : await create(form);
+    if (success) { setModalOpen(false); setEditingItem(null); }
   };
 
   const handleDelete = async () => {
@@ -83,7 +88,16 @@ export default function CountriesPage() {
       key: "name",
       label: "Name",
       render: (item: Country) => (
-        <span className="font-medium text-gray-900">{item.name}</span>
+        <div className="flex items-center gap-3">
+          {item.image ? (
+            <img src={item.image} alt={item.name} className="h-8 w-8 rounded-[2px] object-cover" />
+          ) : (
+            <div className="h-8 w-8 rounded-[2px] bg-gray-100 flex items-center justify-center">
+              <span className="text-xs text-gray-400">No img</span>
+            </div>
+          )}
+          <span className="font-medium text-gray-900">{item.name}</span>
+        </div>
       ),
     },
     { key: "iso_code", label: "ISO Code", render: (item: Country) => item.iso_code || "-" },
@@ -124,10 +138,7 @@ export default function CountriesPage() {
         onPageChange={setPage}
         onSearch={handleSearch}
         searchPlaceholder="Search countries..."
-        onEdit={(item) => {
-          setEditingItem(item);
-          setModalOpen(true);
-        }}
+        onEdit={(item) => { setEditingItem(item); setModalOpen(true); }}
         onDelete={setDeleteItem}
       />
 
@@ -138,52 +149,54 @@ export default function CountriesPage() {
         onSubmit={handleSubmit}
         isLoading={isSubmitting}
         submitText={editingItem ? "Update" : "Create"}
+        width="max-w-2xl"
       >
-        <div className="space-y-2">
-          <Label htmlFor="name">Name *</Label>
-          <Input
-            id="name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Country name"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="iso_code">ISO Code</Label>
-          <Input
-            id="iso_code"
-            value={form.iso_code}
-            onChange={(e) => setForm({ ...form, iso_code: e.target.value })}
-            placeholder="US"
-            maxLength={10}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="description">Description</Label>
-          <Textarea
-            id="description"
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Country description"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="sort_order">Sort Order</Label>
-          <Input
-            id="sort_order"
-            type="number"
-            value={form.sort_order}
-            onChange={(e) => setForm({ ...form, sort_order: parseInt(e.target.value) || 0 })}
-          />
-        </div>
-        <div className="flex items-center justify-between">
-          <Label htmlFor="is_active">Active</Label>
-          <Switch
-            id="is_active"
-            checked={form.is_active}
-            onCheckedChange={(checked) => setForm({ ...form, is_active: checked })}
-          />
-        </div>
+        <Tabs defaultValue="info">
+          <TabsList>
+            <TabsTrigger value="info">Info</TabsTrigger>
+            <TabsTrigger value="seo">SEO</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="info" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Name *</Label>
+              <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Country name" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="iso_code">ISO Code</Label>
+              <Input id="iso_code" value={form.iso_code} onChange={(e) => setForm({ ...form, iso_code: e.target.value })} placeholder="US" maxLength={10} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="description">Description</Label>
+              <Textarea id="description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Country description" />
+            </div>
+            <ImageUpload value={form.image} onChange={(url) => setForm({ ...form, image: url })} label="Country Image" />
+            <div className="space-y-2">
+              <Label htmlFor="sort_order">Sort Order</Label>
+              <Input id="sort_order" type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: parseInt(e.target.value) || 0 })} />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="is_active">Active</Label>
+              <Switch id="is_active" checked={form.is_active} onCheckedChange={(checked) => setForm({ ...form, is_active: checked })} />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="seo" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label>SEO Title</Label>
+              <Input value={form.seo_title} onChange={(e) => setForm({ ...form, seo_title: e.target.value })} placeholder="Meta title for SEO" />
+            </div>
+            <div className="space-y-2">
+              <Label>SEO Description</Label>
+              <Textarea value={form.seo_description} onChange={(e) => setForm({ ...form, seo_description: e.target.value })} placeholder="Meta description for SEO" rows={3} />
+            </div>
+            <div className="space-y-2">
+              <Label>SEO Keywords</Label>
+              <Input value={form.seo_keywords} onChange={(e) => setForm({ ...form, seo_keywords: e.target.value })} placeholder="keyword1, keyword2, keyword3" />
+            </div>
+            <ImageUpload value={form.seo_og_image} onChange={(url) => setForm({ ...form, seo_og_image: url })} label="OG Image" />
+          </TabsContent>
+        </Tabs>
       </CrudModal>
 
       <ConfirmDialog

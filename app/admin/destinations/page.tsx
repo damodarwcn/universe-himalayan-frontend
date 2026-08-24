@@ -5,6 +5,7 @@ import { useCrud } from "@/hooks/use-crud";
 import { DataTable } from "@/components/admin/data-table";
 import { CrudModal } from "@/components/admin/crud-modal";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -24,12 +26,17 @@ interface Destination {
   country_id: number;
   country?: Country;
   description: string | null;
+  image: string | null;
   is_active: boolean;
   sort_order: number;
+  seo_title: string | null;
+  seo_description: string | null;
+  seo_keywords: string | null;
+  seo_og_image: string | null;
 }
 
 export default function DestinationsPage() {
-  const { data, pagination, isLoading, isSubmitting, page, setPage, handleSearch, fetchData, create, update, remove } =
+  const { data, pagination, isSubmitting, page, setPage, handleSearch, create, update, remove } =
     useCrud<Destination>({ endpoint: "/admin/destinations" });
 
   const [countries, setCountries] = useState<Country[]>([]);
@@ -43,6 +50,11 @@ export default function DestinationsPage() {
     description: "",
     is_active: true,
     sort_order: 0,
+    image: null as string | null,
+    seo_title: "",
+    seo_description: "",
+    seo_keywords: "",
+    seo_og_image: null as string | null,
   });
 
   useEffect(() => {
@@ -57,9 +69,14 @@ export default function DestinationsPage() {
         description: editingItem.description || "",
         is_active: editingItem.is_active,
         sort_order: editingItem.sort_order || 0,
+        image: editingItem.image || null,
+        seo_title: editingItem.seo_title || "",
+        seo_description: editingItem.seo_description || "",
+        seo_keywords: editingItem.seo_keywords || "",
+        seo_og_image: editingItem.seo_og_image || null,
       });
     } else {
-      setForm({ name: "", country_id: "", description: "", is_active: true, sort_order: 0 });
+      setForm({ name: "", country_id: "", description: "", is_active: true, sort_order: 0, image: null, seo_title: "", seo_description: "", seo_keywords: "", seo_og_image: null });
     }
   }, [editingItem]);
 
@@ -72,7 +89,22 @@ export default function DestinationsPage() {
   };
 
   const columns = [
-    { key: "name", label: "Name", render: (item: Destination) => <span className="font-medium text-gray-900">{item.name}</span> },
+    {
+      key: "name",
+      label: "Name",
+      render: (item: Destination) => (
+        <div className="flex items-center gap-3">
+          {item.image ? (
+            <img src={item.image} alt={item.name} className="h-8 w-8 rounded-[2px] object-cover" />
+          ) : (
+            <div className="h-8 w-8 rounded-[2px] bg-gray-100 flex items-center justify-center">
+              <span className="text-xs text-gray-400">No img</span>
+            </div>
+          )}
+          <span className="font-medium text-gray-900">{item.name}</span>
+        </div>
+      ),
+    },
     { key: "country", label: "Country", render: (item: Destination) => item.country?.name || "-" },
     { key: "is_active", label: "Status", render: (item: Destination) => <Badge variant={item.is_active ? "success" : "secondary"}>{item.is_active ? "Active" : "Inactive"}</Badge> },
     { key: "sort_order", label: "Order" },
@@ -102,38 +134,62 @@ export default function DestinationsPage() {
       />
 
       <CrudModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
+        open={modalOpen} onOpenChange={setModalOpen}
         title={editingItem ? "Edit Destination" : "Add Destination"}
-        onSubmit={handleSubmit}
-        isLoading={isSubmitting}
-        submitText={editingItem ? "Update" : "Create"}
+        onSubmit={handleSubmit} isLoading={isSubmitting}
+        width="max-w-2xl"
       >
-        <div className="space-y-2">
-          <Label>Country *</Label>
-          <Select value={form.country_id} onValueChange={(v) => setForm({ ...form, country_id: v })}>
-            <SelectTrigger><SelectValue placeholder="Select country" /></SelectTrigger>
-            <SelectContent>
-              {countries.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <Label>Name *</Label>
-          <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Destination name" />
-        </div>
-        <div className="space-y-2">
-          <Label>Description</Label>
-          <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" />
-        </div>
-        <div className="space-y-2">
-          <Label>Sort Order</Label>
-          <Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: parseInt(e.target.value) || 0 })} />
-        </div>
-        <div className="flex items-center justify-between">
-          <Label>Active</Label>
-          <Switch checked={form.is_active} onCheckedChange={(c) => setForm({ ...form, is_active: c })} />
-        </div>
+        <Tabs defaultValue="info">
+          <TabsList>
+            <TabsTrigger value="info">Info</TabsTrigger>
+            <TabsTrigger value="seo">SEO</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="info" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label>Country *</Label>
+              <Select value={form.country_id} onValueChange={(v) => setForm({ ...form, country_id: v })}>
+                <SelectTrigger><SelectValue placeholder="Select country" /></SelectTrigger>
+                <SelectContent>
+                  {countries.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Name *</Label>
+              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Destination name" />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" />
+            </div>
+            <ImageUpload value={form.image} onChange={(url) => setForm({ ...form, image: url })} label="Destination Image" />
+            <div className="space-y-2">
+              <Label>Sort Order</Label>
+              <Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: parseInt(e.target.value) || 0 })} />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label>Active</Label>
+              <Switch checked={form.is_active} onCheckedChange={(c) => setForm({ ...form, is_active: c })} />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="seo" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label>SEO Title</Label>
+              <Input value={form.seo_title} onChange={(e) => setForm({ ...form, seo_title: e.target.value })} placeholder="Meta title" />
+            </div>
+            <div className="space-y-2">
+              <Label>SEO Description</Label>
+              <Textarea value={form.seo_description} onChange={(e) => setForm({ ...form, seo_description: e.target.value })} placeholder="Meta description" rows={3} />
+            </div>
+            <div className="space-y-2">
+              <Label>SEO Keywords</Label>
+              <Input value={form.seo_keywords} onChange={(e) => setForm({ ...form, seo_keywords: e.target.value })} placeholder="keyword1, keyword2" />
+            </div>
+            <ImageUpload value={form.seo_og_image} onChange={(url) => setForm({ ...form, seo_og_image: url })} label="OG Image" />
+          </TabsContent>
+        </Tabs>
       </CrudModal>
 
       <ConfirmDialog

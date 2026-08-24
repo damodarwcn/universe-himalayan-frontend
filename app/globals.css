@@ -2,6 +2,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.font-clash {
+  font-family: 'Clash Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.font-saira {
+  font-family: var(--font-saira), sans-serif;
+}
+
+.font-roboto {
+  font-family: var(--font-roboto), sans-serif;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
@@ -135,3 +147,115 @@ body {
 .animate-delay-100 { animation-delay: 0.1s; }
 .animate-delay-200 { animation-delay: 0.2s; }
 .animate-delay-300 { animation-delay: 0.3s; }
+
+/* TipTap Editor Styles */
+.tiptap {
+  outline: none;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #adb5bd;
+  pointer-events: none;
+  height: 0;
+}
+
+.tiptap h1 { font-size: 2em; font-weight: 700; margin: 0.67em 0; }
+.tiptap h2 { font-size: 1.5em; font-weight: 600; margin: 0.75em 0; }
+.tiptap h3 { font-size: 1.17em; font-weight: 600; margin: 0.83em 0; }
+.tiptap h4 { font-size: 1em; font-weight: 600; margin: 1em 0; }
+
+.tiptap p { margin: 0.5em 0; line-height: 1.6; }
+
+.tiptap ul { list-style-type: disc; padding-left: 1.5em; margin: 0.5em 0; }
+.tiptap ol { list-style-type: decimal; padding-left: 1.5em; margin: 0.5em 0; }
+.tiptap li { margin: 0.25em 0; line-height: 1.6; }
+.tiptap li p { margin: 0; }
+
+.tiptap blockquote {
+  border-left: 3px solid #136ca7;
+  padding-left: 1em;
+  margin: 1em 0;
+  color: #475569;
+  font-style: italic;
+}
+
+.tiptap pre {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 2px;
+  padding: 0.75em 1em;
+  margin: 0.75em 0;
+  overflow-x: auto;
+}
+
+.tiptap code {
+  background: #f1f5f9;
+  border-radius: 2px;
+  padding: 0.15em 0.3em;
+  font-size: 0.9em;
+  font-family: ui-monospace, monospace;
+}
+
+.tiptap pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.tiptap a { color: #136ca7; text-decoration: underline; }
+.tiptap a:hover { color: #0f5a8f; }
+
+.tiptap img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  margin: 0.75em 0;
+}
+
+.tiptap mark {
+  background-color: #fef08a;
+  border-radius: 2px;
+  padding: 0.1em 0.2em;
+}
+
+.tiptap table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+  overflow: hidden;
+}
+
+.tiptap table td,
+.tiptap table th {
+  border: 1px solid #e2e8f0;
+  padding: 0.5em 0.75em;
+  text-align: left;
+  vertical-align: top;
+  position: relative;
+}
+
+.tiptap table th {
+  background: #f8fafc;
+  font-weight: 600;
+}
+
+.tiptap table td.selectedCell,
+.tiptap table th.selectedCell {
+  background: #eff6ff;
+}
+
+.tiptap .tableWrapper {
+  overflow-x: auto;
+}
+
+.tiptap .resize-cursor {
+  cursor: col-resize;
+}
+
+.tiptap hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5em 0;
+}

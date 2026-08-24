@@ -5,6 +5,7 @@ import { useCrud } from "@/hooks/use-crud";
 import { DataTable } from "@/components/admin/data-table";
 import { CrudModal } from "@/components/admin/crud-modal";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,25 +32,20 @@ export default function SlidersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Slider | null>(null);
   const [deleteItem, setDeleteItem] = useState<Slider | null>(null);
-  const [form, setForm] = useState({ title: "", subtitle: "", link: "", button_text: "", is_active: true, sort_order: 0 });
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [form, setForm] = useState({ title: "", subtitle: "", link: "", button_text: "", is_active: true, sort_order: 0, image: null as string | null });
 
   useEffect(() => {
     if (editingItem) {
-      setForm({ title: editingItem.title, subtitle: editingItem.subtitle || "", link: editingItem.link || "", button_text: editingItem.button_text || "", is_active: editingItem.is_active, sort_order: editingItem.sort_order || 0 });
+      setForm({ title: editingItem.title, subtitle: editingItem.subtitle || "", link: editingItem.link || "", button_text: editingItem.button_text || "", is_active: editingItem.is_active, sort_order: editingItem.sort_order || 0, image: editingItem.image || null });
     } else {
-      setForm({ title: "", subtitle: "", link: "", button_text: "", is_active: true, sort_order: 0 });
+      setForm({ title: "", subtitle: "", link: "", button_text: "", is_active: true, sort_order: 0, image: null });
     }
-    setImageFile(null);
   }, [editingItem]);
 
   const handleSubmit = async () => {
     if (!form.title.trim()) { toast.error("Title is required"); return; }
-    if (!editingItem && !imageFile) { toast.error("Image is required"); return; }
-    const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
-    if (imageFile) fd.append("image", imageFile);
-    const success = editingItem ? await update(editingItem.id, fd) : await create(fd);
+    if (!form.image) { toast.error("Image is required"); return; }
+    const success = editingItem ? await update(editingItem.id, form) : await create(form);
     if (success) { setModalOpen(false); setEditingItem(null); }
   };
 
@@ -68,7 +64,20 @@ export default function SlidersPage() {
       <DataTable
         data={data}
         columns={[
-          { key: "title", label: "Title", render: (i: Slider) => <span className="font-medium text-gray-900">{i.title}</span> },
+          {
+            key: "title", label: "Title", render: (i: Slider) => (
+              <div className="flex items-center gap-3">
+                {i.image ? (
+                  <img src={i.image} alt={i.title} className="h-10 w-16 rounded-[2px] object-cover" />
+                ) : (
+                  <div className="h-10 w-16 rounded-[2px] bg-gray-100 flex items-center justify-center">
+                    <span className="text-xs text-gray-400">No img</span>
+                  </div>
+                )}
+                <span className="font-medium text-gray-900">{i.title}</span>
+              </div>
+            ),
+          },
           { key: "button_text", label: "Button Text", render: (i: Slider) => i.button_text || "-" },
           { key: "is_active", label: "Status", render: (i: Slider) => <Badge variant={i.is_active ? "success" : "secondary"}>{i.is_active ? "Active" : "Inactive"}</Badge> },
           { key: "sort_order", label: "Order" },
@@ -90,10 +99,7 @@ export default function SlidersPage() {
           <Label>Subtitle</Label>
           <Input value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="Slider subtitle" />
         </div>
-        <div className="space-y-2">
-          <Label>Image {!editingItem && "*"}</Label>
-          <Input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
-        </div>
+        <ImageUpload value={form.image} onChange={(url) => setForm({ ...form, image: url })} label="Slider Image *" />
         <div className="space-y-2">
           <Label>Link</Label>
           <Input value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} placeholder="https://..." />

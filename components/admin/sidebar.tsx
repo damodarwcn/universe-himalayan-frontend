@@ -13,7 +13,6 @@ import {
   Users,
   UserCog,
   HelpCircle,
-  HelpDesk,
   FileImage,
   Image,
   Menu,
@@ -58,7 +57,7 @@ const navigation = [
     name: "FAQ",
     items: [
       { name: "FAQ Categories", href: "/admin/faq-categories", icon: HelpCircle },
-      { name: "FAQs", href: "/admin/faqs", icon: HelpDesk },
+      { name: "FAQs", href: "/admin/faqs", icon: HelpCircle },
     ],
   },
   {

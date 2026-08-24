@@ -7,6 +7,7 @@ import { CrudModal } from "@/components/admin/crud-modal";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { TextEditor } from "@/components/admin/text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -108,8 +109,7 @@ export default function ArticlesPage() {
           <Textarea value={form.short_description} onChange={(e) => setForm({ ...form, short_description: e.target.value })} placeholder="Short description" />
         </div>
         <div className="space-y-2">
-          <Label>Content</Label>
-          <Textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="Article content" rows={8} />
+          <TextEditor value={form.content} onChange={(v) => setForm({ ...form, content: v })} label="Content" placeholder="Write article content..." minHeight="200px" />
         </div>
         <div className="space-y-2">
           <Label>Author Name</Label>

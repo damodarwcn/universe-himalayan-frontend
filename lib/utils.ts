@@ -52,3 +52,19 @@ export function formatFileSize(bytes: number): string {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
 }
+
+export function getImageUrl(path?: string | null): string {
+  if (!path) return "";
+  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
+    if (path.startsWith("http://localhost/storage")) {
+      const storageBase = process.env.NEXT_PUBLIC_STORAGE_URL || "http://localhost:8000/storage";
+      return path.replace("http://localhost/storage", storageBase);
+    }
+    return path;
+  }
+  const baseUrl = process.env.NEXT_PUBLIC_IMAGE_URL || "http://localhost:8000";
+  if (path.startsWith("/")) {
+    return `${baseUrl}${path}`;
+  }
+  return `${baseUrl}/storage/${path}`;
+}
