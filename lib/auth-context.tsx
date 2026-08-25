@@ -43,7 +43,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       localStorage.setItem("auth_token", authToken);
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/auth/me`,
+        `${
+          process.env.NEXT_PUBLIC_API_URL ||
+          "https://project.webcreationnepal.com/universe-himalayan-backend/api"
+        }/auth/me`,
         { headers: { Authorization: `Bearer ${authToken}`, Accept: "application/json" } }
       );
       const data = await response.json();

@@ -1,4 +1,6 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://project.webcreationnepal.com/universe-himalayan-backend/api";
 
 interface ApiResponse<T = unknown> {
   success: boolean;

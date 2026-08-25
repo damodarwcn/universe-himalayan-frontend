@@ -56,13 +56,19 @@ export function formatFileSize(bytes: number): string {
 export function getImageUrl(path?: string | null): string {
   if (!path) return "";
   if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
-    if (path.startsWith("http://localhost/storage")) {
-      const storageBase = process.env.NEXT_PUBLIC_STORAGE_URL || "http://localhost:8000/storage";
-      return path.replace("http://localhost/storage", storageBase);
+    if (path.startsWith("http://localhost/storage") || path.startsWith("http://localhost:8000/storage")) {
+      const storageBase =
+        process.env.NEXT_PUBLIC_STORAGE_URL ||
+        "https://project.webcreationnepal.com/universe-himalayan-backend/storage";
+      return path
+        .replace("http://localhost/storage", storageBase)
+        .replace("http://localhost:8000/storage", storageBase);
     }
     return path;
   }
-  const baseUrl = process.env.NEXT_PUBLIC_IMAGE_URL || "http://localhost:8000";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_IMAGE_URL ||
+    "https://project.webcreationnepal.com/universe-himalayan-backend";
   if (path.startsWith("/")) {
     return `${baseUrl}${path}`;
   }

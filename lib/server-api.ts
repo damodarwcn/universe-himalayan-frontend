@@ -1,4 +1,6 @@
-const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api";
+const BACKEND_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://project.webcreationnepal.com/universe-himalayan-backend/api";
 
 export interface DestinationItem {
   id: number;
@@ -227,7 +229,14 @@ async function fetchFromApi<T>(endpoint: string, fallback: T): Promise<T> {
     if (!res.ok) return fallback;
     const json = await res.json();
     return (json.data ?? json) as T;
-  } catch (error) {
+  } catch (error: unknown) {
+    const err = error as { digest?: string; message?: string };
+    if (
+      err?.digest === "DYNAMIC_SERVER_USAGE" ||
+      err?.message?.includes("Dynamic server usage")
+    ) {
+      throw error;
+    }
     console.error(`Error fetching ${endpoint}:`, error);
     return fallback;
   }
@@ -461,3 +470,149 @@ export async function getTripBySlug(slug: string): Promise<{
     },
   };
 }
+
+export async function getAllTripsData(params?: {
+  search?: string;
+  type?: string;
+  destination?: string;
+}): Promise<{
+  trips: TripItem[];
+  destinations: DestinationItem[];
+  settings: SiteSettings;
+}> {
+  const [tripsRes, destRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: TripItem[] } | TripItem[]>("/trips/active", []),
+    fetchFromApi<DestinationItem[]>("/destinations/active", []),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  let tripsList: TripItem[] = Array.isArray(tripsRes)
+    ? tripsRes
+    : tripsRes?.data || [];
+
+  // Filter if params provided
+  if (params?.search) {
+    const q = params.search.toLowerCase();
+    tripsList = tripsList.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.short_description?.toLowerCase().includes(q) ||
+        t.destination?.name.toLowerCase().includes(q)
+    );
+  }
+
+  if (params?.destination) {
+    const destSlug = params.destination.toLowerCase();
+    tripsList = tripsList.filter(
+      (t) => t.destination?.slug?.toLowerCase() === destSlug
+    );
+  }
+
+  const settings: SiteSettings = {};
+  if (settingsRaw && typeof settingsRaw === "object") {
+    Object.entries(settingsRaw).forEach(([k, v]) => {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        if ("value" in v) {
+          settings[k] = String((v as { value: unknown }).value ?? "");
+        } else {
+          Object.entries(v as Record<string, unknown>).forEach(([subK, subV]) => {
+            if (subV && typeof subV === "object" && "value" in subV) {
+              settings[subK] = String((subV as { value: unknown }).value ?? "");
+            } else if (subV !== null && subV !== undefined) {
+              settings[subK] = String(subV);
+            }
+          });
+        }
+      } else if (v !== null && v !== undefined) {
+        settings[k] = String(v);
+      }
+    });
+  }
+
+  return {
+    trips: tripsList,
+    destinations: Array.isArray(destRes) ? destRes : [],
+    settings,
+  };
+}
+
+export async function getAllDestinationsData(): Promise<{
+  destinations: DestinationItem[];
+  settings: SiteSettings;
+}> {
+  const [destRes, settingsRaw] = await Promise.all([
+    fetchFromApi<DestinationItem[]>("/destinations/active", []),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  const settings: SiteSettings = {};
+  if (settingsRaw && typeof settingsRaw === "object") {
+    Object.entries(settingsRaw).forEach(([k, v]) => {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        if ("value" in v) {
+          settings[k] = String((v as { value: unknown }).value ?? "");
+        } else {
+          Object.entries(v as Record<string, unknown>).forEach(([subK, subV]) => {
+            if (subV && typeof subV === "object" && "value" in subV) {
+              settings[subK] = String((subV as { value: unknown }).value ?? "");
+            } else if (subV !== null && subV !== undefined) {
+              settings[subK] = String(subV);
+            }
+          });
+        }
+      } else if (v !== null && v !== undefined) {
+        settings[k] = String(v);
+      }
+    });
+  }
+
+  return {
+    destinations: Array.isArray(destRes) ? destRes : [],
+    settings,
+  };
+}
+
+export async function getDestinationBySlug(slug: string): Promise<{
+  destination: (DestinationItem & { trips?: TripItem[] }) | null;
+  settings: SiteSettings;
+}> {
+  const [destRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: DestinationItem & { trips?: TripItem[] } } | (DestinationItem & { trips?: TripItem[] })>(
+      `/destinations/${slug}`,
+      null as unknown as DestinationItem & { trips?: TripItem[] }
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  let destination: (DestinationItem & { trips?: TripItem[] }) | null = null;
+  if (destRes) {
+    destination = "data" in destRes && destRes.data ? destRes.data : (destRes as DestinationItem & { trips?: TripItem[] });
+  }
+
+  const settings: SiteSettings = {};
+  if (settingsRaw && typeof settingsRaw === "object") {
+    Object.entries(settingsRaw).forEach(([k, v]) => {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        if ("value" in v) {
+          settings[k] = String((v as { value: unknown }).value ?? "");
+        } else {
+          Object.entries(v as Record<string, unknown>).forEach(([subK, subV]) => {
+            if (subV && typeof subV === "object" && "value" in subV) {
+              settings[subK] = String((subV as { value: unknown }).value ?? "");
+            } else if (subV !== null && subV !== undefined) {
+              settings[subK] = String(subV);
+            }
+          });
+        }
+      } else if (v !== null && v !== undefined) {
+        settings[k] = String(v);
+      }
+    });
+  }
+
+  return {
+    destination,
+    settings,
+  };
+}
+

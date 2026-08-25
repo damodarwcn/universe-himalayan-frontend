@@ -34,6 +34,8 @@ export const metadata: Metadata = {
   description: "Specialized in Himalayan Trekking, Peak Climbing, and Tailor-Made Expeditions across Nepal.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function RootLayout({
   children,
 }: {

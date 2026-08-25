@@ -33,6 +33,16 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "project.webcreationnepal.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "project.webcreationnepal.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "images.unsplash.com",
         pathname: "/**",
       },
