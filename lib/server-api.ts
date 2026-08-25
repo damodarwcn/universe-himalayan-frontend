@@ -1,6 +1,6 @@
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://project.webcreationnepal.com/universe-himalayan-backend/api";
+  "https://project.webcreationnepal.com/universe-himalayan-backend/public/api";
 
 export interface DestinationItem {
   id: number;

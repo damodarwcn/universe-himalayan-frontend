@@ -13,13 +13,14 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Upload, ImageIcon, Check, X, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
-import { formatFileSize } from "@/lib/utils";
+import { formatFileSize, getImageUrl } from "@/lib/utils";
 
 interface FileItem {
   id: number;
   original_name: string;
   file_name: string;
   file_url: string;
+  file_path?: string;
   mime_type: string;
   file_size: number;
   folder: string | null;
@@ -71,9 +72,10 @@ export function FilePicker({ open, onOpenChange, onSelect, title = "Select File"
     try {
       const fd = new FormData();
       fd.append("file", uploadFile);
-      const response = await api.post<{ file_url: string }>("/admin/files/upload", fd);
+      const response = await api.post<{ file_url?: string; url?: string; file_path?: string }>("/admin/files/upload", fd);
+      const fileUrl = response.data.file_url || response.data.url || response.data.file_path || "";
       toast.success("File uploaded successfully");
-      onSelect(response.data.file_url);
+      onSelect(fileUrl);
       onOpenChange(false);
     } catch {
       toast.error("Upload failed");
@@ -93,7 +95,7 @@ export function FilePicker({ open, onOpenChange, onSelect, title = "Select File"
 
   const handleConfirm = () => {
     if (selectedFile) {
-      onSelect(selectedFile.file_url);
+      onSelect(selectedFile.file_url || selectedFile.file_path || "");
       onOpenChange(false);
     }
   };
@@ -169,7 +171,11 @@ export function FilePicker({ open, onOpenChange, onSelect, title = "Select File"
                 >
                   {isImage(file.mime_type) ? (
                     <div className="aspect-square rounded-[2px] overflow-hidden bg-gray-100 mb-2">
-                      <img src={file.file_url} alt={file.original_name} className="w-full h-full object-cover" />
+                      <img
+                        src={getImageUrl(file.file_url || file.file_path)}
+                        alt={file.original_name}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   ) : (
                     <div className="aspect-square rounded-[2px] bg-gray-100 mb-2 flex items-center justify-center">

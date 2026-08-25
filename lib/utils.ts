@@ -55,22 +55,45 @@ export function formatFileSize(bytes: number): string {
 
 export function getImageUrl(path?: string | null): string {
   if (!path) return "";
-  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
-    if (path.startsWith("http://localhost/storage") || path.startsWith("http://localhost:8000/storage")) {
-      const storageBase =
-        process.env.NEXT_PUBLIC_STORAGE_URL ||
-        "https://project.webcreationnepal.com/universe-himalayan-backend/storage";
-      return path
-        .replace("http://localhost/storage", storageBase)
-        .replace("http://localhost:8000/storage", storageBase);
-    }
-    return path;
-  }
+
+  const storageBase =
+    process.env.NEXT_PUBLIC_STORAGE_URL ||
+    "https://project.webcreationnepal.com/universe-himalayan-backend/public/storage";
   const baseUrl =
     process.env.NEXT_PUBLIC_IMAGE_URL ||
-    "https://project.webcreationnepal.com/universe-himalayan-backend";
+    "https://project.webcreationnepal.com/universe-himalayan-backend/public";
+
+  if (path.startsWith("data:") || path.startsWith("blob:")) {
+    return path;
+  }
+
+  // Replace any localhost or 127.0.0.1 storage URLs with active storageBase
+  if (
+    path.startsWith("http://localhost") ||
+    path.startsWith("http://127.0.0.1") ||
+    path.startsWith("https://localhost")
+  ) {
+    const storageIndex = path.indexOf("/storage/");
+    if (storageIndex !== -1) {
+      return `${storageBase}${path.substring(storageIndex + "/storage".length)}`;
+    }
+  }
+
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+
+  if (path.startsWith("/storage/")) {
+    return `${storageBase}${path.substring("/storage".length)}`;
+  }
+
+  if (path.startsWith("storage/")) {
+    return `${storageBase}/${path.substring("storage/".length)}`;
+  }
+
   if (path.startsWith("/")) {
     return `${baseUrl}${path}`;
   }
-  return `${baseUrl}/storage/${path}`;
+
+  return `${storageBase}/${path}`;
 }
