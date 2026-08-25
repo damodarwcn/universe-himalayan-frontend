@@ -6,8 +6,8 @@ export interface DestinationItem {
   id: number;
   name: string;
   slug: string;
-  description: string | null;
-  image: string | null;
+  description?: string | null;
+  image?: string | null;
   trips_count?: number;
 }
 
@@ -224,7 +224,11 @@ async function fetchFromApi<T>(endpoint: string, fallback: T): Promise<T> {
   try {
     const res = await fetch(`${BACKEND_URL}${endpoint}`, {
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+      },
     });
     if (!res.ok) return fallback;
     const json = await res.json();
@@ -295,65 +299,24 @@ export async function getHomeData(): Promise<HomeData> {
   }
 
   return {
-    sliders: sliders.length ? sliders : [
-      {
-        id: 1,
-        title: "Adventure Beyond the Ordinary",
-        subtitle: "Nepal • Trekking • Climbing • Expeditions",
-        image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1920&q=90",
-        button_text: "Explore Treks",
-        link: "/trips",
-      }
-    ],
-    destinations: destinations.length ? destinations : [
-      { id: 1, name: "Annapurna Region", slug: "annapurna-region", description: "Iconic Himalayan circuit", image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80", trips_count: 24 },
-      { id: 2, name: "Manaslu Region", slug: "manaslu-region", description: "Wild pristine trek", image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80", trips_count: 24 },
-      { id: 3, name: "Langtang Region", slug: "langtang-region", description: "Valley of Glaciers", image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80", trips_count: 24 },
-      { id: 4, name: "Everest Region", slug: "everest-region", description: "Roof of the World", image: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80", trips_count: 24 },
-    ],
-    popularTrips: popularTrips.length ? popularTrips : featuredTripsList,
-    featuredTrips: featuredTripsList.length ? featuredTripsList : popularTrips,
-    testimonials: testimonials.length ? testimonials : [
-      {
-        id: 1,
-        name: "James & Eliza",
-        designation: "UK · Manaslu Circuit",
-        rating: 5,
-        message: "“We felt the Himalayas without ever feeling like tourists. Every step was perfectly organized and deeply memorable.”",
-      },
-      {
-        id: 2,
-        name: "Sofia R.",
-        designation: "Spain · Annapurna Circuit",
-        rating: 5,
-        message: "“The kind of journey that stays with you long after you descend. Exceptional guiding and heartfelt hospitality.”",
-      },
-      {
-        id: 3,
-        name: "Lena M.",
-        designation: "Germany · Everest Base Camp",
-        rating: 5,
-        message: "“An unforgettable Everest experience from start to finish. Safety and attention to detail were world class.”",
-      },
-    ],
+    sliders: Array.isArray(sliders) ? sliders : [],
+    destinations: Array.isArray(destinations)
+      ? destinations
+      : (destinations as { data?: DestinationItem[] })?.data || [],
+    popularTrips: Array.isArray(popularTrips)
+      ? popularTrips
+      : (popularTrips as { data?: TripItem[] })?.data || featuredTripsList,
+    featuredTrips: featuredTripsList.length
+      ? featuredTripsList
+      : Array.isArray(popularTrips)
+      ? popularTrips
+      : (popularTrips as { data?: TripItem[] })?.data || [],
+    testimonials: Array.isArray(testimonials)
+      ? testimonials
+      : (testimonials as { data?: TestimonialItem[] })?.data || [],
     articles: articlesList,
-    headerMenu: menuRes?.items || [
-      { id: 1, label: "Treks", url: "/trips?type=treks" },
-      { id: 2, label: "Tours", url: "/trips?type=tours" },
-      { id: 3, label: "Expeditions", url: "/trips?type=expeditions" },
-      { id: 4, label: "Climbing", url: "/trips?type=climbing" },
-      { id: 5, label: "Travel Guide", url: "/blogs" },
-      { id: 6, label: "Contact Us", url: "/contact" },
-    ],
-    settings: {
-      site_name: settings.site_name || "Universe Himalayan Treks Pvt. Ltd",
-      site_email: settings.site_email || "info@universehimayantrek@gmail.com",
-      site_phone: settings.site_phone || "+977 1 4700000",
-      site_secondary_phone: settings.site_secondary_phone || "+977 9851000000",
-      site_address: settings.site_address || "Kathmandu, Nepal",
-      site_whatsapp: settings.site_whatsapp || "+9779844555766",
-      ...settings,
-    },
+    headerMenu: menuRes?.items || [],
+    settings,
   };
 }
 
