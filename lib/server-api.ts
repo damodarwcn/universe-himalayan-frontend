@@ -220,9 +220,25 @@ export interface HomeData {
   settings: SiteSettings;
 }
 
+function getApiUrl(endpoint: string): string {
+  let base = (
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"
+  ).trim().replace(/\/+$/, "");
+
+  // If base doesn't end with /api, ensure it's not missing
+  if (!base.endsWith("/api") && !base.includes("/api/")) {
+    base = `${base}/api`;
+  }
+
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  return `${base}${cleanEndpoint}`;
+}
+
 async function fetchFromApi<T>(endpoint: string, fallback: T): Promise<T> {
+  const url = getApiUrl(endpoint);
   try {
-    const res = await fetch(`${BACKEND_URL}${endpoint}`, {
+    const res = await fetch(url, {
       cache: "no-store",
       headers: {
         Accept: "application/json",
@@ -230,7 +246,10 @@ async function fetchFromApi<T>(endpoint: string, fallback: T): Promise<T> {
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
       },
     });
-    if (!res.ok) return fallback;
+    if (!res.ok) {
+      console.error(`[API Error] ${res.status} ${res.statusText} fetching ${url}`);
+      return fallback;
+    }
     const json = await res.json();
     return (json.data ?? json) as T;
   } catch (error: unknown) {
@@ -241,7 +260,7 @@ async function fetchFromApi<T>(endpoint: string, fallback: T): Promise<T> {
     ) {
       throw error;
     }
-    console.error(`Error fetching ${endpoint}:`, error);
+    console.error(`[API Network Error] fetching ${url}:`, error);
     return fallback;
   }
 }

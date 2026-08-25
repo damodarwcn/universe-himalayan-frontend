@@ -20,7 +20,11 @@ class ApiClient {
   private baseUrl: string;
 
   constructor(baseUrl: string) {
-    this.baseUrl = baseUrl;
+    let clean = baseUrl.trim().replace(/\/+$/, "");
+    if (!clean.endsWith("/api") && !clean.includes("/api/")) {
+      clean = `${clean}/api`;
+    }
+    this.baseUrl = clean;
   }
 
   private getToken(): string | null {
