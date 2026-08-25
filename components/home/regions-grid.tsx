@@ -102,7 +102,10 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
                 className="px-3 shrink-0"
                 style={{ width: `${100 / itemsPerView}%` }}
               >
-                <div className="group relative h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5">
+                <Link
+                  href={`/destinations/${dest.slug}`}
+                  className="group relative block h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer"
+                >
                   {/* Background Image */}
                   <Image
                     src={img}
@@ -115,6 +118,11 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
 
                   {/* Wishlist Button */}
                   <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
                     aria-label="Add to favorites"
                     className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-gray-700 hover:text-red-500 flex items-center justify-center shadow-md z-10 transition-colors"
                   >
@@ -129,16 +137,16 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
                         "linear-gradient(180deg, rgba(3, 25, 43, 0) 0%, rgba(3, 25, 43, 0.45) 50%, rgba(3, 25, 43, 0.94) 100%)",
                     }}
                   >
-                    <Link href={`/destinations/${dest.slug}`} className="space-y-1 group-hover:underline">
-                      <h3 className="font-clash font-semibold text-2xl text-white leading-snug">
+                    <div className="space-y-1">
+                      <h3 className="font-clash font-semibold text-2xl text-white leading-snug group-hover:text-emerald-300 transition-colors">
                         {dest.name}
                       </h3>
                       <p className="font-saira font-semibold text-base text-white/80 capitalize">
                         {trekCount} treks
                       </p>
-                    </Link>
+                    </div>
                   </div>
-                </div>
+                </Link>
               </div>
             );
           })}

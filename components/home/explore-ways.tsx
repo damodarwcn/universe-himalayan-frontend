@@ -151,7 +151,10 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                   className="px-3 shrink-0"
                   style={{ width: `${100 / itemsPerView}%` }}
                 >
-                  <div className="bg-white rounded-xl border border-[#E5EEF5] shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group h-full">
+                  <Link
+                    href={`/trips/${trip.slug}`}
+                    className="bg-white rounded-xl border border-[#E5EEF5] shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group h-full cursor-pointer block"
+                  >
                     {/* Image Top */}
                     <div className="relative w-full h-[228px] overflow-hidden bg-gray-100">
                       <Image
@@ -163,12 +166,14 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.preventDefault();
+                          e.stopPropagation();
                           toggle(trip.id);
                         }}
                         aria-label={hydrated && has(trip.id) ? "Remove from favorites" : "Add to favorites"}
-                        className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-colors ${
+                        className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-colors z-10 ${
                           hydrated && has(trip.id)
                             ? "bg-red-500 text-white hover:bg-red-600"
                             : "bg-white/90 hover:bg-white text-gray-700 hover:text-red-500"
@@ -181,11 +186,9 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                     {/* Card Body */}
                     <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                       <div className="space-y-2">
-                        <Link href={`/trips/${trip.slug}`}>
-                          <h3 className="font-saira font-semibold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors capitalize line-clamp-1">
-                            {trip.title}
-                          </h3>
-                        </Link>
+                        <h3 className="font-saira font-semibold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors capitalize line-clamp-1">
+                          {trip.title}
+                        </h3>
 
                         {/* Metadata tags */}
                         <div className="flex items-center gap-5 text-xs text-[#404040] font-saira font-medium pt-1">
@@ -216,7 +219,7 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                         </span>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
               );
             })}

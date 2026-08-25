@@ -106,7 +106,11 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
       {/* 3 Columns Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Column 1: Featured Left Big Card */}
-        <div data-animate="story-column" className="flex flex-col space-y-4 group">
+        <Link
+          href={`/blogs/${mainArticle.slug}`}
+          data-animate="story-column"
+          className="flex flex-col space-y-4 group cursor-pointer block"
+        >
           <div className="relative w-full h-[220px] rounded-lg overflow-hidden bg-gray-100 shadow-sm">
             <Image
               src={getImageUrl(mainArticle.featured_image)}
@@ -117,11 +121,9 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
             />
           </div>
           <div className="space-y-2">
-            <Link href={`/blogs/${mainArticle.slug}`}>
-              <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
-                {mainArticle.title}
-              </h3>
-            </Link>
+            <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
+              {mainArticle.title}
+            </h3>
             {mainArticle.short_description && (
               <p className="font-saira font-medium text-sm text-[#404040] line-clamp-2 leading-relaxed">
                 {mainArticle.short_description}
@@ -131,10 +133,14 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
               by {mainArticle.author_name || "Manoj"} {formatDate(mainArticle.published_at)}
             </p>
           </div>
-        </div>
+        </Link>
 
         {/* Column 2: Middle Overlay Card */}
-        <div data-animate="story-column" className="relative h-[360px] rounded-lg overflow-hidden shadow-md group">
+        <Link
+          href={`/blogs/${middleArticle.slug}`}
+          data-animate="story-column"
+          className="relative block h-[360px] rounded-lg overflow-hidden shadow-md group cursor-pointer"
+        >
           <Image
             src={getImageUrl(middleArticle.featured_image)}
             alt={middleArticle.title}
@@ -143,21 +149,23 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
             className="object-cover group-hover:scale-105 transition-transform duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-6 space-y-2 z-10">
-            <Link href={`/blogs/${middleArticle.slug}`}>
-              <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white group-hover:text-emerald-300 transition-colors leading-snug">
-                {middleArticle.title}
-              </h3>
-            </Link>
+            <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white group-hover:text-emerald-300 transition-colors leading-snug">
+              {middleArticle.title}
+            </h3>
             <p className="font-saira font-semibold text-sm text-white underline pt-1">
               by {middleArticle.author_name || "Manoj"} {formatDate(middleArticle.published_at)}
             </p>
           </div>
-        </div>
+        </Link>
 
         {/* Column 3: Right 3 Stacked Compact Cards */}
         <div data-animate="story-column" className="flex flex-col justify-between space-y-4">
           {rightArticles.map((article) => (
-            <div key={article.id} className="flex items-center gap-4 group">
+            <Link
+              key={article.id}
+              href={`/blogs/${article.slug}`}
+              className="flex items-center gap-4 group cursor-pointer"
+            >
               <div className="relative w-[118px] h-[94px] rounded-lg overflow-hidden bg-gray-100 shrink-0 shadow-xs">
                 <Image
                   src={getImageUrl(article.featured_image)}
@@ -168,16 +176,14 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
                 />
               </div>
               <div className="flex-1 space-y-1.5 min-w-0">
-                <Link href={`/blogs/${article.slug}`}>
-                  <h4 className="font-clash font-semibold text-base sm:text-lg text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-tight line-clamp-2">
-                    {article.title}
-                  </h4>
-                </Link>
+                <h4 className="font-clash font-semibold text-base sm:text-lg text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-tight line-clamp-2">
+                  {article.title}
+                </h4>
                 <p className="font-saira font-semibold text-xs sm:text-[13px] text-[#32A85A] underline">
                   by {article.author_name || "Manoj"} {formatDate(article.published_at)}
                 </p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

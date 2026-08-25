@@ -65,9 +65,10 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
           const bgImg = getImageUrl(trip.featured_image || "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80");
 
           return (
-            <div
+            <Link
               key={trip.id}
-              className="group relative h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5"
+              href={`/trips/${trip.slug}`}
+              className="group relative block h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer"
             >
               {/* Background Image */}
               <Image
@@ -80,8 +81,10 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
 
               {/* Wishlist Button */}
               <button
+                type="button"
                 onClick={(e) => {
                   e.preventDefault();
+                  e.stopPropagation();
                   toggle(trip.id);
                 }}
                 aria-label={hydrated && has(trip.id) ? "Remove from favorites" : "Add to favorites"}
@@ -102,8 +105,8 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
                     "linear-gradient(180deg, rgba(3, 25, 43, 0) 0%, rgba(3, 25, 43, 0.45) 50%, rgba(3, 25, 43, 0.94) 100%)",
                 }}
               >
-                <Link href={`/trips/${trip.slug}`} className="space-y-1.5 group-hover:underline">
-                  <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white leading-snug">
+                <div className="space-y-1.5">
+                  <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white leading-snug group-hover:text-emerald-300 transition-colors">
                     {trip.title}
                   </h3>
                   <p className="font-saira font-medium text-[13px] text-white/80">
@@ -112,9 +115,9 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
                   <p className="font-saira font-bold text-base text-white pt-1">
                     From US$ {price.toLocaleString()}
                   </p>
-                </Link>
+                </div>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

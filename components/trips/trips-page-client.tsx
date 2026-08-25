@@ -130,9 +130,10 @@ export function TripsPageClient({
             );
 
             return (
-              <div
+              <Link
                 key={trip.id}
-                className="bg-white rounded-2xl border border-[#E5EEF5] shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group h-full"
+                href={`/trips/${trip.slug}`}
+                className="bg-white rounded-2xl border border-[#E5EEF5] shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group h-full cursor-pointer block"
               >
                 {/* Image & Ribbon */}
                 <div className="relative w-full h-[230px] overflow-hidden bg-gray-100">
@@ -159,11 +160,9 @@ export function TripsPageClient({
                 {/* Body Content */}
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
-                    <Link href={`/trips/${trip.slug}`}>
-                      <h3 className="font-saira font-bold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
-                        {trip.title}
-                      </h3>
-                    </Link>
+                    <h3 className="font-saira font-bold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
+                      {trip.title}
+                    </h3>
                     <p className="text-xs text-[#5D7180] line-clamp-2 leading-relaxed">
                       {trip.short_description ||
                         "Experience breathtaking Himalayan views and authentic mountain culture."}
@@ -194,16 +193,13 @@ export function TripsPageClient({
                       </span>
                     </div>
 
-                    <Link
-                      href={`/trips/${trip.slug}`}
-                      className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#073B63] hover:bg-[#136CA7] text-white text-xs font-semibold transition-colors shadow-xs"
-                    >
+                    <div className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#073B63] group-hover:bg-[#136CA7] text-white text-xs font-semibold transition-colors shadow-xs">
                       <span>View Trip</span>
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
