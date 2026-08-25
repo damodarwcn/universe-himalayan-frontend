@@ -119,9 +119,8 @@ export function TripDetailContent({ trip, settings }: TripDetailContentProps) {
         {/* 2. Talk to Expert Card */}
         <TripTalkExpert
           settings={settings}
-          expertName="Ramchandra Jirel"
-          expertRole="MANAGEMENT TEAM"
-          expertPhone="+977 984-4555766"
+          teamMembers={trip.teamMembers || trip.team_members}
+          tripTitle={trip.title}
         />
       </aside>
     </div>
