@@ -3,20 +3,40 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { TripItem } from "@/lib/server-api";
+import { TripItem, SiteSettings } from "@/lib/server-api";
 import { Heart, ArrowRight, MapPin, Calendar } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
 import { useWishlistContext } from "@/lib/wishlist-context";
 
 interface ExploreWaysProps {
   trips: TripItem[];
+  settings?: SiteSettings;
 }
 
-export function ExploreWays({ trips }: ExploreWaysProps) {
+export function ExploreWays({ trips, settings }: ExploreWaysProps) {
   const { toggle, has, hydrated } = useWishlistContext();
-  // Ensure we have at least 6 items for sliding demo
-  const allTrips = trips.length >= 3 ? trips : [
-    ...trips,
+
+  const tag = settings?.homepage_explore_ways_tag || "Beyond the trail";
+  const title = settings?.homepage_explore_ways_title || "Explore your ways";
+  const linkText = settings?.homepage_explore_ways_link_text || "See all Destination";
+  const linkUrl = settings?.homepage_explore_ways_link_url || "/destinations";
+
+  let customTripsList = trips;
+  if (settings?.homepage_explore_ways_ids) {
+    try {
+      const ids: number[] = JSON.parse(settings.homepage_explore_ways_ids);
+      if (Array.isArray(ids) && ids.length > 0) {
+        const matched = ids.map((id) => trips.find((t) => t.id === id)).filter(Boolean) as TripItem[];
+        if (matched.length > 0) {
+          customTripsList = matched;
+        }
+      }
+    } catch {}
+  }
+
+  // Ensure we have at least 3 items for sliding demo
+  const allTrips = customTripsList.length >= 3 ? customTripsList : [
+    ...customTripsList,
     {
       id: 901,
       title: "Mera Peak Climbing & Trek",
@@ -89,18 +109,18 @@ export function ExploreWays({ trips }: ExploreWaysProps) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="font-saira font-semibold text-xs uppercase tracking-[1.7px] text-[#32A85A]">
-              Beyond the trail
+              {tag}
             </p>
             <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] mt-1 tracking-tight">
-              Explore your ways
+              {title}
             </h2>
           </div>
 
           <Link
-            href="/destinations"
+            href={linkUrl}
             className="inline-flex items-center gap-1.5 font-saira font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
           >
-            <span>See all Destination</span>
+            <span>{linkText}</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

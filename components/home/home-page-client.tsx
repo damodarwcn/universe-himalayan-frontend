@@ -97,20 +97,20 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
 
           {/* 3. Signature Adventures: Explore Nepal's Treks (4 Tall Cards) */}
           <div data-animate="section-header">
-            <ExploreTreks trips={data.popularTrips} />
+            <ExploreTreks trips={data.popularTrips} settings={data.settings} />
           </div>
 
           {/* 4. Beyond the Trail: Explore Your Ways (3 Big Discount Cards) */}
           <div data-animate="section-header">
-            <ExploreWays trips={data.featuredTrips} />
+            <ExploreWays trips={data.featuredTrips} settings={data.settings} />
           </div>
 
           {/* 5. Travel With Confidence: Your Journey, Our Expertise (Blue Banner + Asymmetric Collage) */}
-          <AboutExpertise />
+          <AboutExpertise settings={data.settings} />
 
           {/* 6. Discover the Himalayan Regions (4 Region Cards with Badges) */}
           <div data-animate="section-header">
-            <RegionsGrid destinations={data.destinations} />
+            <RegionsGrid destinations={data.destinations} settings={data.settings} />
           </div>
 
           {/* 7. Loved by Travelers Around the World (Review Testimonials + 4.9 Rating) */}
@@ -123,7 +123,7 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
 
           {/* 9. Travel Stories & Updates: Your Journey (3 Columns Blog Grid) */}
           <div data-animate="section-header">
-            <TravelStories articles={data.articles} />
+            <TravelStories articles={data.articles} settings={data.settings} />
           </div>
         </main>
       </HomeAnimations>

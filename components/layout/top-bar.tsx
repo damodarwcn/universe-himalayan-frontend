@@ -7,8 +7,8 @@ interface TopBarProps {
 }
 
 export function TopBar({ settings = {} }: TopBarProps) {
-  const email = settings.site_email || "info@universehimayantrek@gmail.com";
-  const phone = settings.site_phone || "+977 1 4700000";
+  const email = settings.site_email?.trim() || "info@universehimayantrek@gmail.com";
+  const phone = settings.site_phone?.trim() || "+977 1 4700000";
 
   return (
     <header className="w-full h-11 bg-gradient-to-r from-[#F4F8FB] via-[#F2FAFF] to-[rgba(74,159,211,0.08)] border-b border-[#E3F2FC] text-[#37688D] text-xs font-saira">

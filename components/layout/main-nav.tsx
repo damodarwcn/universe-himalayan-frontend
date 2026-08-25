@@ -13,15 +13,25 @@ interface MainNavProps {
   settings: SiteSettings;
 }
 
+const DEFAULT_MENU_ITEMS: MenuItemData[] = [
+  { id: 1, label: "Treks", url: "/trips?type=treks" },
+  { id: 2, label: "Tours", url: "/trips?type=tours" },
+  { id: 3, label: "Expeditions", url: "/trips?type=expeditions" },
+  { id: 4, label: "Climbing", url: "/trips?type=climbing" },
+  { id: 5, label: "Travel Guide", url: "/blogs" },
+  { id: 6, label: "Contact Us", url: "/contact" },
+];
+
 export function MainNav({ menuItems, settings }: MainNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { ids, hydrated } = useWishlistContext();
   const wishlistCount = hydrated ? ids.length : 0;
   const siteName = settings.site_name || "Universe Himalayan Treks";
   const logoUrl = getImageUrl(settings.site_logo);
+  const navItems = menuItems && menuItems.length > 0 ? menuItems : DEFAULT_MENU_ITEMS;
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#F4F8FB] via-[#F2FDF9] to-[#EFFFFA] border-b border-[#E1F3EB] shadow-xs">
+    <nav className="w-full bg-gradient-to-r from-[#F4F8FB]/95 via-[#F2FDF9]/95 to-[#EFFFFA]/95 backdrop-blur-md border-b border-[#E1F3EB]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[80px] flex items-center justify-between">
         {/* Brand Logo - Logo Only */}
         <Link href="/" className="flex items-center group py-1" aria-label={siteName}>
@@ -46,7 +56,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
 
         {/* Desktop Navigation Links */}
         <div className="hidden lg:flex items-center gap-7">
-          {menuItems.map((item) => {
+          {navItems.map((item) => {
             const hasChildren = item.children && item.children.length > 0;
             return (
               <div key={item.id} className="relative group">
@@ -121,7 +131,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden bg-white border-b border-gray-200 px-4 pt-2 pb-6 space-y-2">
-          {menuItems.map((item) => (
+          {navItems.map((item) => (
             <Link
               key={item.id}
               href={item.url || "#"}

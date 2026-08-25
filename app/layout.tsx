@@ -61,7 +61,7 @@ export default async function RootLayout({
             <PublicShell
               settings={layoutData.settings}
               headerMenu={layoutData.headerMenu}
-              footerMenu={layoutData.footerMenu}
+              footerMenus={layoutData.footerMenus}
             >
               {children}
             </PublicShell>

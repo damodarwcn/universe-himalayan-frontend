@@ -2,19 +2,37 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { TripItem } from "@/lib/server-api";
+import { TripItem, SiteSettings } from "@/lib/server-api";
 import { Heart, ArrowRight } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
 import { useWishlistContext } from "@/lib/wishlist-context";
 
 interface ExploreTreksProps {
   trips: TripItem[];
+  settings?: SiteSettings;
 }
 
-export function ExploreTreks({ trips }: ExploreTreksProps) {
+export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
   const { toggle, has, hydrated } = useWishlistContext();
-  // Display top 4 signature trips
-  const displayTrips = trips.slice(0, 4);
+
+  const tag = settings?.homepage_explore_treks_tag || "Signature adventures";
+  const title = settings?.homepage_explore_treks_title || "Explore Nepal’s Treks";
+  const linkText = settings?.homepage_explore_treks_link_text || "View all treks";
+  const linkUrl = settings?.homepage_explore_treks_link_url || "/trips";
+
+  let displayTrips = trips;
+  if (settings?.homepage_explore_treks_ids) {
+    try {
+      const ids: number[] = JSON.parse(settings.homepage_explore_treks_ids);
+      if (Array.isArray(ids) && ids.length > 0) {
+        const customTrips = ids.map((id) => trips.find((t) => t.id === id)).filter(Boolean) as TripItem[];
+        if (customTrips.length > 0) {
+          displayTrips = customTrips;
+        }
+      }
+    } catch {}
+  }
+  displayTrips = displayTrips.slice(0, 4);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
@@ -22,18 +40,18 @@ export function ExploreTreks({ trips }: ExploreTreksProps) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <p className="font-saira font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
-            Signature adventures
+            {tag}
           </p>
           <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] mt-1 tracking-tight">
-            Explore Nepal’s Treks
+            {title}
           </h2>
         </div>
 
         <Link
-          href="/trips"
+          href={linkUrl}
           className="inline-flex items-center gap-1.5 font-saira font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
         >
-          <span>View all treks</span>
+          <span>{linkText}</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>

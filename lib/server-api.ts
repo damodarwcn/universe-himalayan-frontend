@@ -339,14 +339,24 @@ export async function getHomeData(): Promise<HomeData> {
   };
 }
 
+export interface FooterMenus {
+  company?: MenuItemData[];
+  activities?: MenuItemData[];
+  nepalTrekking?: MenuItemData[];
+  topSellerTrips?: MenuItemData[];
+}
+
 export async function getGlobalLayoutData(): Promise<{
   settings: SiteSettings;
   headerMenu: MenuItemData[];
-  footerMenu?: MenuItemData[];
+  footerMenus: FooterMenus;
 }> {
-  const [menuRes, footerMenuRes, settingsRaw] = await Promise.all([
+  const [menuRes, companyRes, activitiesRes, nepalTrekRes, topSellerRes, settingsRaw] = await Promise.all([
     fetchFromApi<{ items?: MenuItemData[] }>("/menus/header", { items: [] }),
-    fetchFromApi<{ items?: MenuItemData[] }>("/menus/footer", { items: [] }),
+    fetchFromApi<{ items?: MenuItemData[] }>("/menus/company", { items: [] }),
+    fetchFromApi<{ items?: MenuItemData[] }>("/menus/activities", { items: [] }),
+    fetchFromApi<{ items?: MenuItemData[] }>("/menus/nepal-trekking", { items: [] }),
+    fetchFromApi<{ items?: MenuItemData[] }>("/menus/top-seller-trips", { items: [] }),
     fetchFromApi<Record<string, unknown>>("/settings/public", {}),
   ]);
 
@@ -386,10 +396,16 @@ export async function getGlobalLayoutData(): Promise<{
       { id: 2, label: "Tours", url: "/trips?type=tours" },
       { id: 3, label: "Expeditions", url: "/trips?type=expeditions" },
       { id: 4, label: "Climbing", url: "/trips?type=climbing" },
-      { id: 5, label: "Travel Guide", url: "/blogs" },
-      { id: 6, label: "Contact Us", url: "/contact" },
+      { id: 5, label: "Destinations", url: "/destinations" },
+      { id: 6, label: "Travel Guide", url: "/blogs" },
+      { id: 7, label: "Contact Us", url: "/contact" },
     ],
-    footerMenu: footerMenuRes?.items || [],
+    footerMenus: {
+      company: companyRes?.items || [],
+      activities: activitiesRes?.items || [],
+      nepalTrekking: nepalTrekRes?.items || [],
+      topSellerTrips: topSellerRes?.items || [],
+    },
   };
 }
 

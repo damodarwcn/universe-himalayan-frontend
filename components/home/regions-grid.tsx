@@ -3,16 +3,20 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { DestinationItem } from "@/lib/server-api";
+import { DestinationItem, SiteSettings } from "@/lib/server-api";
 import { Heart } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
 
 interface RegionsGridProps {
   destinations: DestinationItem[];
+  settings?: SiteSettings;
 }
 
-export function RegionsGrid({ destinations }: RegionsGridProps) {
-  // Ensure we have at least 6 destinations for rich slider demo
+export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
+  const tag = settings?.homepage_regions_tag || "Explore your ways";
+  const title = settings?.homepage_regions_title || "Discover the Himalayan Regions";
+
+  // Ensure we have at least 4 destinations for rich slider demo
   const allDestinations = destinations.length >= 4 ? destinations : [
     ...destinations,
     { id: 101, name: "Dolpo Region", slug: "dolpo-region", description: "Remote hidden valleys", image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80", trips_count: 12 },
@@ -68,10 +72,10 @@ export function RegionsGrid({ destinations }: RegionsGridProps) {
       {/* Header Centered */}
       <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
         <p className="font-saira font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
-          Explore your ways
+          {tag}
         </p>
         <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] tracking-tight mt-1">
-          Discover the Himalayan Regions
+          {title}
         </h2>
       </div>
 

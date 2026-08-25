@@ -1,14 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArticleItem } from "@/lib/server-api";
+import { ArticleItem, SiteSettings } from "@/lib/server-api";
 import { ArrowRight } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
 
 interface TravelStoriesProps {
   articles: ArticleItem[];
+  settings?: SiteSettings;
 }
 
-export function TravelStories({ articles }: TravelStoriesProps) {
+export function TravelStories({ articles, settings }: TravelStoriesProps) {
+  const tag = settings?.homepage_stories_tag || "Travel Stories & updates";
+  const title = settings?.homepage_stories_title || "Your Journey";
+  const linkText = settings?.homepage_stories_link_text || "See all Blogs";
+  const linkUrl = settings?.homepage_stories_link_url || "/blogs";
+
   // Ensure we have at least 5 articles or fallbacks
   const mainArticle = articles[0] || {
     id: 1,
@@ -60,7 +66,7 @@ export function TravelStories({ articles }: TravelStoriesProps) {
           author_name: "Manoj",
           published_at: "03 Aug, 2026",
           featured_image:
-            "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80",
+            "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=400&q=80",
         },
       ];
 
@@ -81,18 +87,18 @@ export function TravelStories({ articles }: TravelStoriesProps) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div>
           <p className="font-saira font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
-            Travel Stories &amp; updates
+            {tag}
           </p>
           <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] mt-1 tracking-tight">
-            Your Journey
+            {title}
           </h2>
         </div>
 
         <Link
-          href="/blogs"
+          href={linkUrl}
           className="inline-flex items-center gap-1.5 font-saira font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
         >
-          <span>See all Blogs</span>
+          <span>{linkText}</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>

@@ -3,22 +3,60 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { SiteSettings } from "@/lib/server-api";
+import { SiteSettings, MenuItemData, FooterMenus } from "@/lib/server-api";
 import { Phone, Mail, MapPin, Mountain } from "lucide-react";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils";
 
 interface FooterProps {
   settings: SiteSettings;
+  footerMenus?: FooterMenus;
 }
 
-export function Footer({ settings }: FooterProps) {
+const DEFAULT_COMPANY_ITEMS: MenuItemData[] = [
+  { id: 1, label: "What to bring", url: "/what-to-bring" },
+  { id: 2, label: "Nepal Trekking Season", url: "/trekking-season" },
+  { id: 3, label: "Nepal at a glance", url: "/nepal-at-a-glance" },
+  { id: 4, label: "About Nepal", url: "/about" },
+  { id: 5, label: "Volunteering in Nepal", url: "/volunteering" },
+];
+
+const DEFAULT_ACTIVITIES_ITEMS: MenuItemData[] = [
+  { id: 1, label: "Trekking in Nepal", url: "/trips?type=treks" },
+  { id: 2, label: "Nepal tour", url: "/trips?type=tours" },
+  { id: 3, label: "Nepal Hiking", url: "/trips?type=hiking" },
+  { id: 4, label: "Climbing & Expedition", url: "/trips?type=climbing" },
+  { id: 5, label: "Adventure sports", url: "/trips?type=adventure" },
+];
+
+const DEFAULT_NEPAL_TREKKING_ITEMS: MenuItemData[] = [
+  { id: 1, label: "Everest Region", url: "/destinations/everest-region" },
+  { id: 2, label: "Annapurna Region", url: "/destinations/annapurna-region" },
+  { id: 3, label: "Langtang Region", url: "/destinations/langtang-region" },
+  { id: 4, label: "Manaslu Region", url: "/destinations/manaslu-region" },
+  { id: 5, label: "Dolpo Region", url: "/destinations/dolpo-region" },
+];
+
+const DEFAULT_TOP_SELLER_ITEMS: MenuItemData[] = [
+  { id: 1, label: "Annapurna Base Camp Trek", url: "/trips/annapurna-base-camp-trek" },
+  { id: 2, label: "Everest Base Camp Trek", url: "/trips/everest-base-camp-trek" },
+  { id: 3, label: "Langtang Valley Trek", url: "/trips/langtang-valley-trek" },
+  { id: 4, label: "Everest High Passes Trek", url: "/trips/everest-high-passes-trek" },
+  { id: 5, label: "Mera Peak Climbing", url: "/trips/mera-peak-climbing" },
+];
+
+export function Footer({ settings, footerMenus }: FooterProps) {
   const [emailInput, setEmailInput] = useState("");
   const siteName = settings.site_name || "Universe Himalayan Treks Pvt. Ltd";
   const email = settings.site_email || "info@universehimayantrek@gmail.com";
   const phone = settings.site_phone || "+977 1 4700000";
   const address = settings.site_address || "Kathmandu, Nepal";
   const logoUrl = getImageUrl(settings.site_logo);
+
+  const companyItems = footerMenus?.company && footerMenus.company.length > 0 ? footerMenus.company : DEFAULT_COMPANY_ITEMS;
+  const activitiesItems = footerMenus?.activities && footerMenus.activities.length > 0 ? footerMenus.activities : DEFAULT_ACTIVITIES_ITEMS;
+  const nepalTrekkingItems = footerMenus?.nepalTrekking && footerMenus.nepalTrekking.length > 0 ? footerMenus.nepalTrekking : DEFAULT_NEPAL_TREKKING_ITEMS;
+  const topSellerItems = footerMenus?.topSellerTrips && footerMenus.topSellerTrips.length > 0 ? footerMenus.topSellerTrips : DEFAULT_TOP_SELLER_ITEMS;
 
   // Dynamic associations if set, otherwise fallback to standard accredited associations
   let dynamicAssociations: Array<{ name?: string; image?: string }> = [];
@@ -134,11 +172,13 @@ export function Footer({ settings }: FooterProps) {
               Company
             </h4>
             <ul className="space-y-2.5 text-white/80 font-normal">
-              <li><Link href="/what-to-bring" className="hover:text-white transition-colors">What to bring</Link></li>
-              <li><Link href="/trekking-season" className="hover:text-white transition-colors">Nepal Trekking Season</Link></li>
-              <li><Link href="/nepal-at-a-glance" className="hover:text-white transition-colors">Nepal at a glance</Link></li>
-              <li><Link href="/about" className="hover:text-white transition-colors">About Nepal</Link></li>
-              <li><Link href="/volunteering" className="hover:text-white transition-colors">Volunteering in Nepal</Link></li>
+              {companyItems.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.url || "#"} className="hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -148,11 +188,13 @@ export function Footer({ settings }: FooterProps) {
               Activities
             </h4>
             <ul className="space-y-2.5 text-white/80 font-normal">
-              <li><Link href="/trips?type=treks" className="hover:text-white transition-colors">Trekking in Nepal</Link></li>
-              <li><Link href="/trips?type=tours" className="hover:text-white transition-colors">Nepal tour</Link></li>
-              <li><Link href="/trips?type=hiking" className="hover:text-white transition-colors">Nepal Hiking</Link></li>
-              <li><Link href="/trips?type=climbing" className="hover:text-white transition-colors">Climbing &amp; Expedition</Link></li>
-              <li><Link href="/trips?type=adventure" className="hover:text-white transition-colors">Adventure sports</Link></li>
+              {activitiesItems.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.url || "#"} className="hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -162,11 +204,13 @@ export function Footer({ settings }: FooterProps) {
               Nepal Trekking
             </h4>
             <ul className="space-y-2.5 text-white/80 font-normal">
-              <li><Link href="/destinations/everest-region" className="hover:text-white transition-colors">Everest Region</Link></li>
-              <li><Link href="/destinations/annapurna-region" className="hover:text-white transition-colors">Annapurna Region</Link></li>
-              <li><Link href="/destinations/langtang-region" className="hover:text-white transition-colors">Langtang Region</Link></li>
-              <li><Link href="/destinations/mustang-region" className="hover:text-white transition-colors">Mustang Region</Link></li>
-              <li><Link href="/destinations/wilderness-region" className="hover:text-white transition-colors">Wilderness Region</Link></li>
+              {nepalTrekkingItems.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.url || "#"} className="hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -176,10 +220,13 @@ export function Footer({ settings }: FooterProps) {
               Top Seller Trips
             </h4>
             <ul className="space-y-2.5 text-white/80 font-normal">
-              <li><Link href="/trips/annapurna-base-camp-trek" className="hover:text-white transition-colors">Annapurna Base Camp Trek</Link></li>
-              <li><Link href="/trips/everest-base-camp-trek" className="hover:text-white transition-colors">Everest Base Camp Trek</Link></li>
-              <li><Link href="/trips/langtang-valley-trek" className="hover:text-white transition-colors">Langtang Valley Trek</Link></li>
-              <li><Link href="/trips/everest-high-passes-trek" className="hover:text-white transition-colors">Everest High Passes Trek</Link></li>
+              {topSellerItems.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.url || "#"} className="hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
