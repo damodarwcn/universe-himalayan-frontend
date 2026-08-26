@@ -21,12 +21,12 @@ export function TripCostTable({ servicesInclude, servicesExclude }: TripCostTabl
   }
 
   return (
-    <div id="includes-excludes" className="space-y-6 font-saira text-gray-800 scroll-mt-20">
+    <div id="includes-excludes" className="space-y-6 font-poppins text-gray-800 scroll-mt-20">
       <div>
-        <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+        <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
           Cost Includes &amp; Excludes
         </h3>
-        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
           Clear, transparent pricing breakdown with no hidden surprises.
         </p>
       </div>
@@ -41,7 +41,7 @@ export function TripCostTable({ servicesInclude, servicesExclude }: TripCostTabl
             </h4>
           </div>
 
-          <ul className="space-y-3 text-sm text-gray-700">
+          <ul className="space-y-3 text-[13px] text-gray-700">
             {includeList.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
                 <span className="text-[#2FA855] font-bold mt-0.5 shrink-0">✓</span>
@@ -60,7 +60,7 @@ export function TripCostTable({ servicesInclude, servicesExclude }: TripCostTabl
             </h4>
           </div>
 
-          <ul className="space-y-3 text-sm text-gray-700">
+          <ul className="space-y-3 text-[13px] text-gray-700">
             {excludeList.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
                 <span className="text-[#E84A3B] font-bold mt-0.5 shrink-0">✕</span>

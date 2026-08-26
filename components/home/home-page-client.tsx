@@ -82,7 +82,7 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
   }, [initialData]);
 
   return (
-    <div className="bg-[#F2FAFF] font-saira text-[#172B3A] antialiased selection:bg-[#32A85A] selection:text-white">
+    <div className="bg-[#F2FAFF] font-poppins text-[#172B3A] antialiased selection:bg-[#32A85A] selection:text-white">
       <HomeAnimations>
         <main className="w-full">
           {/* 1. Hero Section */}

@@ -126,7 +126,7 @@ export function TripStickyNav({ trip }: TripStickyNavProps) {
   return (
     <div
       aria-hidden={!isVisible}
-      className={`fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E1F3EB] shadow-xs transition-all duration-300 ease-in-out font-saira ${
+      className={`fixed top-0 left-0 right-0 z-[60] bg-white/95 backdrop-blur-md border-b border-[#E1F3EB] shadow-xs transition-all duration-300 ease-in-out font-poppins ${
         isVisible
           ? "translate-y-0 opacity-100 pointer-events-auto"
           : "-translate-y-full opacity-0 pointer-events-none"

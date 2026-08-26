@@ -11,7 +11,7 @@ export function TopBar({ settings = {} }: TopBarProps) {
   const phone = settings.site_phone?.trim() || "+977 1 4700000";
 
   return (
-    <header className="w-full h-11 bg-gradient-to-r from-[#F4F8FB] via-[#F2FAFF] to-[rgba(74,159,211,0.08)] border-b border-[#E3F2FC] text-[#37688D] text-xs font-saira">
+    <header className="w-full h-11 bg-gradient-to-r from-[#F4F8FB] via-[#F2FAFF] to-[rgba(74,159,211,0.08)] border-b border-[#E3F2FC] text-[#37688D] text-xs font-poppins">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
         {/* Left / Empty spacer or tagline */}
         <div className="flex items-center gap-2">

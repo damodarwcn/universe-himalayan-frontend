@@ -71,7 +71,7 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 overflow-hidden">
       {/* Header Centered */}
       <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-        <p className="font-saira font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
+        <p className="font-poppins font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
           {tag}
         </p>
         <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] tracking-tight mt-1">
@@ -141,7 +141,7 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
                       <h3 className="font-clash font-semibold text-2xl text-white leading-snug group-hover:text-emerald-300 transition-colors">
                         {dest.name}
                       </h3>
-                      <p className="font-saira font-semibold text-base text-white/80 capitalize">
+                      <p className="font-poppins font-semibold text-base text-white/80 capitalize">
                         {trekCount} treks
                       </p>
                     </div>

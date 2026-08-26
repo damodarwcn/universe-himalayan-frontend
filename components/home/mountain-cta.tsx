@@ -36,7 +36,7 @@ export function MountainCta({ settings }: MountainCtaProps) {
           {title}
         </h2>
 
-        <p className="font-saira font-normal text-base sm:text-lg lg:text-xl text-white/90 max-w-xl mx-auto drop-shadow-sm">
+        <p className="font-poppins font-normal text-base sm:text-lg lg:text-xl text-white/90 max-w-xl mx-auto drop-shadow-sm">
           {desc}
         </p>
 
@@ -45,7 +45,7 @@ export function MountainCta({ settings }: MountainCtaProps) {
             href={`https://wa.me/${whatsappNumber}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#32A85A] hover:bg-[#288849] text-white font-saira font-bold text-base shadow-xl hover:shadow-2xl transition-all duration-200"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#32A85A] hover:bg-[#288849] text-white font-poppins font-bold text-base shadow-xl hover:shadow-2xl transition-all duration-200"
           >
             <MessageCircle className="w-5 h-5" />
             <span>{btnText}</span>

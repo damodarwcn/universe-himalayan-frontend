@@ -108,7 +108,7 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
         {/* Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="font-saira font-semibold text-xs uppercase tracking-[1.7px] text-[#32A85A]">
+            <p className="font-poppins font-semibold text-xs uppercase tracking-[1.7px] text-[#32A85A]">
               {tag}
             </p>
             <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] mt-1 tracking-tight">
@@ -118,7 +118,7 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
 
           <Link
             href={linkUrl}
-            className="inline-flex items-center gap-1.5 font-saira font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
+            className="inline-flex items-center gap-1.5 font-poppins font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
           >
             <span>{linkText}</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -186,12 +186,12 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                     {/* Card Body */}
                     <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                       <div className="space-y-2">
-                        <h3 className="font-saira font-semibold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors capitalize line-clamp-1">
+                        <h3 className="font-poppins font-semibold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors capitalize line-clamp-1">
                           {trip.title}
                         </h3>
 
                         {/* Metadata tags */}
-                        <div className="flex items-center gap-5 text-xs text-[#404040] font-saira font-medium pt-1">
+                        <div className="flex items-center gap-5 text-xs text-[#404040] font-poppins font-medium pt-1">
                           <div className="flex items-center gap-1.5">
                             <MapPin className="w-3.5 h-3.5 text-[#136CA7]" />
                             <span>Nepal</span>
@@ -202,13 +202,13 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                           </div>
                         </div>
 
-                        <p className="text-xs font-saira font-medium text-[#404040]">
+                        <p className="text-xs font-poppins font-medium text-[#404040]">
                           Level · {trip.facts?.difficulty || "Moderate"} · <span className="text-[#FFB800]">★</span> 4.9
                         </p>
                       </div>
 
                       {/* Pricing row */}
-                      <div className="pt-2 border-t border-gray-100 flex items-baseline gap-2.5 font-saira">
+                      <div className="pt-2 border-t border-gray-100 flex items-baseline gap-2.5 font-poppins">
                         {discount > 0 && (
                           <span className="text-sm font-medium text-[#5B6F7B] line-through">
                             USD {originalPrice.toLocaleString()}

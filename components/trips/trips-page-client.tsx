@@ -135,7 +135,7 @@ export function TripsPageClient({
                 href={`/trips/${trip.slug}`}
                 className="bg-white rounded-2xl border border-[#E5EEF5] shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group h-full cursor-pointer block"
               >
-                {/* Image & Ribbon */}
+                {/* Image */}
                 <div className="relative w-full h-[230px] overflow-hidden bg-gray-100">
                   <Image
                     src={bgImg}
@@ -144,11 +144,6 @@ export function TripsPageClient({
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  {trip.ribbon_text && (
-                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#32A85A] text-white text-[11px] font-bold uppercase tracking-wider shadow-md">
-                      {trip.ribbon_text}
-                    </span>
-                  )}
                   {trip.destination && (
                     <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-xs text-white text-xs font-medium flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-[#9FEAFF]" />
@@ -160,7 +155,7 @@ export function TripsPageClient({
                 {/* Body Content */}
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
-                    <h3 className="font-saira font-bold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
+                    <h3 className="font-poppins font-bold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
                       {trip.title}
                     </h3>
                     <p className="text-xs text-[#5D7180] line-clamp-2 leading-relaxed">

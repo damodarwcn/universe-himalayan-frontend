@@ -86,7 +86,7 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div>
-          <p className="font-saira font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
+          <p className="font-poppins font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
             {tag}
           </p>
           <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] mt-1 tracking-tight">
@@ -96,7 +96,7 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
 
         <Link
           href={linkUrl}
-          className="inline-flex items-center gap-1.5 font-saira font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
+          className="inline-flex items-center gap-1.5 font-poppins font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
         >
           <span>{linkText}</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -125,11 +125,11 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
               {mainArticle.title}
             </h3>
             {mainArticle.short_description && (
-              <p className="font-saira font-medium text-sm text-[#404040] line-clamp-2 leading-relaxed">
+              <p className="font-poppins font-medium text-sm text-[#404040] line-clamp-2 leading-relaxed">
                 {mainArticle.short_description}
               </p>
             )}
-            <p className="font-saira font-semibold text-sm text-[#32A85A] underline pt-1">
+            <p className="font-poppins font-semibold text-sm text-[#32A85A] underline pt-1">
               by {mainArticle.author_name || "Manoj"} {formatDate(mainArticle.published_at)}
             </p>
           </div>
@@ -152,7 +152,7 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
             <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white group-hover:text-emerald-300 transition-colors leading-snug">
               {middleArticle.title}
             </h3>
-            <p className="font-saira font-semibold text-sm text-white underline pt-1">
+            <p className="font-poppins font-semibold text-sm text-white underline pt-1">
               by {middleArticle.author_name || "Manoj"} {formatDate(middleArticle.published_at)}
             </p>
           </div>
@@ -179,7 +179,7 @@ export function TravelStories({ articles, settings }: TravelStoriesProps) {
                 <h4 className="font-clash font-semibold text-base sm:text-lg text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-tight line-clamp-2">
                   {article.title}
                 </h4>
-                <p className="font-saira font-semibold text-xs sm:text-[13px] text-[#32A85A] underline">
+                <p className="font-poppins font-semibold text-xs sm:text-[13px] text-[#32A85A] underline">
                   by {article.author_name || "Manoj"} {formatDate(article.published_at)}
                 </p>
               </div>

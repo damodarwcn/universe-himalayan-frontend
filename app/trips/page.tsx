@@ -30,7 +30,7 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
   const activeDest = params.destination || "";
 
   return (
-    <div className="bg-[#F2FAFF] font-saira text-[#172B3A] antialiased min-h-screen">
+    <div className="bg-[#F2FAFF] font-poppins text-[#172B3A] antialiased min-h-screen">
       {/* Hero Header */}
       <section className="relative w-full h-[280px] sm:h-[340px] flex items-center justify-center overflow-hidden bg-[#073B63]">
         <Image

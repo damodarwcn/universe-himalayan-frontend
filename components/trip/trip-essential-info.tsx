@@ -20,12 +20,12 @@ export function TripEssentialInfo({ essentials }: TripEssentialInfoProps) {
   }));
 
   return (
-    <div id="essentials" className="space-y-6 font-saira text-gray-800 scroll-mt-20">
+    <div id="essentials" className="space-y-6 font-poppins text-gray-800 scroll-mt-20">
       <div>
-        <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+        <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
           Essential Trip Information
         </h3>
-        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
           Everything you need to know before packing your bags for the Himalayas.
         </p>
       </div>
@@ -42,12 +42,12 @@ export function TripEssentialInfo({ essentials }: TripEssentialInfoProps) {
                 <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#00456C] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <Icon className="w-5 h-5" />
                 </div>
-                <h4 className="font-clash font-medium text-base sm:text-lg text-[#172B3A] leading-snug">
+                <h4 className="font-clash font-medium text-sm sm:text-base text-[#172B3A] leading-snug">
                   {item.title}
                 </h4>
               </div>
               <div
-                className="text-xs sm:text-sm text-gray-600 leading-relaxed pl-12 prose prose-slate max-w-none"
+                className="text-[12px] sm:text-[13px] text-gray-600 leading-relaxed pl-12 prose prose-sm prose-slate max-w-none"
                 dangerouslySetInnerHTML={{ __html: item.detail || "" }}
               />
             </div>

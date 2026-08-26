@@ -65,14 +65,14 @@ export function TripSimilarTrips({ similarTrips }: TripSimilarTripsProps) {
   };
 
   return (
-    <div className="space-y-6 font-saira text-gray-800 pt-8 border-t border-gray-200">
+    <div className="space-y-6 font-poppins text-gray-800 pt-8 border-t border-gray-200">
       {/* Header with Title and Carousel Controls */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+          <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
             Similar Trips You May Like
           </h3>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
             Discover other high-rated adventures in the same region and difficulty category.
           </p>
         </div>
@@ -111,7 +111,7 @@ export function TripSimilarTrips({ similarTrips }: TripSimilarTripsProps) {
           )}
           <Link
             href="/trips"
-            className="hidden md:inline-flex items-center gap-1.5 font-saira font-semibold text-sm text-[#32A85A] hover:text-[#288849] transition-colors ml-2"
+            className="hidden md:inline-flex items-center gap-1.5 font-poppins font-semibold text-sm text-[#32A85A] hover:text-[#288849] transition-colors ml-2"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
@@ -204,7 +204,7 @@ export function TripSimilarTrips({ similarTrips }: TripSimilarTripsProps) {
                       </div>
 
                       <Link href={`/trips/${trip.slug}`}>
-                        <h4 className="font-clash font-semibold text-base text-[#172B3A] group-hover:text-[#00456C] transition-colors leading-snug line-clamp-2">
+                        <h4 className="font-clash font-semibold text-sm text-[#172B3A] group-hover:text-[#00456C] transition-colors leading-snug line-clamp-2">
                           {trip.title}
                         </h4>
                       </Link>

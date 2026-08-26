@@ -62,7 +62,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
               <div key={item.id} className="relative group">
                 <Link
                   href={item.url || "#"}
-                  className="flex items-center gap-1 text-[13px] font-saira font-bold uppercase tracking-wider text-[#132B37] hover:text-[#32A85A] py-2 transition-colors"
+                  className="flex items-center gap-1 text-[13px] font-poppins font-bold uppercase tracking-wider text-[#132B37] hover:text-[#32A85A] py-2 transition-colors"
                 >
                   <span>{item.label}</span>
                   {(hasChildren || item.label.toLowerCase() === "tours" || item.label.toLowerCase() === "treks") && (

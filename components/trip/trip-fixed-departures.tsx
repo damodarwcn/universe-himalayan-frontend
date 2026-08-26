@@ -199,7 +199,7 @@ export function TripFixedDepartures({
   };
 
   return (
-    <div id="departures" className="space-y-6 font-saira text-gray-800 scroll-mt-20">
+    <div id="departures" className="space-y-6 font-poppins text-gray-800 scroll-mt-20">
       {/* Header with Title and List/Calendar Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-200">
         <div>

@@ -80,12 +80,12 @@ export function TripGallery({ images, featuredImage, title }: TripGalleryProps) 
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
 
           {/* Quick badge */}
-          <div className="absolute bottom-4 left-4 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs font-saira font-medium backdrop-blur-xs flex items-center gap-1.5">
+          <div className="absolute bottom-4 left-4 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs font-poppins font-medium backdrop-blur-xs flex items-center gap-1.5">
             <ImageIcon className="w-3.5 h-3.5" />
             <span>Featured View</span>
           </div>
 
-          <div className="absolute top-4 right-4 md:hidden px-3 py-1 rounded-lg bg-black/60 text-white text-xs font-saira font-medium backdrop-blur-xs">
+          <div className="absolute top-4 right-4 md:hidden px-3 py-1 rounded-lg bg-black/60 text-white text-xs font-poppins font-medium backdrop-blur-xs">
             {allImages.length} Photos
           </div>
         </div>
@@ -130,7 +130,7 @@ export function TripGallery({ images, featuredImage, title }: TripGalleryProps) 
                   <span className="font-clash font-semibold text-lg sm:text-2xl tracking-wide">
                     +{remainingCount}
                   </span>
-                  <span className="text-[11px] sm:text-xs text-white/80 font-medium font-saira">
+                  <span className="text-[11px] sm:text-xs text-white/80 font-medium font-poppins">
                     View All {allImages.length} Photos
                   </span>
                 </div>

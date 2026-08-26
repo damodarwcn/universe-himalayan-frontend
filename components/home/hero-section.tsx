@@ -57,7 +57,7 @@ export function HeroSection({ sliders }: HeroSectionProps) {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10 py-12">
         <div className="max-w-2xl space-y-6">
           {/* Subtitle Badge / Tag */}
-          <p className="font-saira font-bold text-xs sm:text-[13px] tracking-[1.8px] text-[#F6FFF8] uppercase drop-shadow-sm">
+          <p className="font-poppins font-bold text-xs sm:text-[13px] tracking-[1.8px] text-[#F6FFF8] uppercase drop-shadow-sm">
             {currentSlide.subtitle || "Nepal • Trekking • Climbing • Expeditions"}
           </p>
 
@@ -70,14 +70,14 @@ export function HeroSection({ sliders }: HeroSectionProps) {
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <Link
               href={currentSlide.link || "/trips"}
-              className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white hover:bg-gray-100 text-[#073B63] font-saira font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-200"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white hover:bg-gray-100 text-[#073B63] font-poppins font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-200"
             >
               {currentSlide.button_text || "Explore Treks"}
             </Link>
 
             <Link
               href="/destinations"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-xs font-saira font-bold text-sm transition-all duration-200"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-xs font-poppins font-bold text-sm transition-all duration-200"
             >
               Find next adventure
             </Link>
@@ -94,7 +94,7 @@ export function HeroSection({ sliders }: HeroSectionProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search trip here ..."
-                className="w-full px-3 sm:px-4 py-2 bg-transparent text-[#073B63] placeholder-[#073B63]/70 font-saira font-medium text-sm sm:text-[15px] focus:outline-hidden"
+                className="w-full px-3 sm:px-4 py-2 bg-transparent text-[#073B63] placeholder-[#073B63]/70 font-poppins font-medium text-sm sm:text-[15px] focus:outline-hidden"
               />
               <button
                 type="submit"

@@ -59,8 +59,8 @@ export function TripFactsGrid({ facts }: TripFactsGridProps) {
   ];
 
   return (
-    <div className="space-y-4 font-saira">
-      <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+    <div className="space-y-4 font-poppins">
+      <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
         Trip Key Facts
       </h3>
 
@@ -80,7 +80,7 @@ export function TripFactsGrid({ facts }: TripFactsGridProps) {
                   <Icon className="w-4 h-4" />
                 </div>
               </div>
-              <p className="font-saira font-medium text-sm sm:text-base text-[#172B3A] leading-snug">
+              <p className="font-poppins font-medium text-[13px] sm:text-sm text-[#172B3A] leading-snug">
                 {item.value}
               </p>
             </div>

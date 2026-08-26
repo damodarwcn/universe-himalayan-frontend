@@ -110,7 +110,7 @@ export function Footer({ settings, footerMenus }: FooterProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-6    items-start lg:items-center">
           {/* Associations */}
           <div className="lg:col-span-6 space-y-3.5">
-            <h3 className="font-saira font-medium text-[22px] text-white">
+            <h3 className="font-poppins font-medium text-[22px] text-white">
               Associations
             </h3>
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -135,7 +135,7 @@ export function Footer({ settings, footerMenus }: FooterProps) {
 
           {/* Newsletter */}
           <div className="lg:col-span-6 space-y-3">
-            <h3 className="font-saira font-medium text-[22px] text-white">
+            <h3 className="font-poppins font-medium text-[22px] text-white">
               Sign up to our newsletter
             </h3>
             <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 max-w-lg">
@@ -145,16 +145,16 @@ export function Footer({ settings, footerMenus }: FooterProps) {
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 placeholder="Enter email"
-                className="flex-1 h-11 px-4 rounded-sm bg-white text-gray-900 placeholder:text-gray-400 font-saira text-sm focus:outline-hidden focus:ring-2 focus:ring-[#1E6B9E]"
+                className="flex-1 h-11 px-4 rounded-sm bg-white text-gray-900 placeholder:text-gray-400 font-poppins text-sm focus:outline-hidden focus:ring-2 focus:ring-[#1E6B9E]"
               />
               <button
                 type="submit"
-                className="h-11 px-8 rounded-sm bg-[#1E6B9E] hover:bg-[#185a86] font-saira font-semibold text-sm text-white transition-colors shrink-0 shadow-md"
+                className="h-11 px-8 rounded-sm bg-[#1E6B9E] hover:bg-[#185a86] font-poppins font-semibold text-sm text-white transition-colors shrink-0 shadow-md"
               >
                 Subscribe
               </button>
             </form>
-            <p className="text-[11px] font-saira text-white/70 leading-relaxed max-w-lg">
+            <p className="text-[11px] font-poppins text-white/70 leading-relaxed max-w-lg">
               By subscribing you agree to receive marketing emails. See how we handle your data in our{" "}
               <Link href="/privacy" className="underline hover:text-white">
                 Privacy Policy (opens in new tab)
@@ -165,7 +165,7 @@ export function Footer({ settings, footerMenus }: FooterProps) {
         </div>
 
         {/* Middle Navigation Columns */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-sm font-saira">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-sm font-poppins">
           {/* Col 1: Company */}
           <div className="space-y-3">
             <h4 className="font-semibold text-white text-base sm:text-lg">
@@ -255,7 +255,7 @@ export function Footer({ settings, footerMenus }: FooterProps) {
                   <span className="font-clash font-bold text-xl text-white leading-none">
                     Universe Himalayan
                   </span>
-                  <span className="font-saira text-xs text-[#9DE2B0] tracking-wider uppercase mt-1">
+                  <span className="font-poppins text-xs text-[#9DE2B0] tracking-wider uppercase mt-1">
                     Treks Pvt. Ltd
                   </span>
                 </div>
@@ -312,7 +312,7 @@ export function Footer({ settings, footerMenus }: FooterProps) {
 
       {/* Pure White Sub-Footer Bar */}
       <div className="w-full bg-white text-[#172B3A] py-5 border-t border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[13px] font-saira">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[13px] font-poppins">
           {/* Left copyright & legal links */}
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left text-[#4A5568]">
             <span>

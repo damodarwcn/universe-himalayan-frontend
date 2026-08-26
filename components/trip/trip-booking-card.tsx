@@ -59,7 +59,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
   };
 
   return (
-    <div id="booking-card-container" className="relative bg-white rounded-2xl border border-gray-200/90 shadow-lg p-6 font-saira space-y-5">
+    <div id="booking-card-container" className="relative bg-white rounded-2xl border border-gray-200/90 shadow-lg p-6 font-poppins space-y-5">
       {/* Top Right Discount Badge */}
       {discountPercent > 0 && (
         <div className="absolute -top-3.5 right-6 bg-[#E84A3B] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md tracking-wider">
@@ -212,14 +212,14 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
           <button
             type="button"
             onClick={() => handleAction("book")}
-            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-[#F05A22] hover:bg-[#d84a16] text-white font-saira font-semibold text-xs uppercase tracking-wider shadow-xs hover:shadow-sm transition-all"
+            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-[#F05A22] hover:bg-[#d84a16] text-white font-poppins font-semibold text-xs uppercase tracking-wider shadow-xs hover:shadow-sm transition-all"
           >
             BOOK NOW
           </button>
           <button
             type="button"
             onClick={() => handleAction("customize")}
-            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-white hover:bg-orange-50/50 text-[#F05A22] border border-[#F05A22] font-saira font-semibold text-xs uppercase tracking-wider transition-all"
+            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-white hover:bg-orange-50/50 text-[#F05A22] border border-[#F05A22] font-poppins font-semibold text-xs uppercase tracking-wider transition-all"
           >
             CUSTOMIZE TRIP
           </button>
@@ -229,7 +229,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
         <button
           type="button"
           onClick={() => handleAction("availability")}
-          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-saira font-semibold text-xs uppercase tracking-wider transition-colors shadow-xs"
+          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-poppins font-semibold text-xs uppercase tracking-wider transition-colors shadow-xs"
         >
           CHECK AVAILABILITY
         </button>
@@ -238,7 +238,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
         <button
           type="button"
           onClick={() => handleAction("inquiry")}
-          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-saira font-semibold text-xs uppercase tracking-wider transition-colors shadow-xs"
+          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-poppins font-semibold text-xs uppercase tracking-wider transition-colors shadow-xs"
         >
           SEND INQUIRY
         </button>

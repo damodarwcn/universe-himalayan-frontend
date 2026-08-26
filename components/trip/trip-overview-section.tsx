@@ -19,14 +19,23 @@ export function TripOverviewSection({
   highlights,
 }: TripOverviewSectionProps) {
   const [showMoreOverview, setShowMoreOverview] = useState(false);
+  const [showAllHighlights, setShowAllHighlights] = useState(false);
+  const HIGHLIGHTS_INITIAL_LIMIT = 6;
 
   const highlightList = (highlights || [])
     .map((h) => (typeof h === "string" ? h : h?.highlight || ""))
     .filter(Boolean);
 
-  const hasOverview = Boolean(tripOverview?.trim());
-  const hasMoreOverview = Boolean(moreOverview?.trim());
-  const hasBriefing = Boolean(tripBriefing?.trim());
+  // Strip HTML tags and check for actual visible text content
+  const hasVisibleContent = (html?: string) => {
+    if (!html) return false;
+    const stripped = html.replace(/<[^>]*>/g, "").trim();
+    return stripped.length > 0;
+  };
+
+  const hasOverview = hasVisibleContent(tripOverview);
+  const hasMoreOverview = hasVisibleContent(moreOverview);
+  const hasBriefing = hasVisibleContent(tripBriefing);
   const hasHighlights = highlightList.length > 0;
 
   // If none of these exist, do not render section
@@ -35,21 +44,20 @@ export function TripOverviewSection({
   }
 
   return (
-    <div id="overview" className="space-y-10 font-saira text-gray-800 scroll-mt-20">
+    <div id="overview" className="space-y-10 font-poppins text-gray-800 scroll-mt-20">
       {/* 1. Trip Overview & More Overview */}
       {(hasOverview || hasMoreOverview) && (
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <BookOpen className="w-5 h-5 text-[#00456C]" />
-            <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
               Trip Overview
             </h3>
           </div>
 
-          <div className="prose prose-slate max-w-none text-gray-700 leading-relaxed text-sm sm:text-base space-y-3">
+          <div className="prose prose-slate max-w-none text-gray-700 leading-relaxed text-[14px] sm:text-[15px]">
             {hasOverview && (
               <div
-                className="whitespace-pre-line"
                 dangerouslySetInnerHTML={{ __html: tripOverview || "" }}
               />
             )}
@@ -58,7 +66,6 @@ export function TripOverviewSection({
             {hasMoreOverview && showMoreOverview && (
               <div className="pt-2 animate-in fade-in duration-300 space-y-3">
                 <div
-                  className="whitespace-pre-line"
                   dangerouslySetInnerHTML={{ __html: moreOverview || "" }}
                 />
               </div>
@@ -87,24 +94,41 @@ export function TripOverviewSection({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#32A85A]" />
-            <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
               Key Trip Highlights
             </h3>
           </div>
 
           <div className="space-y-2">
-            {highlightList.map((highlight, idx) => (
+            {highlightList
+              .slice(0, showAllHighlights ? highlightList.length : HIGHLIGHTS_INITIAL_LIMIT)
+              .map((highlight, idx) => (
               <div
                 key={idx}
                 className="flex items-start gap-2.5 py-0.5"
               >
                 <div className="w-2 h-2 rounded-full bg-[#32A85A] mt-2 shrink-0" />
-                <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                <p className="text-[13px] sm:text-sm text-gray-700 leading-relaxed">
                   {highlight}
                 </p>
               </div>
             ))}
           </div>
+
+          {highlightList.length > HIGHLIGHTS_INITIAL_LIMIT && (
+            <button
+              type="button"
+              onClick={() => setShowAllHighlights(!showAllHighlights)}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#00456C] hover:text-[#32A85A] transition-colors pt-1"
+            >
+              <span>{showAllHighlights ? "Show Less" : `View More (${highlightList.length - HIGHLIGHTS_INITIAL_LIMIT})`}</span>
+              {showAllHighlights ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </button>
+          )}
         </div>
       )}
 
@@ -113,14 +137,13 @@ export function TripOverviewSection({
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <FileText className="w-5 h-5 text-[#00456C]" />
-            <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
               Trip Briefing
             </h3>
           </div>
 
-          <div className="p-5 sm:p-6 rounded-2xl bg-[#F0F7FA] border border-[#D0E6F0] text-gray-800 text-sm sm:text-base leading-relaxed space-y-3 prose prose-slate max-w-none shadow-xs">
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#F0F7FA] border border-[#D0E6F0] text-gray-800 text-sm sm:text-[15px] leading-relaxed prose prose-slate max-w-none shadow-xs">
             <div
-              className="whitespace-pre-line"
               dangerouslySetInnerHTML={{ __html: tripBriefing || "" }}
             />
           </div>

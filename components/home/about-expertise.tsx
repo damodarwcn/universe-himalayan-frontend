@@ -29,7 +29,7 @@ export function AboutExpertise({ settings }: AboutExpertiseProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Text Column */}
           <div data-animate="about-left" className="lg:col-span-6 space-y-6">
-            <p className="font-saira font-medium text-xs sm:text-[13px] uppercase tracking-[1.6px] text-white/90">
+            <p className="font-poppins font-medium text-xs sm:text-[13px] uppercase tracking-[1.6px] text-white/90">
               {tag}
             </p>
 
@@ -37,18 +37,18 @@ export function AboutExpertise({ settings }: AboutExpertiseProps) {
               {title}
             </h2>
 
-            <p className="font-saira font-normal text-sm sm:text-base text-white/90 leading-relaxed max-w-xl">
+            <p className="font-poppins font-normal text-sm sm:text-base text-white/90 leading-relaxed max-w-xl">
               {desc1}
             </p>
 
-            <p className="font-saira font-normal text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
+            <p className="font-poppins font-normal text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
               {desc2}
             </p>
 
             <div className="pt-2">
               <Link
                 href={btnUrl}
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full border-2 border-[#4EACEA] hover:bg-white hover:text-[#136CA7] text-white font-saira font-bold text-sm transition-all duration-200 shadow-md group"
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full border-2 border-[#4EACEA] hover:bg-white hover:text-[#136CA7] text-white font-poppins font-bold text-sm transition-all duration-200 shadow-md group"
               >
                 <span>{btnText}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

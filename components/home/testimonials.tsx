@@ -80,10 +80,10 @@ export function Testimonials({ testimonials }: TestimonialsProps) {
             Loved by Travelers Around the World
           </h2>
           <div className="flex items-center justify-center gap-2">
-            <span className="font-saira font-bold text-2xl text-[#FF721A]">
+            <span className="font-poppins font-bold text-2xl text-[#FF721A]">
               ★★★★★
             </span>
-            <span className="font-saira font-bold text-xl text-[#172B3A]">
+            <span className="font-poppins font-bold text-xl text-[#172B3A]">
               4.9 / 5
             </span>
           </div>
@@ -121,7 +121,7 @@ export function Testimonials({ testimonials }: TestimonialsProps) {
 
                   {/* Author Info */}
                   <div className="pt-2 border-t border-[#E8F5EE]">
-                    <p className="font-saira font-semibold text-xs sm:text-[13px] text-[#5D7180]">
+                    <p className="font-poppins font-semibold text-xs sm:text-[13px] text-[#5D7180]">
                       {rev.name} {rev.designation ? `· ${rev.designation}` : ""}
                     </p>
                   </div>

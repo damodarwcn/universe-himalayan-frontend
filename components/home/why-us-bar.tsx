@@ -40,10 +40,10 @@ export function WhyUsBar() {
                   <Icon className="w-5 h-5 text-[#173B50]" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-saira font-bold text-xs uppercase tracking-[0.8px] text-[#173B50]">
+                  <h4 className="font-poppins font-bold text-xs uppercase tracking-[0.8px] text-[#173B50]">
                     {item.title}
                   </h4>
-                  <p className="font-saira text-[13px] text-[#33536C] leading-snug">
+                  <p className="font-poppins text-[13px] text-[#33536C] leading-snug">
                     {item.desc}
                   </p>
                 </div>

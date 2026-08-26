@@ -38,7 +38,7 @@ export function TripTalkExpert({
   const activeMembers = Array.isArray(teamMembers) && teamMembers.length > 0 ? teamMembers : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200/90 shadow-md p-6 font-saira space-y-4">
+    <div className="bg-white rounded-2xl border border-gray-200/90 shadow-md p-6 font-poppins space-y-4">
       {/* Title */}
       <div className="flex items-center justify-between">
         <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#00456C] tracking-tight">

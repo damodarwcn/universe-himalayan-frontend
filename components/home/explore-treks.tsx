@@ -39,7 +39,7 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <p className="font-saira font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
+          <p className="font-poppins font-semibold text-xs uppercase tracking-[1.6px] text-[#32A85A]">
             {tag}
           </p>
           <h2 className="font-clash font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#172B3A] mt-1 tracking-tight">
@@ -49,7 +49,7 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
 
         <Link
           href={linkUrl}
-          className="inline-flex items-center gap-1.5 font-saira font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
+          className="inline-flex items-center gap-1.5 font-poppins font-semibold text-base text-[#32A85A] hover:text-[#288849] capitalize transition-colors group"
         >
           <span>{linkText}</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -109,10 +109,10 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
                   <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white leading-snug group-hover:text-emerald-300 transition-colors">
                     {trip.title}
                   </h3>
-                  <p className="font-saira font-medium text-[13px] text-white/80">
+                  <p className="font-poppins font-medium text-[13px] text-white/80">
                     {duration} · {difficulty} · <span className="text-[#FFB800]">★</span> 4.9
                   </p>
-                  <p className="font-saira font-bold text-base text-white pt-1">
+                  <p className="font-poppins font-bold text-base text-white pt-1">
                     From US$ {price.toLocaleString()}
                   </p>
                 </div>

@@ -31,7 +31,6 @@ interface TripData {
   destination_id: string;
   default_price: string;
   discount: string;
-  ribbon_text: string;
   short_description: string;
   is_popular: boolean;
   is_bestselling: boolean;
@@ -94,7 +93,7 @@ interface TripData {
 
 const defaultTrip: TripData = {
   title: "", trip_code: "", destination_id: "", default_price: "", discount: "",
-  ribbon_text: "", short_description: "", is_popular: false, is_bestselling: false,
+  short_description: "", is_popular: false, is_bestselling: false,
   is_active: true, sort_order: 0, trip_briefing: "", trip_overview: "", more_overview: "",
   itinerary_note: "", departure_note: "", map_url: "", yt_vdo_url: "",
   facts: { duration: "", group_size: "", trip_mode: "", difficulty: "", max_altitude: "", best_season: "", accommodation: "", meal: "", start_point: "", end_point: "" },
@@ -182,7 +181,6 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         destination_id: String(data.destination_id || ""),
         default_price: String(data.default_price || ""),
         discount: String(data.discount || ""),
-        ribbon_text: (data.ribbon_text as string) || "",
         short_description: (data.short_description as string) || "",
         is_popular: (data.is_popular as boolean) || false,
         is_bestselling: (data.is_bestselling as boolean) || false,
@@ -430,10 +428,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                   <Label>Discount (%)</Label>
                   <Input type="number" min={0} max={100} value={trip.discount} onChange={(e) => setTrip({ ...trip, discount: e.target.value })} placeholder="0" />
                 </div>
-                <div className="space-y-2">
-                  <Label>Ribbon Text</Label>
-                  <Input value={trip.ribbon_text} onChange={(e) => setTrip({ ...trip, ribbon_text: e.target.value })} placeholder="e.g. Best Seller" />
-                </div>
+
                 <div className="space-y-2">
                   <Label>Sort Order</Label>
                   <Input type="number" value={trip.sort_order} onChange={(e) => setTrip({ ...trip, sort_order: parseInt(e.target.value) || 0 })} />

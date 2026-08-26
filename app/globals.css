@@ -6,8 +6,8 @@
   font-family: 'Clash Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-.font-saira {
-  font-family: var(--font-saira), sans-serif;
+.font-poppins {
+  font-family: var(--font-poppins), sans-serif;
 }
 
 .font-roboto {
@@ -42,7 +42,7 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --radius: var(--radius);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 
   --animate-in: fadeIn 0.15s ease-out;
@@ -147,6 +147,16 @@ body {
 .animate-delay-100 { animation-delay: 0.1s; }
 .animate-delay-200 { animation-delay: 0.2s; }
 .animate-delay-300 { animation-delay: 0.3s; }
+
+/* Prose paragraph spacing for trip content */
+.prose p {
+  margin-bottom: 1em;
+  line-height: 1.75;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
 
 /* TipTap Editor Styles */
 .tiptap {

@@ -42,7 +42,7 @@ export function DestinationDetailClient({ initialDestination, slug }: Destinatio
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-[#32A85A]" />
-        <p className="text-sm font-saira text-gray-500 font-medium">Loading destination...</p>
+        <p className="text-sm font-poppins text-gray-500 font-medium">Loading destination...</p>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export function DestinationDetailClient({ initialDestination, slug }: Destinatio
   const trips = destination.trips || [];
 
   return (
-    <div className="bg-[#F2FAFF] font-saira text-[#172B3A] antialiased min-h-screen">
+    <div className="bg-[#F2FAFF] font-poppins text-[#172B3A] antialiased min-h-screen">
       {/* Hero Header */}
       <section className="relative w-full h-[320px] sm:h-[400px] flex items-center justify-center overflow-hidden bg-[#073B63]">
         <Image
@@ -148,17 +148,13 @@ export function DestinationDetailClient({ initialDestination, slug }: Destinatio
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    {trip.ribbon_text && (
-                      <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#32A85A] text-white text-[11px] font-bold uppercase tracking-wider shadow-md">
-                        {trip.ribbon_text}
-                      </span>
-                    )}
+
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
                       <Link href={`/trips/${trip.slug}`}>
-                        <h3 className="font-saira font-bold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
+                        <h3 className="font-poppins font-bold text-xl text-[#173B50] group-hover:text-[#136CA7] transition-colors leading-snug">
                           {trip.title}
                         </h3>
                       </Link>

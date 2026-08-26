@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Saira, Roboto } from "next/font/google";
+import { Inter, Poppins, Geist, Geist_Mono, Roboto } from "next/font/google";
 import { AuthProvider } from "@/lib/auth-context";
 import { WishlistProvider } from "@/lib/wishlist-context";
 import { getGlobalLayoutData } from "@/lib/server-api";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Toaster } from "sonner";
 import "./globals.css";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,8 +22,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const saira = Saira({
-  variable: "--font-saira",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
 });
@@ -46,7 +51,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${saira.variable} ${roboto.variable}`}
+      className={`${inter.variable} ${poppins.variable} ${geistSans.variable} ${geistMono.variable} ${roboto.variable}`}
     >
       <head>
         {/* Clash Display from Fontshare */}
@@ -55,7 +60,7 @@ export default async function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-white text-gray-900 antialiased">
+      <body className="min-h-screen bg-white text-gray-900 antialiased font-[family-name:var(--font-inter)]">
         <AuthProvider>
           <WishlistProvider>
             <PublicShell

@@ -19,14 +19,14 @@ export function TripReviews({ testimonials, tripTitle }: TripReviewsProps) {
   const avgRating = (totalRating / testimonials.length).toFixed(1);
 
   return (
-    <div id="reviews" className="space-y-6 font-saira text-gray-800 scroll-mt-28">
+    <div id="reviews" className="space-y-6 font-poppins text-gray-800 scroll-mt-28">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-200">
         <div>
-          <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+          <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
             Traveler Reviews &amp; Experiences
           </h3>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
             Verified ratings and feedback from adventurers who completed this trek.
           </p>
         </div>
@@ -56,7 +56,7 @@ export function TripReviews({ testimonials, tripTitle }: TripReviewsProps) {
               </div>
 
               {/* Quote */}
-              <p className="text-xs sm:text-sm text-gray-700 leading-relaxed italic line-clamp-5">
+              <p className="text-[12px] sm:text-[13px] text-gray-700 leading-relaxed italic line-clamp-5">
                 “{rev.message}”
               </p>
             </div>

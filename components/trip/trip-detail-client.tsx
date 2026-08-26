@@ -69,7 +69,7 @@ export function TripDetailClient({ initialTrip, initialSettings, slug }: TripDet
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-[#32A85A]" />
-        <p className="text-sm font-saira text-gray-500 font-medium">Loading adventure details...</p>
+        <p className="text-sm font-poppins text-gray-500 font-medium">Loading adventure details...</p>
       </div>
     );
   }
@@ -96,13 +96,13 @@ export function TripDetailClient({ initialTrip, initialSettings, slug }: TripDet
     <>
       <TripStickyNav trip={activeTrip} />
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-        <TripBreadcrumb trip={activeTrip} />
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-2">
         <TripGallery
           images={activeTrip.images}
           featuredImage={activeTrip.featured_image}
           title={activeTrip.title}
         />
+        <TripBreadcrumb trip={activeTrip} />
         <TripTitleSection trip={activeTrip} />
         <TripDetailContent trip={activeTrip} settings={settings} />
         <TripSimilarTrips similarTrips={activeTrip.similarTrips} />

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ChevronDown, ChevronUp, Mountain, Clock, Utensils, Hotel, MapPin, ListCollapse, ListTree } from "lucide-react";
+import { ChevronDown, ChevronUp, Mountain, Clock, Utensils, Hotel, MapPin, Plus, Minus } from "lucide-react";
 import { TripItineraryItem } from "@/lib/server-api";
 import { getImageUrl } from "@/lib/utils";
 
@@ -26,45 +26,46 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
     );
   };
 
-  const expandAll = () => {
-    setOpenDays(items.map((i) => i.day));
-  };
+  const allExpanded = openDays.length === items.length;
 
-  const collapseAll = () => {
-    setOpenDays([]);
+  const toggleAll = () => {
+    if (allExpanded) {
+      setOpenDays([]);
+    } else {
+      setOpenDays(items.map((i) => i.day));
+    }
   };
 
   return (
-    <div id="itinerary" className="space-y-6 font-saira text-gray-800 scroll-mt-20">
+    <div id="itinerary" className="space-y-6 font-poppins text-gray-800 scroll-mt-20">
       {/* Header with Expand/Collapse buttons */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-gray-200">
         <div>
-          <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+          <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
             Detailed Daily Itinerary
           </h3>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
             Total {items.length} Days Itinerary · Click any day to view details &amp; day highlights
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={expandAll}
-            className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
-          >
-            <ListTree className="w-3.5 h-3.5" />
-            <span>Expand All</span>
-          </button>
-          <button
-            type="button"
-            onClick={collapseAll}
-            className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
-          >
-            <ListCollapse className="w-3.5 h-3.5" />
-            <span>Collapse All</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={toggleAll}
+          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+        >
+          {allExpanded ? (
+            <>
+              <Minus className="w-3.5 h-3.5" />
+              <span>Collapse All</span>
+            </>
+          ) : (
+            <>
+              <Plus className="w-3.5 h-3.5" />
+              <span>Expand All</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* Accordion List */}
@@ -97,7 +98,7 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
                   </div>
 
                   {/* Title */}
-                  <h4 className="font-clash font-medium text-base sm:text-lg text-[#172B3A] leading-snug">
+                  <h4 className="font-clash font-medium text-sm sm:text-base text-[#172B3A] leading-snug">
                     {dayItem.title}
                   </h4>
                 </div>
@@ -112,7 +113,7 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
 
               {/* Day Accordion Body */}
               {isOpen && (
-                <div className="px-5 pb-5 pt-1 space-y-4 border-t border-gray-100 text-sm text-gray-700 animate-in fade-in duration-200">
+                <div className="px-5 pb-5 pt-1 space-y-4 border-t border-gray-100 text-[13px] text-gray-700 animate-in fade-in duration-200">
                   {/* Metadata pill row */}
                   <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-600 bg-gray-50/80 p-3 rounded-xl">
                     {dayItem.max_altitude && (
@@ -175,9 +176,9 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
       </div>
 
       {/* Itinerary Note */}
-      {itineraryNote && (
+      {itineraryNote && itineraryNote.replace(/<[^>]*>/g, "").trim() && (
         <div className="bg-amber-50 p-4 rounded-xl border border-amber-200/70 text-xs text-amber-900 leading-relaxed">
-          <strong>Important Note:</strong> {itineraryNote}
+          <strong>Important Note:</strong> {itineraryNote.replace(/<[^>]*>/g, "").trim()}
         </div>
       )}
     </div>

@@ -20,16 +20,16 @@ export function TripEquipment({ equipments }: TripEquipmentProps) {
   }
 
   return (
-    <div id="equipment" className="space-y-6 font-saira text-gray-800 scroll-mt-20">
+    <div id="equipment" className="space-y-6 font-poppins text-gray-800 scroll-mt-20">
       <div className="flex items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-[#32A85A]" />
-            <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
               Recommended Equipment &amp; Packing List
             </h3>
           </div>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
             Carefully curated gear list to keep you warm, dry, and safe across Himalayan wilderness trails.
           </p>
         </div>
@@ -46,7 +46,7 @@ export function TripEquipment({ equipments }: TripEquipmentProps) {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#32A85A] shrink-0" />
-                  <h4 className="font-clash font-medium text-sm sm:text-base text-[#172B3A] leading-snug">
+                  <h4 className="font-clash font-medium text-[13px] sm:text-sm text-[#172B3A] leading-snug">
                     {eq.name}
                   </h4>
                 </div>
@@ -57,7 +57,7 @@ export function TripEquipment({ equipments }: TripEquipmentProps) {
                 )}
               </div>
               {eq.description && (
-                <p className="text-xs text-gray-600 leading-relaxed pl-6">
+                <p className="text-[12px] text-gray-600 leading-relaxed pl-6">
                   {eq.description}
                 </p>
               )}

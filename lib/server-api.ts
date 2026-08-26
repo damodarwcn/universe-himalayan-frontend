@@ -112,7 +112,6 @@ export interface TripItem {
   trip_code?: string;
   default_price: number;
   discount: number;
-  ribbon_text?: string;
   short_description?: string;
   is_popular: boolean;
   is_bestselling: boolean;

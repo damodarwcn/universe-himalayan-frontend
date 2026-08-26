@@ -39,13 +39,13 @@ export function TripMapVideo({
   const embedVideoUrl = ytVideoUrl ? getEmbedUrl(ytVideoUrl) : "";
 
   return (
-    <div id="map-video" className="space-y-10 font-saira text-gray-800 scroll-mt-20">
+    <div id="map-video" className="space-y-10 font-poppins text-gray-800 scroll-mt-20">
       {/* 1. Route Map Section */}
       {hasMap && (
         <div className="space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
             <Map className="w-5 h-5 text-[#00456C]" />
-            <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
               Route Map
             </h3>
           </div>
@@ -89,7 +89,7 @@ export function TripMapVideo({
         <div className="space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
             <Video className="w-5 h-5 text-[#00456C]" />
-            <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
               Video Preview
             </h3>
           </div>

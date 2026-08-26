@@ -20,16 +20,16 @@ export function TripAddons({
   }
 
   return (
-    <div id="addons" className="space-y-4 font-saira text-gray-800 scroll-mt-20">
+    <div id="addons" className="space-y-4 font-poppins text-gray-800 scroll-mt-20">
       <div className="flex items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#32A85A]" />
-            <h3 className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] tracking-tight">
+            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
               Add-ons &amp; Optional Upgrades
             </h3>
           </div>
-          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
             Select any optional service below to customize your trip. Price updates automatically.
           </p>
         </div>
@@ -54,7 +54,7 @@ export function TripAddons({
             >
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-clash font-semibold text-base text-[#172B3A]">
+                  <h4 className="font-clash font-semibold text-sm text-[#172B3A]">
                     {addon.name}
                   </h4>
                   {priceNum > 0 ? (
@@ -68,7 +68,7 @@ export function TripAddons({
                   )}
                 </div>
                 {addon.description && (
-                  <p className="text-xs text-gray-600 leading-relaxed whitespace-pre-line">
+                  <p className="text-[12px] text-gray-600 leading-relaxed whitespace-pre-line">
                     {addon.description}
                   </p>
                 )}

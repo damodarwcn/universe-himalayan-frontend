@@ -79,7 +79,7 @@ export function DestinationsPageClient({ initialDestinations }: DestinationsPage
                   <div className="pt-2">
                     <Link
                       href={`/destinations/${dest.slug}`}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-gray-100 text-[#073B63] font-saira font-bold text-xs uppercase tracking-wider transition-colors shadow-md group-hover:translate-x-1 duration-200"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-gray-100 text-[#073B63] font-poppins font-bold text-xs uppercase tracking-wider transition-colors shadow-md group-hover:translate-x-1 duration-200"
                     >
                       <span>Explore Trips</span>
                       <ArrowRight className="w-3.5 h-3.5" />
