@@ -114,39 +114,60 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
               {/* Day Accordion Body */}
               {isOpen && (
                 <div className="px-5 pb-5 pt-1 space-y-4 border-t border-gray-100 text-[13px] text-gray-700 animate-in fade-in duration-200">
-                  {/* Metadata pill row */}
-                  <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-600 bg-gray-50/80 p-3 rounded-xl">
-                    {dayItem.max_altitude && (
-                      <div className="flex items-center gap-1.5">
-                        <Mountain className="w-3.5 h-3.5 text-[#00456C]" />
-                        <span>Altitude: {dayItem.max_altitude} m</span>
-                      </div>
-                    )}
-                    {dayItem.trek_duration && (
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#32A85A]" />
-                        <span>Duration: {dayItem.trek_duration}</span>
-                      </div>
-                    )}
-                    {dayItem.meals_included && (
-                      <div className="flex items-center gap-1.5">
-                        <Utensils className="w-3.5 h-3.5 text-[#F05A22]" />
-                        <span>Meals: {dayItem.meals_included}</span>
-                      </div>
-                    )}
-                    {dayItem.overnight_at && (
-                      <div className="flex items-center gap-1.5">
-                        <Hotel className="w-3.5 h-3.5 text-[#00456C]" />
-                        <span>Stay: {dayItem.overnight_at}</span>
-                      </div>
-                    )}
-                  </div>
-
                   {/* Description Paragraph */}
                   <div
                     className="leading-relaxed text-gray-700 prose prose-slate max-w-none text-sm"
                     dangerouslySetInnerHTML={{ __html: dayItem.description || "" }}
                   />
+
+                  {/* Metadata card grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {dayItem.duration && (
+                      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                        <Clock className="w-4 h-4 text-[#32A85A] shrink-0" />
+                        <div>
+                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Duration</span>
+                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.duration}</span>
+                        </div>
+                      </div>
+                    )}
+                    {dayItem.meal && (
+                      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                        <Utensils className="w-4 h-4 text-[#F05A22] shrink-0" />
+                        <div>
+                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Meals</span>
+                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.meal}</span>
+                        </div>
+                      </div>
+                    )}
+                    {dayItem.accommodation && (
+                      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                        <Hotel className="w-4 h-4 text-[#00456C] shrink-0" />
+                        <div>
+                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Stay</span>
+                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.accommodation}</span>
+                        </div>
+                      </div>
+                    )}
+                    {dayItem.max_altitude && (
+                      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                        <Mountain className="w-4 h-4 text-[#00456C] shrink-0" />
+                        <div>
+                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Altitude</span>
+                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.max_altitude} m</span>
+                        </div>
+                      </div>
+                    )}
+                    {dayItem.location && (
+                      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
+                        <MapPin className="w-4 h-4 text-[#F05A22] shrink-0" />
+                        <div>
+                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Location</span>
+                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.location}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Optional Day Photos */}
                   {dayItem.images && dayItem.images.length > 0 && (

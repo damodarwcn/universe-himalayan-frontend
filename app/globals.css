@@ -158,6 +158,25 @@ body {
   margin-bottom: 0;
 }
 
+/* Leaflet Map Styles */
+.leaflet-container {
+  z-index: 1;
+}
+
+.custom-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;
+}
+
 /* TipTap Editor Styles */
 .tiptap {
   outline: none;

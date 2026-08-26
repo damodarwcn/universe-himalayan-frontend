@@ -65,7 +65,8 @@ export function TripDetailContent({ trip, settings }: TripDetailContentProps) {
   const hasHighlights = trip.highlights && trip.highlights.length > 0;
   const hasBriefing = hasVisibleContent(trip.trip_briefing);
   const hasItinerary = trip.itineraries && trip.itineraries.length > 0;
-  const hasMapOrVideo = Boolean(trip.map_image || trip.map_url || trip.yt_vdo_url);
+  const hasMapOrVideo = Boolean(trip.map_image || trip.map_url || trip.yt_vdo_url ||
+    (trip.itineraries && trip.itineraries.some((item) => item.latitude && item.longitude)));
   const includes = trip.servicesInclude || trip.services_include || [];
   const excludes = trip.servicesExclude || trip.services_exclude || [];
   const hasCost = includes.length > 0 || excludes.length > 0;
@@ -155,6 +156,7 @@ export function TripDetailContent({ trip, settings }: TripDetailContentProps) {
           mapUrl={trip.map_url}
           ytVideoUrl={trip.yt_vdo_url}
           tripTitle={trip.title}
+          itineraries={trip.itineraries}
         />
       ),
     });

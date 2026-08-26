@@ -37,6 +37,9 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   title: "Universe Himalayan Treks | Adventure Beyond the Ordinary",
   description: "Specialized in Himalayan Trekking, Peak Climbing, and Tailor-Made Expeditions across Nepal.",
+  icons: {
+    icon: "https://universehimalayantreks.com/storage/1774959073_logo.png",
+  },
 };
 
 export const dynamic = "force-dynamic";

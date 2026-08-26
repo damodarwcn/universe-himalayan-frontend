@@ -36,10 +36,15 @@ export interface TripItineraryItem {
   day: number;
   title: string;
   description?: string;
-  overnight_at?: string;
-  max_altitude?: number;
-  trek_duration?: string;
-  meals_included?: string;
+  location?: string;
+  accommodation?: string;
+  max_altitude?: number | string;
+  duration?: string;
+  meal?: string;
+  distance?: string;
+  note?: string;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   images?: Array<{ id: number; image_path: string; caption?: string }>;
 }
 

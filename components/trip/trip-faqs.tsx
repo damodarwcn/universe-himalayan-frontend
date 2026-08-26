@@ -15,6 +15,8 @@ export function TripFaqs({ faqs }: TripFaqsProps) {
   }
 
   const [openIds, setOpenIds] = useState<number[]>([faqs[0]?.id || 0]);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const FAQS_INITIAL_LIMIT = 10;
 
   const toggleFaq = (id: number) => {
     setOpenIds((prev) =>
@@ -37,7 +39,9 @@ export function TripFaqs({ faqs }: TripFaqsProps) {
       </div>
 
       <div className="space-y-3">
-        {faqs.map((faq) => {
+        {faqs
+          .slice(0, showAllFaqs ? faqs.length : FAQS_INITIAL_LIMIT)
+          .map((faq) => {
           const isOpen = openIds.includes(faq.id);
           return (
             <div
@@ -73,6 +77,21 @@ export function TripFaqs({ faqs }: TripFaqsProps) {
             </div>
           );
         })}
+
+        {faqs.length > FAQS_INITIAL_LIMIT && (
+          <button
+            type="button"
+            onClick={() => setShowAllFaqs(!showAllFaqs)}
+            className="w-full mt-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-[#00456C] hover:text-[#32A85A] transition-colors py-2"
+          >
+            <span>{showAllFaqs ? "Show Less" : `View More (${faqs.length - FAQS_INITIAL_LIMIT})`}</span>
+            {showAllFaqs ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </button>
+        )}
       </div>
     </div>
   );

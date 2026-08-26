@@ -67,6 +67,9 @@ interface TripData {
     meal: string;
     duration: string;
     accommodation: string;
+    max_altitude?: string | number;
+    longitude?: string | number;
+    latitude?: string | number;
   }>;
   essentials: Array<{ title: string; detail: string }>;
   departures: Array<{
@@ -306,7 +309,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
     const day = trip.itineraries.length + 1;
     setTrip({
       ...trip,
-      itineraries: [...trip.itineraries, { day, title: "", description: "", location: "", meal: "", duration: "", accommodation: "" }],
+      itineraries: [...trip.itineraries, { day, title: "", description: "", location: "", meal: "", duration: "", accommodation: "", max_altitude: "", longitude: "", latitude: "" }],
     });
   };
 
@@ -580,6 +583,18 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                     <div className="space-y-1">
                       <Label>Accommodation</Label>
                       <Input value={item.accommodation} onChange={(e) => updateItinerary(idx, "accommodation", e.target.value)} placeholder="Accommodation" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Max Altitude (m)</Label>
+                      <Input type="number" value={item.max_altitude || ""} onChange={(e) => updateItinerary(idx, "max_altitude", e.target.value)} placeholder="e.g. 5364" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Longitude</Label>
+                      <Input type="number" step="any" value={item.longitude || ""} onChange={(e) => updateItinerary(idx, "longitude", e.target.value)} placeholder="e.g. 86.8528" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Latitude</Label>
+                      <Input type="number" step="any" value={item.latitude || ""} onChange={(e) => updateItinerary(idx, "latitude", e.target.value)} placeholder="e.g. 27.9881" />
                     </div>
                   </div>
                   <TextEditor value={item.description} onChange={(v) => updateItinerary(idx, "description", v)} label="Description" placeholder="Day description..." minHeight="80px" />

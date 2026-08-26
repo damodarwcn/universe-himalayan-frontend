@@ -25,8 +25,9 @@ export function TripStickyNav({ trip }: TripStickyNavProps) {
       sections.push({ id: "itinerary", label: "Itinerary" });
     }
 
-    // Route Map & Video
-    if (trip.map_image || trip.map_url || trip.yt_vdo_url) {
+    // Route Map & Video (includes interactive Leaflet map if coordinates exist)
+    const hasCoordinates = trip.itineraries && trip.itineraries.some((item) => item.latitude && item.longitude);
+    if (trip.map_image || trip.map_url || trip.yt_vdo_url || hasCoordinates) {
       sections.push({ id: "map-video", label: "Route Map" });
     }
 
