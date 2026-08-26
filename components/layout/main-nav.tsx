@@ -27,7 +27,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
   const { ids, hydrated } = useWishlistContext();
   const wishlistCount = hydrated ? ids.length : 0;
   const siteName = settings.site_name || "Universe Himalayan Treks";
-  const logoUrl = getImageUrl(settings.site_logo) || "https://universehimalayantreks.com/storage/1774959073_logo.png";
+  const logoUrl = getImageUrl(settings.site_logo) || "/logo.png";
   const navItems = menuItems && menuItems.length > 0 ? menuItems : DEFAULT_MENU_ITEMS;
 
   return (
