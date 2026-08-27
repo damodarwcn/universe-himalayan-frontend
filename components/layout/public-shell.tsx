@@ -119,10 +119,10 @@ export function PublicShell({
 
       {/* MainNav: Sticky at top-0 */}
       <header
-        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-50 w-full transition-all duration-300 ease-in-out ${
           hideGlobalNav
-            ? "transform -translate-y-full opacity-0 pointer-events-none h-0 overflow-hidden"
-            : "transform translate-y-0 opacity-100 shadow-sm"
+            ? "-translate-y-full opacity-0 pointer-events-none"
+            : "translate-y-0 opacity-100 shadow-sm"
         }`}
       >
         <MainNav menuItems={liveMenu} settings={liveSettings} />

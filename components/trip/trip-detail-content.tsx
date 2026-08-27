@@ -15,6 +15,7 @@ import { TripFaqs } from "@/components/trip/trip-faqs";
 import { TripReviews } from "@/components/trip/trip-reviews";
 import { TripBookingCard } from "@/components/trip/trip-booking-card";
 import { TripTalkExpert } from "@/components/trip/trip-talk-expert";
+import { TripTitleSection } from "@/components/trip/trip-header";
 
 interface TripDetailContentProps {
   trip: TripDetail;
@@ -82,18 +83,6 @@ export function TripDetailContent({ trip, settings }: TripDetailContentProps) {
   const sections: SectionEntry[] = [];
   const ALT = "bg-[#EFF6F3] rounded-2xl";
   const WHITE = "";
-
-  if (trip.short_description) {
-    sections.push({
-      bg: WHITE,
-      px: "px-2",
-      content: (
-        <p className="text-sm sm:text-[15px] text-gray-700 leading-relaxed font-poppins">
-          {trip.short_description}
-        </p>
-      ),
-    });
-  }
 
   if (hasFacts) {
     sections.push({
@@ -229,11 +218,14 @@ export function TripDetailContent({ trip, settings }: TripDetailContentProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pt-2">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pt-1">
       {/* Main Left Column (8 Columns) */}
-      <div className="lg:col-span-8 space-y-0 min-w-0 text-[13px]">
+      <div className="lg:col-span-8 space-y-5 min-w-0 text-[13px]">
+        {/* Title, Reviews & Short Description */}
+        <TripTitleSection trip={trip} />
+
         {sections.map((section, idx) => (
-          <div key={idx} className={`${section.bg} py-6 ${section.px || "px-6"} ${idx < sections.length - 1 ? "mb-5" : ""}`}>
+          <div key={idx} className={`${section.bg} py-6 ${section.px || "px-6"}`}>
             {section.content}
           </div>
         ))}

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { TripDetail, SiteSettings } from "@/lib/server-api";
 import { api } from "@/lib/api";
 import { TripGallery } from "@/components/trip/trip-gallery";
-import { TripBreadcrumb, TripTitleSection } from "@/components/trip/trip-header";
+import { TripBreadcrumb } from "@/components/trip/trip-header";
 import { TripDetailContent } from "@/components/trip/trip-detail-content";
 import { TripSimilarTrips } from "@/components/trip/trip-similar-trips";
 import { TripStickyNav } from "@/components/trip/trip-sticky-nav";
@@ -96,14 +96,13 @@ export function TripDetailClient({ initialTrip, initialSettings, slug }: TripDet
     <>
       <TripStickyNav trip={activeTrip} />
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-2">
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-2 space-y-3 sm:space-y-4">
         <TripGallery
           images={activeTrip.images}
           featuredImage={activeTrip.featured_image}
           title={activeTrip.title}
         />
         <TripBreadcrumb trip={activeTrip} />
-        <TripTitleSection trip={activeTrip} />
         <TripDetailContent trip={activeTrip} settings={settings} />
         <TripSimilarTrips similarTrips={activeTrip.similarTrips} />
       </main>

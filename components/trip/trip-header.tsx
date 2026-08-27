@@ -29,11 +29,6 @@ export function TripBreadcrumb({ trip }: TripHeaderProps) {
 }
 
 export function TripTitleSection({ trip }: TripHeaderProps) {
-  const duration = trip.facts?.duration || "12 Days";
-  const maxAltitude = trip.facts?.max_altitude || trip.max_altitude || 4130;
-  const difficulty = trip.facts?.difficulty || "Moderate";
-  const regionName = trip.destination?.name || "Himalayan Region";
-
   const testimonials = trip.testimonials || [];
   const reviewCount = testimonials.length;
   const totalRating = testimonials.reduce((acc, t) => acc + (t.rating || 5), 0);
@@ -47,19 +42,26 @@ export function TripTitleSection({ trip }: TripHeaderProps) {
 
       {/* Review below title */}
       {reviewCount > 0 && avgRating && (
-        <a
-          href="#reviews"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF9500] hover:text-[#E08500] transition-colors"
-        >
-          <Star className="w-3.5 h-3.5 fill-[#FF9500]" />
-          <span>{avgRating} / 5</span>
-          <span className="text-gray-400 font-normal">
-            ({reviewCount} {reviewCount === 1 ? "Review" : "Reviews"})
-          </span>
-        </a>
+        <div className="flex items-center">
+          <a
+            href="#reviews"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF9500] hover:text-[#E08500] transition-colors"
+          >
+            <Star className="w-3.5 h-3.5 fill-[#FF9500]" />
+            <span>{avgRating} / 5</span>
+            <span className="text-gray-400 font-normal">
+              ({reviewCount} {reviewCount === 1 ? "Review" : "Reviews"})
+            </span>
+          </a>
+        </div>
       )}
 
-
+      {/* Short Description */}
+      {trip.short_description && (
+        <p className="text-sm sm:text-[15px] text-gray-700 leading-relaxed font-poppins pt-0.5">
+          {trip.short_description}
+        </p>
+      )}
     </div>
   );
 }
