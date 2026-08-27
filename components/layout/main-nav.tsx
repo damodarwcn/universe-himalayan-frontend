@@ -24,32 +24,37 @@ const DEFAULT_MENU_ITEMS: MenuItemData[] = [
 
 export function MainNav({ menuItems, settings }: MainNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedMobileMenu, setExpandedMobileMenu] = useState<number | null>(null);
   const { ids, hydrated } = useWishlistContext();
   const wishlistCount = hydrated ? ids.length : 0;
   const siteName = settings.site_name || "Universe Himalayan Treks";
   const logoUrl = getImageUrl(settings.site_logo) || "/logo.png";
   const navItems = menuItems && menuItems.length > 0 ? menuItems : DEFAULT_MENU_ITEMS;
 
+  const toggleMobileSubmenu = (id: number) => {
+    setExpandedMobileMenu((prev) => (prev === id ? null : id));
+  };
+
   return (
     <nav className="w-full bg-gradient-to-r from-[#F4F8FB]/95 via-[#F2FDF9]/95 to-[#EFFFFA]/95 backdrop-blur-md border-b border-[#E1F3EB]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[80px] flex items-center justify-between">
-        {/* Brand Logo - Logo Only */}
-        <Link href="/" className="flex items-center group py-1" aria-label={siteName}>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[64px] sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-2">
+        {/* Brand Logo */}
+        <Link href="/" className="flex items-center group py-1 shrink-0" aria-label={siteName}>
           {logoUrl ? (
-            <div className="relative h-14 w-56 sm:h-16 sm:w-64 max-h-[70px]">
+            <div className="relative h-11 w-40 xs:h-12 xs:w-48 sm:h-14 sm:w-56 lg:h-16 lg:w-64 max-h-[58px] sm:max-h-[70px]">
               <Image
                 src={logoUrl}
                 alt={siteName}
                 fill
                 priority
                 unoptimized
-                sizes="256px"
+                sizes="(max-width: 640px) 190px, 256px"
                 className="object-contain object-left group-hover:scale-105 transition-transform"
               />
             </div>
           ) : (
-            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-[#024C79] to-[#136CA7] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-              <Mountain className="w-8 h-8 text-[#9DE2B0]" />
+            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-[#024C79] to-[#136CA7] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+              <Mountain className="w-6 h-6 sm:w-8 sm:h-8 text-[#9DE2B0]" />
             </div>
           )}
         </Link>
@@ -89,11 +94,11 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
         </div>
 
         {/* Right Search & Wishlist */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href="/trips"
             aria-label="Search trips"
-            className="w-9 h-9 rounded-full bg-white/80 hover:bg-white border border-gray-200 flex items-center justify-center text-gray-700 hover:text-[#136CA7] shadow-xs transition-all"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 hover:bg-white border border-gray-200 flex items-center justify-center text-gray-700 hover:text-[#136CA7] shadow-xs transition-all"
           >
             <Search className="w-4 h-4" />
           </Link>
@@ -102,7 +107,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
           <Link
             href="/wishlist"
             aria-label="Saved favorites"
-            className="relative w-9 h-9 rounded-full bg-white/80 hover:bg-white border border-gray-200 flex items-center justify-center text-gray-700 hover:text-red-500 shadow-xs transition-all"
+            className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 hover:bg-white border border-gray-200 flex items-center justify-center text-gray-700 hover:text-red-500 shadow-xs transition-all"
           >
             <Heart
               className={`w-4 h-4 transition-colors ${
@@ -116,35 +121,71 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
             )}
           </Link>
 
-
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded-md text-gray-700 hover:text-gray-900"
+            className="lg:hidden p-1.5 sm:p-2 rounded-md text-gray-700 hover:text-gray-900 hover:bg-black/5 transition-colors"
             aria-label="Toggle menu"
           >
-            {mobileOpen ? <X className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
+            {mobileOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <MenuIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-b border-gray-200 px-4 pt-2 pb-6 space-y-2">
-          {navItems.map((item) => (
-            <Link
-              key={item.id}
-              href={item.url || "#"}
-              onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded-md uppercase"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <div className="lg:hidden bg-white border-b border-gray-200 px-4 pt-3 pb-6 space-y-2 max-h-[calc(100vh-100px)] overflow-y-auto shadow-xl">
+          {navItems.map((item) => {
+            const hasChildren = item.children && item.children.length > 0;
+            const isExpanded = expandedMobileMenu === item.id;
+
+            return (
+              <div key={item.id} className="border-b border-gray-100 last:border-0 pb-1">
+                <div className="flex items-center justify-between">
+                  <Link
+                    href={item.url || "#"}
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-2 text-sm font-semibold text-gray-800 hover:text-[#32A85A] uppercase tracking-wide flex-1"
+                  >
+                    {item.label}
+                  </Link>
+                  {hasChildren && (
+                    <button
+                      onClick={() => toggleMobileSubmenu(item.id)}
+                      className="p-2 text-gray-500 hover:text-[#32A85A]"
+                      aria-label={`Toggle ${item.label} submenu`}
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          isExpanded ? "rotate-180 text-[#32A85A]" : ""
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
+
+                {hasChildren && isExpanded && (
+                  <div className="pl-4 pb-2 space-y-1 bg-gray-50/60 rounded-md mt-1 py-2">
+                    {item.children!.map((child) => (
+                      <Link
+                        key={child.id}
+                        href={child.url || "#"}
+                        onClick={() => setMobileOpen(false)}
+                        className="block px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-[#32A85A] hover:bg-emerald-50 rounded"
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
           <Link
             href="/wishlist"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-between px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 rounded-md uppercase"
+            className="flex items-center justify-between py-2 text-sm font-semibold text-gray-800 hover:text-[#32A85A] uppercase"
           >
             <div className="flex items-center gap-2">
               <Heart
@@ -160,11 +201,12 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
               </span>
             )}
           </Link>
+
           <div className="pt-3">
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}
-              className="w-full inline-flex items-center justify-center py-2.5 rounded-full bg-[#32A85A] text-white font-bold text-sm"
+              className="w-full inline-flex items-center justify-center py-2.5 rounded-full bg-[#32A85A] hover:bg-[#2c9650] text-white font-bold text-sm shadow-md transition-colors"
             >
               Plan Your Adventure
             </Link>
