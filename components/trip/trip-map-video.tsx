@@ -70,9 +70,9 @@ export function TripMapVideo({ mapImage, mapUrl, ytVideoUrl, tripTitle, itinerar
               Route Map
             </h3>
           </div>
-          <div className="relative aspect-16/9 sm:aspect-21/9 w-full rounded-2xl overflow-hidden border border-gray-200 bg-gray-100 shadow-xs group">
+          <div className="relative w-full rounded-2xl overflow-hidden border border-gray-200 bg-gray-100 shadow-xs group">
             {mapImage ? (
-              <Image src={getImageUrl(mapImage)} alt={`${tripTitle} Route Map`} fill unoptimized sizes="(max-width: 1200px) 100vw, 800px" className="object-cover group-hover:scale-102 transition-transform duration-500" />
+              <Image src={getImageUrl(mapImage)} alt={`${tripTitle} Route Map`} width={800} height={600} unoptimized sizes="(max-width: 1200px) 100vw, 800px" className="w-full h-auto max-h-[1200px] object-contain group-hover:scale-[1.02] transition-transform duration-500" />
             ) : mapUrl ? (
               <iframe src={mapUrl} title={`${tripTitle} Map`} className="w-full h-full border-0" loading="lazy" />
             ) : null}
