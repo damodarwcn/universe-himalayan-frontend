@@ -18,12 +18,22 @@ import { TextEditor } from "@/components/admin/text-editor";
 import {
   Save, ArrowLeft, Plus, Trash2, Info, MapPin, FileText,
   Map, Calendar, Image, Video, Users, Package, Star,
-  Link, Settings, Sparkles, HelpCircle, MessageSquareQuote
+  Link, Settings, Sparkles, HelpCircle, MessageSquareQuote,
+  Search, CheckSquare, Square, X, Check, Filter
 } from "lucide-react";
 import { toast } from "sonner";
 
 interface SelectItem { id: number; name: string; }
 interface TripItem { id: number; title: string; }
+interface FaqCategoryItem { id: number; name: string; slug?: string; }
+interface FaqItem {
+  id: number;
+  question: string;
+  answer?: string;
+  faq_category_id?: number;
+  faq_category?: { id: number; name: string };
+  faqCategory?: { id: number; name: string };
+}
 interface TripData {
   id?: number;
   title: string;
@@ -121,8 +131,11 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
   const [teamMembers, setTeamMembers] = useState<SelectItem[]>([]);
   const [groupSizes, setGroupSizes] = useState<SelectItem[]>([]);
   const [allTrips, setAllTrips] = useState<SelectItem[]>([]);
-  const [allFaqs, setAllFaqs] = useState<SelectItem[]>([]);
+  const [allFaqs, setAllFaqs] = useState<FaqItem[]>([]);
+  const [faqCategories, setFaqCategories] = useState<FaqCategoryItem[]>([]);
   const [allTestimonials, setAllTestimonials] = useState<SelectItem[]>([]);
+  const [faqSearch, setFaqSearch] = useState("");
+  const [selectedFaqCategory, setSelectedFaqCategory] = useState<string>("all");
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(isEditing);
 
@@ -138,7 +151,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         }
       };
 
-      const [destData, eqData, tmData, gsData, trData, faqData, testData] = await Promise.all([
+      const [destData, eqData, tmData, gsData, trData, faqData, faqCatData, testData] = await Promise.all([
         fetcher("destinations", () => api.get<SelectItem[]>("/admin/destinations", { per_page: 200 })),
         fetcher("equipments", () => api.get<SelectItem[]>("/admin/equipments", { per_page: 200 })),
         fetcher("team members", () => api.get<SelectItem[]>("/admin/team-members", { per_page: 200 })),
@@ -147,10 +160,8 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
           ...res,
           data: (res.data || []).map((t) => ({ id: t.id, name: t.title })),
         }))),
-        fetcher("faqs", () => api.get<Array<{ id: number; question?: string; title?: string; name?: string }>>("/admin/faqs", { per_page: 200 }).then((res) => ({
-          ...res,
-          data: (res.data || []).map((f) => ({ id: f.id, name: f.question || f.title || f.name || `FAQ #${f.id}` })),
-        }))),
+        fetcher("faqs", () => api.get<FaqItem[]>("/admin/faqs", { per_page: 500 })),
+        fetcher("faq categories", () => api.get<FaqCategoryItem[]>("/admin/faq-categories", { per_page: 200 })),
         fetcher("testimonials", () => api.get<Array<{ id: number; name: string; rating?: number; message?: string }>>("/admin/testimonials", { per_page: 200 }).then((res) => ({
           ...res,
           data: (res.data || []).map((t) => ({
@@ -166,6 +177,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
       if (gsData) setGroupSizes(gsData);
       if (trData) setAllTrips(trData.filter((t) => t.id !== Number(id)));
       if (faqData) setAllFaqs(faqData);
+      if (faqCatData) setFaqCategories(faqCatData);
       if (testData) setAllTestimonials(testData);
     };
     loadSelectData();
@@ -353,6 +365,60 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
   const removeDeparture = (index: number) => {
     setTrip({ ...trip, departures: trip.departures.filter((_, i) => i !== index) });
   };
+
+  // FAQ Selection & Filtering Helpers
+  const toggleFaq = (faqId: number) => {
+    const strId = String(faqId);
+    if (trip.faq_ids.includes(strId)) {
+      setTrip({ ...trip, faq_ids: trip.faq_ids.filter((id) => id !== strId) });
+    } else {
+      setTrip({ ...trip, faq_ids: [...trip.faq_ids, strId] });
+    }
+  };
+
+  const selectAllInCat = (catId: number | null) => {
+    const targetFaqs = allFaqs.filter((f) => (catId === null ? !f.faq_category_id : f.faq_category_id === catId));
+    const targetIds = targetFaqs.map((f) => String(f.id));
+    const combined = Array.from(new Set([...trip.faq_ids, ...targetIds]));
+    setTrip({ ...trip, faq_ids: combined });
+  };
+
+  const deselectAllInCat = (catId: number | null) => {
+    const targetFaqs = allFaqs.filter((f) => (catId === null ? !f.faq_category_id : f.faq_category_id === catId));
+    const targetIdsSet = new Set(targetFaqs.map((f) => String(f.id)));
+    setTrip({ ...trip, faq_ids: trip.faq_ids.filter((id) => !targetIdsSet.has(id)) });
+  };
+
+  const filteredFaqs = allFaqs.filter((faq) => {
+    const q = faqSearch.toLowerCase().trim();
+    const catName = faq.faq_category?.name || faq.faqCategory?.name || "";
+    const matchesSearch =
+      !q ||
+      faq.question.toLowerCase().includes(q) ||
+      (faq.answer && faq.answer.toLowerCase().includes(q)) ||
+      catName.toLowerCase().includes(q);
+
+    const matchesCategory =
+      selectedFaqCategory === "all" ||
+      String(faq.faq_category_id) === selectedFaqCategory ||
+      (selectedFaqCategory === "uncategorized" && !faq.faq_category_id);
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const selectAllFiltered = () => {
+    const filteredIds = filteredFaqs.map((f) => String(f.id));
+    const combined = Array.from(new Set([...trip.faq_ids, ...filteredIds]));
+    setTrip({ ...trip, faq_ids: combined });
+  };
+
+  const categoriesToDisplay = (
+    selectedFaqCategory === "all"
+      ? faqCategories
+      : faqCategories.filter((c) => String(c.id) === selectedFaqCategory)
+  ).filter((c) => allFaqs.some((f) => f.faq_category_id === c.id));
+
+  const uncategorizedFaqs = allFaqs.filter((f) => !f.faq_category_id);
 
   if (isLoading) {
     return (
@@ -751,43 +817,279 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
           {/* FAQs */}
           <TabsContent value="faqs">
             <Card>
-              <CardHeader><CardTitle>Trip FAQs</CardTitle></CardHeader>
+              <CardHeader className="pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <HelpCircle className="w-5 h-5 text-[#32A85A]" />
+                      <span>Trip FAQs</span>
+                    </CardTitle>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Search and select Frequently Asked Questions by category to display on this trip page.
+                    </p>
+                  </div>
+                  <Badge variant="outline" className="self-start sm:self-auto px-3 py-1.5 font-semibold text-sm border-[#32A85A]/40 text-[#32A85A] bg-[#F4FAF6]">
+                    {trip.faq_ids.length} of {allFaqs.length} FAQs Selected
+                  </Badge>
+                </div>
+              </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-sm text-gray-500">Select the Frequently Asked Questions (FAQs) that should appear on this trip page.</p>
                 {allFaqs.length === 0 ? (
-                  <div className="text-center py-8 border border-dashed border-gray-200 rounded-lg">
-                    <HelpCircle className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-gray-500 font-medium text-sm">No FAQs found in the database.</p>
-                    <p className="text-xs text-gray-400 mt-0.5">Please add FAQs under the FAQs manager first.</p>
+                  <div className="text-center py-10 border border-dashed border-gray-200 rounded-lg">
+                    <HelpCircle className="w-9 h-9 text-gray-400 mx-auto mb-2" />
+                    <p className="text-gray-600 font-medium text-sm">No FAQs found in the database.</p>
+                    <p className="text-xs text-gray-400 mt-0.5">Please add FAQs under the FAQ Manager first.</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto border border-gray-200 rounded-lg p-3">
-                    {allFaqs.map((faq) => {
-                      const isChecked = trip.faq_ids.includes(String(faq.id));
-                      return (
-                        <label
-                          key={faq.id}
-                          className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
-                            isChecked ? "border-[#32A85A] bg-[#F4FAF6]" : "border-gray-200 bg-white hover:bg-gray-50"
-                          }`}
+                  <>
+                    {/* Search & Category Filter Toolbar */}
+                    <div className="flex flex-col md:flex-row gap-3 bg-gray-50/80 p-3 rounded-lg border border-gray-200">
+                      {/* Search input */}
+                      <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <Input
+                          value={faqSearch}
+                          onChange={(e) => setFaqSearch(e.target.value)}
+                          placeholder="Search FAQs by question or answer keyword..."
+                          className="pl-9 bg-white"
+                        />
+                        {faqSearch && (
+                          <button
+                            type="button"
+                            onClick={() => setFaqSearch("")}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Category Filter */}
+                      <div className="w-full md:w-64 shrink-0">
+                        <Select value={selectedFaqCategory} onValueChange={setSelectedFaqCategory}>
+                          <SelectTrigger className="bg-white">
+                            <SelectValue placeholder="All Categories" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">
+                              All Categories ({allFaqs.length})
+                            </SelectItem>
+                            {faqCategories.map((cat) => {
+                              const count = allFaqs.filter((f) => f.faq_category_id === cat.id).length;
+                              const selectedCount = allFaqs.filter((f) => f.faq_category_id === cat.id && trip.faq_ids.includes(String(f.id))).length;
+                              return (
+                                <SelectItem key={cat.id} value={String(cat.id)}>
+                                  {cat.name} ({selectedCount}/{count})
+                                </SelectItem>
+                              );
+                            })}
+                            {allFaqs.some((f) => !f.faq_category_id) && (
+                              <SelectItem value="uncategorized">
+                                Uncategorized ({allFaqs.filter((f) => !f.faq_category_id).length})
+                              </SelectItem>
+                            )}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Global Quick Action Buttons */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        {filteredFaqs.length > 0 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={selectAllFiltered}
+                            className="bg-white text-xs text-[#32A85A] hover:bg-emerald-50 hover:text-[#288849] border-emerald-200"
+                          >
+                            <Check className="w-3.5 h-3.5 mr-1" />
+                            Select Filtered ({filteredFaqs.length})
+                          </Button>
+                        )}
+                        {trip.faq_ids.length > 0 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setTrip({ ...trip, faq_ids: [] })}
+                            className="text-xs text-red-500 hover:bg-red-50 hover:text-red-700"
+                          >
+                            Clear All
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Filtered FAQs Empty State */}
+                    {filteredFaqs.length === 0 && (
+                      <div className="text-center py-8 border border-dashed border-gray-200 rounded-lg">
+                        <Search className="w-7 h-7 text-gray-400 mx-auto mb-1.5" />
+                        <p className="text-gray-600 font-medium text-sm">No FAQs match your search or filter.</p>
+                        <p className="text-xs text-gray-400 mt-0.5">Try clearing your search query or selecting a different category.</p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => { setFaqSearch(""); setSelectedFaqCategory("all"); }}
+                          className="mt-3 text-xs"
                         >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setTrip({ ...trip, faq_ids: [...trip.faq_ids, String(faq.id)] });
-                              } else {
-                                setTrip({ ...trip, faq_ids: trip.faq_ids.filter((id) => id !== String(faq.id)) });
-                              }
-                            }}
-                            className="mt-0.5 rounded text-[#32A85A]"
-                          />
-                          <span className="text-xs sm:text-sm font-medium text-gray-800 leading-snug">{faq.name}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
+                          Reset Filters
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* Category-wise Accordions / Grouped Sections */}
+                    <div className="space-y-4 max-h-[520px] overflow-y-auto pr-1">
+                      {/* Render categorized FAQs */}
+                      {categoriesToDisplay.map((cat) => {
+                        const catFilteredFaqs = filteredFaqs.filter((f) => f.faq_category_id === cat.id);
+                        const catAllFaqs = allFaqs.filter((f) => f.faq_category_id === cat.id);
+                        if (catFilteredFaqs.length === 0 && faqSearch) return null;
+                        if (catAllFaqs.length === 0) return null;
+
+                        const selectedInCat = catAllFaqs.filter((f) => trip.faq_ids.includes(String(f.id)));
+                        const isAllCatSelected = catAllFaqs.length > 0 && selectedInCat.length === catAllFaqs.length;
+
+                        return (
+                          <div key={cat.id} className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
+                            {/* Category Header with Select All button */}
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 bg-gray-50 border-b border-gray-200">
+                              <div className="flex items-center gap-2">
+                                <h4 className="font-semibold text-sm text-gray-800">{cat.name}</h4>
+                                <Badge variant="secondary" className="text-[11px] font-medium bg-white text-gray-600 border border-gray-200">
+                                  {selectedInCat.length} of {catAllFaqs.length} Selected
+                                </Badge>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => isAllCatSelected ? deselectAllInCat(cat.id) : selectAllInCat(cat.id)}
+                                  className={`h-7 px-2.5 text-xs font-semibold ${
+                                    isAllCatSelected
+                                      ? "text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 bg-white"
+                                      : "text-[#32A85A] hover:text-[#288849] hover:bg-emerald-50 border-emerald-200 bg-white"
+                                  }`}
+                                >
+                                  {isAllCatSelected ? (
+                                    <>
+                                      <X className="w-3.5 h-3.5 mr-1" />
+                                      Deselect All in {cat.name}
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Check className="w-3.5 h-3.5 mr-1" />
+                                      Select All in {cat.name} ({catAllFaqs.length})
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* FAQs in this category */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3">
+                              {catFilteredFaqs.map((faq) => {
+                                const isChecked = trip.faq_ids.includes(String(faq.id));
+                                return (
+                                  <div
+                                    key={faq.id}
+                                    onClick={() => toggleFaq(faq.id)}
+                                    className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
+                                      isChecked
+                                        ? "border-[#32A85A] bg-[#F4FAF6] shadow-xs"
+                                        : "border-gray-200 bg-white hover:bg-gray-50/80 hover:border-gray-300"
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={isChecked}
+                                      onChange={() => toggleFaq(faq.id)}
+                                      className="mt-0.5 rounded text-[#32A85A] focus:ring-[#32A85A] cursor-pointer"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                      <span className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug block">
+                                        {faq.question}
+                                      </span>
+                                      {faq.answer && (
+                                        <p className="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-normal">
+                                          {faq.answer.replace(/<[^>]+>/g, "")}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      {/* Render uncategorized FAQs if any */}
+                      {(selectedFaqCategory === "all" || selectedFaqCategory === "uncategorized") && uncategorizedFaqs.length > 0 && (
+                        <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 bg-gray-50 border-b border-gray-200">
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold text-sm text-gray-800">Uncategorized FAQs</h4>
+                              <Badge variant="secondary" className="text-[11px] font-medium bg-white text-gray-600 border border-gray-200">
+                                {uncategorizedFaqs.filter((f) => trip.faq_ids.includes(String(f.id))).length} of {uncategorizedFaqs.length} Selected
+                              </Badge>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const isAllUncatSelected = uncategorizedFaqs.every((f) => trip.faq_ids.includes(String(f.id)));
+                                if (isAllUncatSelected) {
+                                  deselectAllInCat(null);
+                                } else {
+                                  selectAllInCat(null);
+                                }
+                              }}
+                              className="h-7 px-2.5 text-xs font-semibold bg-white text-[#32A85A] border-emerald-200 hover:bg-emerald-50"
+                            >
+                              <Check className="w-3.5 h-3.5 mr-1" />
+                              Select All Uncategorized ({uncategorizedFaqs.length})
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3">
+                            {filteredFaqs.filter((f) => !f.faq_category_id).map((faq) => {
+                              const isChecked = trip.faq_ids.includes(String(faq.id));
+                              return (
+                                <div
+                                  key={faq.id}
+                                  onClick={() => toggleFaq(faq.id)}
+                                  className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
+                                    isChecked
+                                      ? "border-[#32A85A] bg-[#F4FAF6] shadow-xs"
+                                      : "border-gray-200 bg-white hover:bg-gray-50/80 hover:border-gray-300"
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => toggleFaq(faq.id)}
+                                    className="mt-0.5 rounded text-[#32A85A] focus:ring-[#32A85A] cursor-pointer"
+                                  />
+                                  <div className="flex-1 min-w-0">
+                                    <span className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug block">
+                                      {faq.question}
+                                    </span>
+                                    {faq.answer && (
+                                      <p className="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-normal">
+                                        {faq.answer.replace(/<[^>]+>/g, "")}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>
