@@ -3,11 +3,11 @@
 @custom-variant dark (&:is(.dark *));
 
 .font-clash {
-  font-family: 'Clash Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }
 
 .font-poppins {
-  font-family: var(--font-poppins), sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }
 
 .font-roboto {

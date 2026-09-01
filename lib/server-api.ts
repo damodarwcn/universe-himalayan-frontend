@@ -189,11 +189,37 @@ export interface ArticleItem {
   published_at?: string;
 }
 
+export interface ActivityPreferenceItem {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  image?: string | null;
+  is_active: boolean;
+  sort_order?: number;
+}
+
+export interface MegaMenuTripItem {
+  id: number;
+  title: string;
+  slug: string;
+  default_price: number;
+  discount: number;
+  short_description?: string;
+  featured_image?: string;
+  destination?: { name: string; slug: string };
+}
+
 export interface MenuItemData {
   id: number;
   label: string;
   url: string;
   target?: string;
+  type?: string;
+  mega_config?: {
+    activity_preference_ids?: number[];
+    destination_ids?: number[];
+  } | null;
   children?: MenuItemData[];
 }
 

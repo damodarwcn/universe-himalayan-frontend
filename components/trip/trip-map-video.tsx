@@ -4,12 +4,7 @@ import Image from "next/image";
 import { Map, Video, ExternalLink, Mountain } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
 import { TripItineraryItem } from "@/lib/server-api";
-import dynamic from "next/dynamic";
 
-const TripRouteMap = dynamic(
-  () => import("@/components/trip/trip-route-map").then((mod) => mod.TripRouteMap),
-  { ssr: false, loading: () => <div className="h-[400px] bg-gray-100 rounded-2xl animate-pulse" /> }
-);
 
 interface TripMapVideoProps {
   mapImage?: string;
@@ -22,13 +17,11 @@ interface TripMapVideoProps {
 export function TripMapVideo({ mapImage, mapUrl, ytVideoUrl, tripTitle, itineraries }: TripMapVideoProps) {
   const hasMap = Boolean(mapImage || mapUrl);
   const hasVideo = Boolean(ytVideoUrl);
-  const hasCoordinates = itineraries && itineraries.some((item) => item.latitude && item.longitude);
-
   const elevationData = itineraries
     ?.filter((item) => item.max_altitude)
     .sort((a, b) => a.day - b.day) || [];
 
-  if (!hasMap && !hasVideo && !hasCoordinates) {
+  if (!hasMap && !hasVideo) {
     return null;
   }
 
@@ -86,18 +79,6 @@ export function TripMapVideo({ mapImage, mapUrl, ytVideoUrl, tripTitle, itinerar
         </div>
       )}
 
-      {/* 2. Interactive Leaflet Map with Checkpoints */}
-      {hasCoordinates && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
-            <Map className="w-5 h-5 text-[#32A85A]" />
-            <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
-              Interactive Route Map
-            </h3>
-          </div>
-          <TripRouteMap itineraries={itineraries!} tripTitle={tripTitle} />
-        </div>
-      )}
 
       {/* 3. Elevation Profile */}
       {elevationData.length > 1 && (
