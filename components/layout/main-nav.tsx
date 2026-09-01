@@ -115,12 +115,12 @@ function MegaMenuDropdown({
 
   return (
     <div
-      className="absolute left-1/2 -translate-x-1/2 top-full hidden group-hover:lg:block z-50"
+      className="absolute left-0 right-0 top-full hidden group-hover:lg:block z-50 pt-1"
       onMouseLeave={onClose}
     >
-      <div className="flex bg-white border border-gray-100 shadow-2xl rounded-xl overflow-hidden min-w-[700px] max-w-[880px]">
+      <div className="w-full flex bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden min-h-[360px]">
         {/* Left Column — Tabs + Items */}
-        <div className="w-[270px] bg-gradient-to-b from-[#F4F8FB] to-white border-r border-gray-100 shrink-0 flex flex-col">
+        <div className="w-[230px] xl:w-[250px] bg-gradient-to-b from-[#F4F8FB] to-white border-r border-gray-100 shrink-0 flex flex-col">
           {/* Tabs */}
           {(hasActivities && hasDestinations) && (
             <div className="flex border-b border-gray-100">
@@ -159,7 +159,7 @@ function MegaMenuDropdown({
           )}
 
           {/* Items List */}
-          <div className="py-2 px-2 overflow-y-auto max-h-[340px]">
+          <div className="py-2 px-2 overflow-y-auto max-h-[350px]">
             {activeTab === "activities"
               ? activities.map((act) => (
                   <button
@@ -233,71 +233,83 @@ function MegaMenuDropdown({
         </div>
 
         {/* Right Column — Trips */}
-        <div className="flex-1 p-4 min-h-[340px]">
+        <div className="flex-1 p-4 min-h-[350px] flex flex-col justify-between min-w-0">
           {loadingTrips ? (
-            <div className="flex items-center justify-center h-full gap-2 text-gray-400">
-              <Loader2 className="w-4 h-4 animate-spin" />
+            <div className="flex items-center justify-center h-full gap-2 text-gray-400 py-16">
+              <Loader2 className="w-5 h-5 animate-spin text-[#32A85A]" />
               <span className="text-xs">Loading trips...</span>
             </div>
           ) : trips.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-1">
-              <Mountain className="w-8 h-8 opacity-40" />
+            <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-1.5 py-16">
+              <Mountain className="w-9 h-9 opacity-40" />
               <p className="text-xs">No trips found for this selection.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
-              {trips.map((trip) => (
-                <Link
-                  key={trip.id}
-                  href={`/trips/${trip.slug}`}
-                  onClick={onClose}
-                  className="group/trip flex gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 shrink-0">
-                    {trip.featured_image ? (
-                      <img
-                        src={getImageUrl(trip.featured_image)}
-                        alt={trip.title}
-                        className="w-full h-full object-cover group-hover/trip:scale-105 transition-transform"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Mountain className="w-5 h-5 text-gray-300" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-xs font-semibold text-gray-900 leading-snug line-clamp-2 group-hover/trip:text-[#32A85A] transition-colors">
-                      {trip.title}
-                    </h4>
-                    {trip.destination?.name && (
-                      <p className="text-[10px] text-gray-400 mt-0.5 truncate">
-                        {trip.destination.name}
-                      </p>
-                    )}
-                    <p className="text-[11px] font-bold text-[#32A85A] mt-1">
-                      ${trip.default_price.toLocaleString()}
-                      {trip.discount > 0 && (
-                        <span className="text-[10px] text-gray-400 line-through font-normal ml-1">
-                          ${(trip.default_price + trip.discount).toLocaleString()}
-                        </span>
+            <div>
+              <div className="grid grid-cols-4 gap-2.5 xl:gap-3">
+                {trips.slice(0, 8).map((trip) => (
+                  <Link
+                    key={trip.id}
+                    href={`/trips/${trip.slug}`}
+                    onClick={onClose}
+                    className="group/trip flex items-center gap-2 xl:gap-2.5 bg-white hover:bg-gray-50 transition-colors rounded-[4px] overflow-hidden p-1.5"
+                  >
+                    {/* Left: Image */}
+                    <div className="relative w-16 h-16 xl:w-18 xl:h-18 rounded-[4px] overflow-hidden bg-gray-100 shrink-0">
+                      {trip.featured_image ? (
+                        <img
+                          src={getImageUrl(trip.featured_image)}
+                          alt={trip.title}
+                          className="w-full h-full object-cover group-hover/trip:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Mountain className="w-5 h-5 text-gray-300" />
+                        </div>
                       )}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+                    </div>
+
+                    {/* Right Column: Title, Destination/Activity, Price */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
+                      <h4 className="text-[11px] xl:text-xs font-semibold text-gray-900 leading-tight line-clamp-2 group-hover/trip:text-[#32A85A] transition-colors">
+                        {trip.title}
+                      </h4>
+                      {trip.destination?.name && (
+                        <p className="text-[10px] text-gray-500 font-medium truncate flex items-center gap-1">
+                          <MapPin className="w-2.5 h-2.5 text-gray-400 shrink-0" />
+                          <span className="truncate">{trip.destination.name}</span>
+                        </p>
+                      )}
+                      <div className="flex items-baseline gap-1 mt-0.5">
+                        <span className="text-[11px] xl:text-xs font-bold text-[#32A85A]">
+                          ${trip.default_price.toLocaleString()}
+                        </span>
+                        {trip.discount > 0 && (
+                          <span className="text-[9px] text-gray-400 line-through font-normal">
+                            ${(trip.default_price + trip.discount).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
 
           {/* View All Link */}
           {selectedId && (
-            <div className="mt-3 pt-3 border-t border-gray-100 text-center">
+            <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between px-1">
+              <p className="text-[11px] text-gray-400 hidden sm:block">
+                Showing popular packages
+              </p>
               <Link
                 href={getViewAllLink()}
                 onClick={onClose}
-                className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] transition-colors"
+                className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors ml-auto sm:ml-0"
               >
-                {getViewAllLabel()} →
+                <span>{getViewAllLabel()}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           )}
@@ -361,72 +373,75 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
   return (
     <nav className="w-full bg-gradient-to-r from-[#F4F8FB]/95 via-[#F2FDF9]/95 to-[#EFFFFA]/95 backdrop-blur-md border-b border-[#E1F3EB]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[64px] sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-2">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center group py-1 shrink-0" aria-label={siteName}>
-          {logoUrl ? (
-            <div className="relative h-11 w-40 xs:h-12 xs:w-48 sm:h-14 sm:w-56 lg:h-16 lg:w-64 max-h-[58px] sm:max-h-[70px]">
-              <Image
-                src={logoUrl}
-                alt={siteName}
-                fill
-                priority
-                unoptimized
-                sizes="(max-width: 640px) 190px, 256px"
-                className="object-contain object-left group-hover:scale-105 transition-transform"
-              />
-            </div>
-          ) : (
-            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-[#024C79] to-[#136CA7] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-              <Mountain className="w-6 h-6 sm:w-8 sm:h-8 text-[#9DE2B0]" />
-            </div>
-          )}
-        </Link>
-
-        {/* Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center gap-7">
-          {navItems.map((item) => {
-            const hasChildren = item.children && item.children.length > 0;
-            const isMega = item.type === "mega";
-
-            return (
-              <div key={item.id} className="relative group">
-                <Link
-                  href={item.url || "#"}
-                  className="flex items-center gap-1 text-[13px] font-poppins font-bold uppercase tracking-wider text-[#132B37] hover:text-[#32A85A] py-2 transition-colors"
-                >
-                  <span>{item.label}</span>
-                  {(hasChildren || isMega) && (
-                    <ChevronDown className="w-3.5 h-3.5 text-gray-500 group-hover:text-[#32A85A] transition-transform group-hover:rotate-180" />
-                  )}
-                </Link>
-
-                {/* Regular dropdown */}
-                {hasChildren && !isMega && (
-                  <div className="absolute left-0 top-full hidden group-hover:block w-48 bg-white border border-gray-100 shadow-xl rounded-md py-2 z-50">
-                    {item.children!.map((child) => (
-                      <Link
-                        key={child.id}
-                        href={child.url || "#"}
-                        className="block px-4 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A] transition-colors"
-                      >
-                        {child.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-
-                {/* Mega menu dropdown */}
-                {isMega && (
-                  <MegaMenuDropdown
-                    item={item}
-                    allActivities={allActivities}
-                    allDestinations={allDestinations}
-                    onClose={() => {}}
-                  />
-                )}
+        {/* Logo & Desktop Nav Wrapper (Mega Menu aligns from Logo Start to Nav End) */}
+        <div className="relative flex items-center justify-between flex-1 min-w-0 mr-4 sm:mr-6">
+          {/* Brand Logo */}
+          <Link href="/" className="flex items-center group py-1 shrink-0" aria-label={siteName}>
+            {logoUrl ? (
+              <div className="relative h-11 w-40 xs:h-12 xs:w-48 sm:h-14 sm:w-56 lg:h-16 lg:w-64 max-h-[58px] sm:max-h-[70px]">
+                <Image
+                  src={logoUrl}
+                  alt={siteName}
+                  fill
+                  priority
+                  unoptimized
+                  sizes="(max-width: 640px) 190px, 256px"
+                  className="object-contain object-left group-hover:scale-105 transition-transform"
+                />
               </div>
-            );
-          })}
+            ) : (
+              <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-[#024C79] to-[#136CA7] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                <Mountain className="w-6 h-6 sm:w-8 sm:h-8 text-[#9DE2B0]" />
+              </div>
+            )}
+          </Link>
+
+          {/* Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center gap-6 xl:gap-7">
+            {navItems.map((item) => {
+              const hasChildren = item.children && item.children.length > 0;
+              const isMega = item.type === "mega";
+
+              return (
+                <div key={item.id} className={isMega ? "group" : "relative group"}>
+                  <Link
+                    href={item.url || "#"}
+                    className="flex items-center gap-1 text-[13px] font-poppins font-bold uppercase tracking-wider text-[#132B37] hover:text-[#32A85A] py-6 transition-colors"
+                  >
+                    <span>{item.label}</span>
+                    {(hasChildren || isMega) && (
+                      <ChevronDown className="w-3.5 h-3.5 text-gray-500 group-hover:text-[#32A85A] transition-transform group-hover:rotate-180" />
+                    )}
+                  </Link>
+
+                  {/* Regular dropdown */}
+                  {hasChildren && !isMega && (
+                    <div className="absolute left-0 top-full hidden group-hover:block w-48 bg-white border border-gray-100 shadow-xl rounded-md py-2 z-50">
+                      {item.children!.map((child) => (
+                        <Link
+                          key={child.id}
+                          href={child.url || "#"}
+                          className="block px-4 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A] transition-colors"
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Mega menu dropdown */}
+                  {isMega && (
+                    <MegaMenuDropdown
+                      item={item}
+                      allActivities={allActivities}
+                      allDestinations={allDestinations}
+                      onClose={() => {}}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Right Search & Wishlist */}
