@@ -71,7 +71,7 @@ function MegaMenuDropdown({
     }
     setLoadingTrips(true);
 
-    const params: Record<string, string | number | undefined> = { per_page: 8 };
+    const params: Record<string, string | number | undefined> = { per_page: 6 };
     if (activeTab === "activities") {
       params.activity_preference_id = selectedId;
     } else {
@@ -115,7 +115,7 @@ function MegaMenuDropdown({
 
   return (
     <div
-      className="absolute left-0 right-0 top-full hidden group-hover:lg:block z-50 pt-1"
+      className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full hidden group-hover:lg:block z-50 pt-1"
       onMouseLeave={onClose}
     >
       <div className="w-full flex bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden min-h-[360px]">
@@ -246,13 +246,19 @@ function MegaMenuDropdown({
             </div>
           ) : (
             <div>
-              <div className="grid grid-cols-4 gap-2.5 xl:gap-3">
-                {trips.slice(0, 8).map((trip) => (
+              <div
+                className={
+                  trips.length <= 2
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-4 xl:gap-6 max-w-2xl"
+                    : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 xl:gap-4"
+                }
+              >
+                {trips.slice(0, 6).map((trip) => (
                   <Link
                     key={trip.id}
                     href={`/trips/${trip.slug}`}
                     onClick={onClose}
-                    className="group/trip flex items-center gap-2 xl:gap-2.5 bg-white hover:bg-gray-50 transition-colors rounded-[4px] overflow-hidden p-1.5"
+                    className="group/trip flex items-start gap-2.5 xl:gap-3 bg-white hover:bg-gray-50/80 transition-colors rounded-[4px] p-2"
                   >
                     {/* Left: Image */}
                     <div className="relative w-16 h-16 xl:w-18 xl:h-18 rounded-[4px] overflow-hidden bg-gray-100 shrink-0">
@@ -270,12 +276,12 @@ function MegaMenuDropdown({
                     </div>
 
                     {/* Right Column: Title, Destination/Activity, Price */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
-                      <h4 className="text-[11px] xl:text-xs font-semibold text-gray-900 leading-tight line-clamp-2 group-hover/trip:text-[#32A85A] transition-colors">
+                    <div className="flex-1 min-w-0 flex flex-col justify-start gap-1">
+                      <h4 className="text-[12px] xl:text-[13px] font-semibold text-gray-900 leading-snug group-hover/trip:text-[#32A85A] transition-colors break-words">
                         {trip.title}
                       </h4>
                       {trip.destination?.name && (
-                        <p className="text-[10px] text-gray-500 font-medium truncate flex items-center gap-1">
+                        <p className="text-[10px] text-gray-500 font-medium flex items-center gap-1">
                           <MapPin className="w-2.5 h-2.5 text-gray-400 shrink-0" />
                           <span className="truncate">{trip.destination.name}</span>
                         </p>
@@ -314,6 +320,216 @@ function MegaMenuDropdown({
             </div>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Mobile Mega Menu Accordion with Trips ── */
+function MobileMegaMenu({
+  item,
+  allActivities,
+  allDestinations,
+  onClose,
+}: {
+  item: MenuItemData;
+  allActivities: ActivityPreferenceItem[];
+  allDestinations: DestinationItem[];
+  onClose: () => void;
+}) {
+  const activityIds = item.mega_config?.activity_preference_ids || [];
+  const destinationIds = item.mega_config?.destination_ids || [];
+  const activities = allActivities.filter((a) => activityIds.includes(a.id));
+  const destinations = allDestinations.filter((d) => destinationIds.includes(d.id));
+
+  const hasActivities = activities.length > 0;
+  const hasDestinations = destinations.length > 0;
+
+  const [activeTab, setActiveTab] = useState<"activities" | "destinations">(
+    hasActivities ? "activities" : "destinations"
+  );
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [trips, setTrips] = useState<TripItem[]>([]);
+  const [loadingTrips, setLoadingTrips] = useState(false);
+
+  useEffect(() => {
+    const list = activeTab === "activities" ? activities : destinations;
+    if (list.length > 0) {
+      setSelectedId(list[0].id);
+    } else {
+      setSelectedId(null);
+    }
+  }, [activeTab, activities.length, destinations.length]);
+
+  useEffect(() => {
+    if (!selectedId) {
+      setTrips([]);
+      return;
+    }
+    setLoadingTrips(true);
+    const params: Record<string, string | number | undefined> = { per_page: 4 };
+    if (activeTab === "activities") {
+      params.activity_preference_id = selectedId;
+    } else {
+      params.destination_id = selectedId;
+    }
+
+    api
+      .get<TripItem[]>("/trips/search", params)
+      .then((res) => {
+        const data = res.data;
+        const list = Array.isArray(data) ? data : [];
+        setTrips(list);
+      })
+      .catch(() => setTrips([]))
+      .finally(() => setLoadingTrips(false));
+  }, [selectedId, activeTab]);
+
+  const getViewAllLink = () => {
+    if (activeTab === "activities" && selectedId) {
+      return `/trips?activity_preference_id=${selectedId}`;
+    }
+    if (activeTab === "destinations" && selectedId) {
+      const dest = destinations.find((d) => d.id === selectedId);
+      return dest ? `/trips?destination=${dest.slug}` : "#";
+    }
+    return "#";
+  };
+
+  const getViewAllLabel = () => {
+    if (activeTab === "activities") {
+      const act = activities.find((a) => a.id === selectedId);
+      return `View all ${act?.name || ""} trips`;
+    }
+    const dest = destinations.find((d) => d.id === selectedId);
+    return `View all ${dest?.name || ""} trips`;
+  };
+
+  if (!hasActivities && !hasDestinations) return null;
+
+  return (
+    <div className="bg-gray-50/70 rounded-lg p-2.5 mt-1.5 space-y-2.5 border border-gray-100">
+      {/* Mobile Tabs */}
+      {hasActivities && hasDestinations && (
+        <div className="flex bg-gray-200/70 p-0.5 rounded-md">
+          <button
+            type="button"
+            onClick={() => setActiveTab("activities")}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded transition-colors ${
+              activeTab === "activities"
+                ? "bg-white text-[#32A85A] shadow-xs"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            Activities
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("destinations")}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded transition-colors ${
+              activeTab === "destinations"
+                ? "bg-white text-[#32A85A] shadow-xs"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            Destinations
+          </button>
+        </div>
+      )}
+
+      {/* Horizontal pill list of categories */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1.5 scrollbar-none no-scrollbar">
+        {(activeTab === "activities" ? activities : destinations).map((cat) => {
+          const isSelected = selectedId === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedId(cat.id)}
+              className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                isSelected
+                  ? "bg-[#32A85A] text-white shadow-xs"
+                  : "bg-white text-gray-700 hover:bg-emerald-50 border border-gray-200"
+              }`}
+            >
+              {cat.image ? (
+                <img
+                  src={getImageUrl(cat.image)}
+                  alt={cat.name}
+                  className="w-4 h-4 rounded-full object-cover shrink-0"
+                />
+              ) : null}
+              <span>{cat.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Trips list */}
+      <div className="space-y-2 pt-1">
+        {loadingTrips ? (
+          <div className="flex items-center justify-center gap-2 text-gray-400 py-6">
+            <Loader2 className="w-4 h-4 animate-spin text-[#32A85A]" />
+            <span className="text-xs">Loading trips...</span>
+          </div>
+        ) : trips.length === 0 ? (
+          <div className="text-center py-4 text-xs text-gray-400">
+            No trips found.
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {trips.map((trip) => (
+              <Link
+                key={trip.id}
+                href={`/trips/${trip.slug}`}
+                onClick={onClose}
+                className="flex items-start gap-2.5 bg-white p-2 rounded-md shadow-xs border border-gray-100 hover:border-emerald-200 transition-colors"
+              >
+                <div className="relative w-14 h-14 rounded overflow-hidden bg-gray-100 shrink-0">
+                  {trip.featured_image ? (
+                    <img
+                      src={getImageUrl(trip.featured_image)}
+                      alt={trip.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Mountain className="w-4 h-4 text-gray-300" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-xs font-semibold text-gray-900 leading-snug break-words">
+                    {trip.title}
+                  </h4>
+                  {trip.destination?.name && (
+                    <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                      <MapPin className="w-2.5 h-2.5 text-gray-400 shrink-0" />
+                      <span className="truncate">{trip.destination.name}</span>
+                    </p>
+                  )}
+                  <p className="text-xs font-bold text-[#32A85A] mt-1">
+                    ${trip.default_price.toLocaleString()}
+                  </p>
+                </div>
+              </Link>
+            ))}
+
+            {/* View all link */}
+            <div className="pt-1 text-right">
+              <Link
+                href={getViewAllLink()}
+                onClick={onClose}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#32A85A] hover:underline"
+              >
+                <span>{getViewAllLabel()}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -372,9 +588,10 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
 
   return (
     <nav className="w-full bg-gradient-to-r from-[#F4F8FB]/95 via-[#F2FDF9]/95 to-[#EFFFFA]/95 backdrop-blur-md border-b border-[#E1F3EB]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[64px] sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-2">
-        {/* Logo & Desktop Nav Wrapper (Mega Menu aligns from Logo Start to Nav End) */}
-        <div className="relative flex items-center justify-between flex-1 min-w-0 mr-4 sm:mr-6">
+      {/* Relative container across logo, nav items, and right search/wishlist */}
+      <div className="relative max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[64px] sm:h-[72px] lg:h-[80px] flex items-center justify-between gap-2">
+        {/* Logo & Desktop Nav Wrapper */}
+        <div className="flex items-center justify-between flex-1 min-w-0 mr-4 sm:mr-6">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center group py-1 shrink-0" aria-label={siteName}>
             {logoUrl ? (
@@ -545,56 +762,12 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
 
                 {/* Mobile mega menu */}
                 {isMega && isExpanded && (
-                  <div className="pl-4 pb-2 space-y-2 bg-gray-50/60 rounded-md mt-1 py-2">
-                    {megaActivities.length > 0 && (
-                      <div>
-                        <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                          Activities
-                        </p>
-                        {megaActivities.map((act) => (
-                          <Link
-                            key={act.id}
-                            href={`/trips?activity_preference_id=${act.id}`}
-                            onClick={() => setMobileOpen(false)}
-                            className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-[#32A85A] hover:bg-emerald-50 rounded"
-                          >
-                            {act.image && (
-                              <img
-                                src={getImageUrl(act.image)}
-                                alt={act.name}
-                                className="w-6 h-6 rounded object-cover"
-                              />
-                            )}
-                            <span>{act.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                    {megaDestinations.length > 0 && (
-                      <div>
-                        <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                          Destinations
-                        </p>
-                        {megaDestinations.map((dest) => (
-                          <Link
-                            key={dest.id}
-                            href={`/trips?destination=${dest.slug}`}
-                            onClick={() => setMobileOpen(false)}
-                            className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-[#32A85A] hover:bg-emerald-50 rounded"
-                          >
-                            {dest.image && (
-                              <img
-                                src={getImageUrl(dest.image)}
-                                alt={dest.name}
-                                className="w-6 h-6 rounded object-cover"
-                              />
-                            )}
-                            <span>{dest.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <MobileMegaMenu
+                    item={item}
+                    allActivities={allActivities}
+                    allDestinations={allDestinations}
+                    onClose={() => setMobileOpen(false)}
+                  />
                 )}
               </div>
             );
