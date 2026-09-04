@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Heart, Plus, Minus, Calendar as CalendarIcon, CheckCircle2, ShieldCheck, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { TripDetail } from "@/lib/server-api";
@@ -23,7 +24,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
   const [travelers, setTravelers] = useState(1);
   const [departureDate, setDepartureDate] = useState("");
   const [showGroupPrice, setShowGroupPrice] = useState(false);
-  const [modalType, setModalType] = useState<"book" | "customize" | "availability" | "inquiry" | null>(null);
+  const [modalType, setModalType] = useState<"book" | "availability" | "inquiry" | null>(null);
 
   // Form states for booking/inquiry modals
   const [fullName, setFullName] = useState("");
@@ -44,8 +45,12 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
     toast.success(isWishlisted ? "Removed from wishlist" : "Saved to your wishlist!");
   };
 
-  const handleAction = (type: "book" | "customize" | "availability" | "inquiry") => {
+  const handleAction = (type: "book" | "availability" | "inquiry") => {
     setModalType(type);
+  };
+
+  const goCustomize = () => {
+    router.push(`/customize-trip?trip=${encodeURIComponent(trip.slug)}`);
   };
 
   const handleSubmitModal = (e: React.FormEvent) => {
@@ -56,6 +61,21 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
     setEmail("");
     setPhone("");
     setMessage("");
+  };
+
+  const router = useRouter();
+
+  // Redirect to the booking page carrying the currently selected trip details
+  const goBooking = () => {
+    const params = new URLSearchParams();
+    params.set("trip", trip.slug);
+    if (departureDate) params.set("date", departureDate);
+    if (travelers > 1) params.set("travelers", String(travelers));
+    const addonIds = selectedAddons
+      .map((a) => a.id)
+      .filter((id): id is number => typeof id === "number" && !Number.isNaN(id));
+    if (addonIds.length) params.set("addons", addonIds.join(","));
+    router.push(`/booking?${params.toString()}`);
   };
 
   return (
@@ -211,15 +231,15 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => handleAction("book")}
-            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-[#F05A22] hover:bg-[#d84a16] text-white font-poppins font-semibold text-xs uppercase tracking-wider shadow-xs hover:shadow-sm transition-all"
+            onClick={goBooking}
+            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-[#32A85A] hover:bg-[#288849] text-white font-poppins font-semibold text-xs uppercase tracking-wider shadow-xs hover:shadow-sm transition-all"
           >
             BOOK NOW
           </button>
           <button
             type="button"
-            onClick={() => handleAction("customize")}
-            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-white hover:bg-orange-50/50 text-[#F05A22] border border-[#F05A22] font-poppins font-semibold text-xs uppercase tracking-wider transition-all"
+            onClick={goCustomize}
+            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-white hover:bg-[#E8F6EE] text-[#1F7A43] border border-[#32A85A] font-poppins font-semibold text-xs uppercase tracking-wider transition-all"
           >
             CUSTOMIZE TRIP
           </button>
@@ -262,7 +282,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h3 className="font-clash font-bold text-xl text-[#00456C] capitalize">
-                {modalType === "book" ? "Book Trip Now" : modalType === "customize" ? "Customize Your Trip" : modalType === "availability" ? "Check Dates & Availability" : "Send Trip Inquiry"}
+                {modalType === "book" ? "Book Trip Now" : modalType === "availability" ? "Check Dates & Availability" : "Send Trip Inquiry"}
               </h3>
               <button
                 type="button"

@@ -189,6 +189,48 @@ export interface ArticleItem {
   published_at?: string;
 }
 
+export interface PageItem {
+  id: number;
+  title: string;
+  slug: string;
+  short_description?: string | null;
+  content?: string | null;
+  hero_image?: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  is_active?: boolean;
+  sort_order?: number;
+}
+
+export interface LegalDocumentItem {
+  id: number;
+  title: string;
+  document_image: string;
+  is_active?: boolean;
+  sort_order?: number;
+}
+
+export interface TeamMemberItem {
+  id: number;
+  name: string;
+  designation?: string | null;
+  image?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  whatsapp?: string | null;
+}
+
+export interface CurrencyItem {
+  id: number;
+  name: string;
+  code: string;
+  symbol: string;
+  exchange_rate: number;
+  is_default?: boolean;
+  is_active?: boolean;
+  sort_order?: number;
+}
+
 export interface ActivityPreferenceItem {
   id: number;
   name: string;
@@ -597,6 +639,148 @@ export async function getAllDestinationsData(): Promise<{
   return {
     destinations: Array.isArray(destRes) ? destRes : [],
     settings,
+  };
+}
+
+function normalizeSettingsMap(settingsRaw: Record<string, unknown>): SiteSettings {
+  const settings: SiteSettings = {};
+  if (settingsRaw && typeof settingsRaw === "object") {
+    Object.entries(settingsRaw).forEach(([k, v]) => {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        if ("value" in v) {
+          settings[k] = String((v as { value: unknown }).value ?? "");
+        } else {
+          Object.entries(v as Record<string, unknown>).forEach(([subK, subV]) => {
+            if (subV && typeof subV === "object" && "value" in subV) {
+              settings[subK] = String((subV as { value: unknown }).value ?? "");
+            } else if (subV !== null && subV !== undefined) {
+              settings[subK] = String(subV);
+            }
+          });
+        }
+      } else if (v !== null && v !== undefined) {
+        settings[k] = String(v);
+      }
+    });
+  }
+  return settings;
+}
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const raw = await fetchFromApi<Record<string, unknown>>("/settings/public", {});
+  return normalizeSettingsMap(raw);
+}
+
+export async function getCmsPage(slug: string): Promise<PageItem | null> {
+  const [pageRes] = await Promise.all([
+    fetchFromApi<PageItem | { data?: PageItem } | null>(
+      `/pages/slug/${slug}`,
+      null as unknown as PageItem
+    ),
+  ]);
+  if (!pageRes) return null;
+  const page = "data" in pageRes && pageRes.data ? pageRes.data : (pageRes as PageItem);
+  return page || null;
+}
+
+export async function getAboutData(): Promise<{
+  page: PageItem | null;
+  teamMembers: TeamMemberItem[];
+  settings: SiteSettings;
+}> {
+  const [pageRes, teamRes, settingsRaw] = await Promise.all([
+    fetchFromApi<PageItem | { data?: PageItem } | null>("/pages/slug/about", null as unknown as PageItem),
+    fetchFromApi<{ data?: TeamMemberItem[] } | TeamMemberItem[]>("/team-members/active", []),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  let page: PageItem | null = null;
+  if (pageRes) {
+    page = "data" in pageRes && pageRes.data ? pageRes.data : (pageRes as PageItem);
+  }
+
+  return {
+    page,
+    teamMembers: Array.isArray(teamRes) ? teamRes : (teamRes as { data?: TeamMemberItem[] })?.data || [],
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
+export async function getLegalDocumentsData(): Promise<{
+  documents: LegalDocumentItem[];
+  page: PageItem | null;
+  settings: SiteSettings;
+}> {
+  const [docRes, pageRes, settingsRaw] = await Promise.all([
+    fetchFromApi<LegalDocumentItem[]>("/legal-documents/active", []),
+    fetchFromApi<PageItem | { data?: PageItem } | null>(
+      "/pages/slug/legal-documents",
+      null as unknown as PageItem
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  let page: PageItem | null = null;
+  if (pageRes) {
+    page = "data" in pageRes && pageRes.data ? pageRes.data : (pageRes as PageItem);
+  }
+
+  return {
+    documents: Array.isArray(docRes) ? docRes : [],
+    page,
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
+export async function getAllTestimonialsPageData(): Promise<{
+  testimonials: TestimonialItem[];
+  settings: SiteSettings;
+}> {
+  const [testimonials, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: TestimonialItem[] } | TestimonialItem[]>("/testimonials/active", []),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  return {
+    testimonials: Array.isArray(testimonials)
+      ? testimonials
+      : (testimonials as { data?: TestimonialItem[] })?.data || [],
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
+export async function getActiveCurrencies(): Promise<CurrencyItem[]> {
+  const res = await fetchFromApi<CurrencyItem[]>("/currencies/active", []);
+  const list = Array.isArray(res) ? res : [];
+  if (list.length > 0) return list;
+  return [
+    {
+      id: 1,
+      name: "US Dollar",
+      code: "USD",
+      symbol: "$",
+      exchange_rate: 1,
+      is_default: true,
+      is_active: true,
+      sort_order: 0,
+    },
+  ];
+}
+
+export async function getBookingData(): Promise<{
+  trips: TripItem[];
+  settings: SiteSettings;
+}> {
+  const [tripsRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: TripItem[] } | TripItem[]>("/trips/active", []),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  const tripsList = Array.isArray(tripsRes) ? tripsRes : tripsRes?.data || [];
+
+  return {
+    trips: tripsList,
+    settings: normalizeSettingsMap(settingsRaw),
   };
 }
 

@@ -11,13 +11,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Plus, Trash2, GripVertical, ChevronDown, ChevronRight,
-  ExternalLink, Settings,
+  ExternalLink, Pencil, Move,
 } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface ActivityPref {
   id: number;
@@ -60,31 +60,112 @@ interface Pagination {
   to: number | null;
 }
 
+/* ── Tree helpers ── */
+function countAllItems(items?: MenuItem[]): number {
+  if (!items) return 0;
+  let count = 0;
+  const walk = (list: MenuItem[]) => {
+    for (const it of list) {
+      count += 1;
+      if (it.children?.length) walk(it.children);
+    }
+  };
+  walk(items);
+  return count;
+}
+
+/** Find the sibling array + parent id that contain the given item. */
+function findGroup(
+  items: MenuItem[],
+  id: number
+): { item: MenuItem; siblings: MenuItem[]; parentId: number | null } | null {
+  for (const item of items) {
+    if (item.id === id) return { item, siblings: items, parentId: null };
+    if (item.children?.length) {
+      for (const child of item.children) {
+        if (child.id === id) return { item: child, siblings: item.children, parentId: item.id };
+      }
+      const nested = findGroup(item.children, id);
+      if (nested) return nested;
+    }
+  }
+  return null;
+}
+
+function cloneItems(items: MenuItem[]): MenuItem[] {
+  return JSON.parse(JSON.stringify(items)) as MenuItem[];
+}
+
 /* ── Menu Item Row ── */
 function MenuItemRow({
   item,
   depth,
+  draggingId,
+  overId,
   onEdit,
   onDelete,
+  onDragStartRow,
+  onDragEndRow,
+  onDragOverRow,
+  onDragLeaveRow,
+  onDropRow,
 }: {
   item: MenuItem;
   depth: number;
+  draggingId: number | null;
+  overId: number | null;
   onEdit: (item: MenuItem) => void;
   onDelete: (item: MenuItem) => void;
+  onDragStartRow: (e: React.DragEvent, item: MenuItem) => void;
+  onDragEndRow: () => void;
+  onDragOverRow: (e: React.DragEvent, item: MenuItem) => void;
+  onDragLeaveRow: (item: MenuItem) => void;
+  onDropRow: (e: React.DragEvent, item: MenuItem) => void;
 }) {
   const [expanded, setExpanded] = useState(true);
   const hasChildren = item.children && item.children.length > 0;
+  const isDragging = draggingId === item.id;
+  const isOver = overId === item.id && draggingId !== item.id;
 
   return (
     <>
       <div
-        className="flex items-center gap-2 px-3 py-2 border-b border-gray-100 hover:bg-gray-50 group"
+        draggable
+        onDragStart={(e) => {
+          e.stopPropagation();
+          onDragStartRow(e, item);
+        }}
+        onDragEnd={onDragEndRow}
+        onDragOver={(e) => {
+          e.stopPropagation();
+          onDragOverRow(e, item);
+        }}
+        onDragLeave={() => {
+          onDragLeaveRow(item);
+        }}
+        onDrop={(e) => {
+          e.stopPropagation();
+          onDropRow(e, item);
+        }}
+        className={cn(
+          "flex items-center gap-2 px-3 py-2 border-b border-gray-100 hover:bg-gray-50",
+          isDragging && "opacity-40 bg-[#136ca7]/5",
+          isOver && "ring-2 ring-inset ring-[#136ca7] bg-[#136ca7]/5"
+        )}
         style={{ paddingLeft: `${12 + depth * 24}px` }}
       >
-        <GripVertical className="h-4 w-4 text-gray-300 shrink-0 cursor-grab" />
+        <GripVertical className="h-4 w-4 text-gray-300 shrink-0 cursor-grab hover:text-[#136ca7]" />
 
         {hasChildren ? (
-          <button onClick={() => setExpanded(!expanded)} className="shrink-0">
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setExpanded(!expanded);
+            }}
+            className="shrink-0"
+            type="button"
+          >
             {expanded ? <ChevronDown className="h-4 w-4 text-gray-400" /> : <ChevronRight className="h-4 w-4 text-gray-400" />}
           </button>
         ) : (
@@ -101,11 +182,33 @@ function MenuItemRow({
           {item.url && <p className="text-xs text-gray-500 truncate">{item.url}</p>}
         </div>
 
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-          <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => onEdit(item)}>
-            <Settings className="h-3 w-3 mr-1" /> Edit
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="text-[10px] text-gray-300 uppercase tracking-wide mr-1 hidden sm:inline-flex items-center gap-0.5">
+            <Move className="h-3 w-3" /> Drag
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs text-gray-500"
+            title="Edit item"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onEdit(item);
+            }}
+          >
+            <Pencil className="h-3 w-3" />
           </Button>
-          <button onClick={() => onDelete(item)} className="p-1 text-gray-400 hover:text-red-600">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onDelete(item);
+            }}
+            title="Delete item"
+            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-[2px]"
+          >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -116,8 +219,15 @@ function MenuItemRow({
           key={child.id}
           item={child}
           depth={depth + 1}
+          draggingId={draggingId}
+          overId={overId}
           onEdit={onEdit}
           onDelete={onDelete}
+          onDragStartRow={onDragStartRow}
+          onDragEndRow={onDragEndRow}
+          onDragOverRow={onDragOverRow}
+          onDragLeaveRow={onDragLeaveRow}
+          onDropRow={onDropRow}
         />
       ))}
     </>
@@ -150,6 +260,10 @@ export default function MenusPage() {
     mega_activity_ids: [] as number[],
     mega_destination_ids: [] as number[],
   });
+
+  // Drag & drop reorder state
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  const [overId, setOverId] = useState<number | null>(null);
 
   // Activity preferences for mega menu
   const [activityPrefs, setActivityPrefs] = useState<ActivityPref[]>([]);
@@ -190,7 +304,7 @@ export default function MenusPage() {
     }).catch(() => {});
   }, []);
 
-  // Menu handlers
+  /* ── Menu handlers ── */
   const handleMenuSubmit = async () => {
     if (!menuForm.name.trim()) { toast.error("Name is required"); return; }
     setIsSubmitting(true);
@@ -199,7 +313,7 @@ export default function MenusPage() {
         await api.put(`/admin/menus/${editingMenu.id}`, menuForm);
         toast.success("Menu updated");
       } else {
-        const res = await api.post("/admin/menus", menuForm);
+        await api.post("/admin/menus", menuForm);
         toast.success("Menu created");
         setMenuModalOpen(false);
         setEditingMenu(null);
@@ -230,7 +344,7 @@ export default function MenusPage() {
     }
   };
 
-  // Menu Item handlers
+  /* ── Menu Item handlers ── */
   const openAddItem = (parentId: number = 0) => {
     setEditingItem(null);
     setItemForm({ label: "", url: "", target: "_self", icon: "", type: "custom", reference_id: "", parent_id: String(parentId), is_active: true, sort_order: 0, mega_activity_ids: [], mega_destination_ids: [] });
@@ -312,6 +426,88 @@ export default function MenusPage() {
     }
   };
 
+  /* ── Drag & drop reorder ── */
+  const persistOrder = async (items: MenuItem[]) => {
+    if (!selectedMenu) return;
+    const flat: Array<{ id: number; sort_order: number; parent_id: number | null }> = [];
+    const walk = (group: MenuItem[], parentId: number | null) => {
+      group.forEach((it, idx) => {
+        flat.push({ id: it.id, sort_order: idx, parent_id: parentId });
+        if (it.children?.length) walk(it.children, it.id);
+      });
+    };
+    walk(items, null);
+
+    try {
+      await api.post("/admin/menus/reorder", { items: flat });
+      toast.success("Menu order saved");
+      const updated = { ...selectedMenu, items };
+      setSelectedMenu(updated);
+      fetchMenus();
+    } catch (err: unknown) {
+      const e = err as { message?: string; errors?: Record<string, string[]> };
+      const msg = e?.errors ? Object.values(e.errors).flat().join(", ") : e?.message || "Failed to save order";
+      toast.error(msg);
+      // Reload the original order so the UI stays in sync with the backend
+      await fetchMenuDetail(selectedMenu.id);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent, target: MenuItem) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const dragId = draggingId;
+    setOverId(null);
+    setDraggingId(null);
+    if (!dragId || !selectedMenu?.items) return;
+    if (dragId === target.id) return;
+
+    const current = cloneItems(selectedMenu.items);
+    const dragGroup = findGroup(current, dragId);
+    const targetGroup = findGroup(current, target.id);
+    if (!dragGroup || !targetGroup) return;
+
+    // Reordering is allowed between siblings (same parent level)
+    if (dragGroup.parentId !== targetGroup.parentId) {
+      toast.info("To move an item between levels, edit it and choose a different Parent Item.");
+      return;
+    }
+
+    const siblings = dragGroup.siblings;
+    const from = siblings.findIndex((it) => it.id === dragId);
+    const to = siblings.findIndex((it) => it.id === target.id);
+    if (from < 0 || to < 0) return;
+
+    const [moved] = siblings.splice(from, 1);
+    const insertAt = from < to ? to - 1 : to;
+    siblings.splice(insertAt, 0, moved);
+
+    void persistOrder(current);
+  };
+
+  const handleDragOver = (e: React.DragEvent, item: MenuItem) => {
+    if (!draggingId || draggingId === item.id) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+
+    // Only show the drop target when the dragged item can be dropped here (same parent level)
+    if (!selectedMenu?.items) return;
+    const dragItem = findGroup(selectedMenu.items, draggingId);
+    const target = findGroup(selectedMenu.items, item.id);
+    if (dragItem && target && dragItem.parentId === target.parentId) {
+      if (overId !== item.id) setOverId(item.id);
+    } else if (overId !== null) {
+      setOverId(null);
+    }
+  };
+
+  const handleDragStart = (e: React.DragEvent, item: MenuItem) => {
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(item.id));
+    setDraggingId(item.id);
+    setOverId(null);
+  };
+
   const getAllParentItems = (items?: MenuItem[]): MenuItem[] => {
     if (!items) return [];
     const result: MenuItem[] = [];
@@ -327,7 +523,9 @@ export default function MenusPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Menus</h1>
-          <p className="text-gray-500 mt-1">Manage navigation menus and their items</p>
+          <p className="text-gray-500 mt-1">
+            Manage navigation menus and their items
+          </p>
         </div>
         <Button onClick={() => { setEditingMenu(null); setMenuForm({ name: "", location: "", is_active: true }); setMenuModalOpen(true); }}>
           <Plus className="h-4 w-4 mr-1" /> Add Menu
@@ -347,7 +545,7 @@ export default function MenusPage() {
               columns={[
                 { key: "name", label: "Name", render: (i: Menu) => <span className="font-medium text-gray-900">{i.name}</span> },
                 { key: "location", label: "Location", render: (i: Menu) => i.location || "-" },
-                { key: "items", label: "Items", render: (i: Menu) => <Badge variant="secondary">{getAllParentItems(i.items).length} items</Badge> },
+                { key: "items", label: "Items", render: (i: Menu) => <Badge variant="secondary">{countAllItems(i.items)} items</Badge> },
                 { key: "is_active", label: "Status", render: (i: Menu) => <Badge variant={i.is_active ? "success" : "secondary"}>{i.is_active ? "Active" : "Inactive"}</Badge> },
               ]}
               pagination={pagination || undefined}
@@ -359,7 +557,7 @@ export default function MenusPage() {
               actions={(i) => (
                 <div className="flex items-center gap-1">
                   <Button
-                    variant={selectedMenu?.id === i.id ? "default" : "ghost"}
+                    variant={selectedMenu?.id === i.id ? "default" : "outline"}
                     size="sm"
                     className="h-7 text-xs"
                     onClick={() => {
@@ -369,6 +567,22 @@ export default function MenusPage() {
                   >
                     Manage Items
                   </Button>
+                  <button
+                    type="button"
+                    title="Edit menu"
+                    className="p-1.5 text-gray-400 hover:text-[#136ca7] hover:bg-gray-100 rounded-[2px]"
+                    onClick={() => { setEditingMenu(i); setMenuForm({ name: i.name, location: i.location || "", is_active: i.is_active }); setMenuModalOpen(true); }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete menu"
+                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-[2px]"
+                    onClick={() => setDeleteMenu(i)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               )}
             />
@@ -382,7 +596,9 @@ export default function MenusPage() {
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-lg">{selectedMenu.name}</CardTitle>
-                  <p className="text-sm text-gray-500 mt-0.5">{selectedMenu.location || "No location"} &middot; {getAllParentItems(selectedMenu.items).length} items</p>
+                  <p className="text-sm text-gray-500 mt-0.5">
+                    {selectedMenu.location || "No location"} &middot; {countAllItems(selectedMenu.items)} items
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="outline" size="sm" onClick={() => openAddItem(0)}>
@@ -406,10 +622,23 @@ export default function MenusPage() {
                         key={item.id}
                         item={item}
                         depth={0}
+                        draggingId={draggingId}
+                        overId={overId}
                         onEdit={openEditItem}
                         onDelete={setDeleteItem}
+                        onDragStartRow={handleDragStart}
+                        onDragEndRow={() => { setDraggingId(null); setOverId(null); }}
+                        onDragOverRow={handleDragOver}
+                        onDragLeaveRow={() => setOverId(null)}
+                        onDropRow={handleDrop}
                       />
                     ))}
+                  </div>
+                )}
+                {selectedMenu.items && selectedMenu.items.length > 0 && (
+                  <div className="px-4 py-2.5 border-t border-gray-100 text-[11px] text-gray-400 flex items-center gap-1.5">
+                    <GripVertical className="h-3.5 w-3.5" />
+                    Drag items by the grip handle to reorder — sub-items are reordered within their parent.
                   </div>
                 )}
               </CardContent>
@@ -571,7 +800,7 @@ export default function MenusPage() {
         onConfirm={handleMenuDelete} />
 
       <ConfirmDialog open={!!deleteItem} onOpenChange={(o) => !o && setDeleteItem(null)} title="Delete Menu Item"
-        description={`Are you sure you want to delete "${deleteItem?.label}"?`}
+        description={`Are you sure you want to delete "${deleteItem?.label}"?${deleteItem?.children?.length ? " Its sub-items will also be deleted." : ""}`}
         onConfirm={handleItemDelete} />
     </div>
   );

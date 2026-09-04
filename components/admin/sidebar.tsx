@@ -26,6 +26,11 @@ import {
   Mountain,
   ChevronLeft,
   ChevronRight,
+  FileText,
+  ShieldCheck,
+  CalendarCheck2,
+  Mail,
+  SlidersHorizontal,
 } from "lucide-react";
 
 const navigation = [
@@ -45,6 +50,16 @@ const navigation = [
       { name: "Activities", href: "/admin/activities", icon: Compass },
       { name: "Equipments", href: "/admin/equipments", icon: Package },
       { name: "Group Sizes", href: "/admin/group-sizes", icon: Users },
+      { name: "Pages", href: "/admin/pages", icon: FileText },
+      { name: "Legal Documents", href: "/admin/legal-documents", icon: ShieldCheck },
+    ],
+  },
+  {
+    name: "Enquiries",
+    items: [
+      { name: "Booking Enquiries", href: "/admin/booking-enquiries", icon: CalendarCheck2 },
+      { name: "Custom Trips", href: "/admin/custom-trips", icon: SlidersHorizontal },
+      { name: "Contact Messages", href: "/admin/contact-messages", icon: Mail },
     ],
   },
   {

@@ -56,6 +56,7 @@ interface DataTableProps<T> {
   searchPlaceholder?: string;
   title?: string;
   actions?: (item: T) => React.ReactNode;
+  isLoading?: boolean;
 }
 
 export function DataTable<T extends { id: number }>({
@@ -69,6 +70,7 @@ export function DataTable<T extends { id: number }>({
   searchPlaceholder = "Search...",
   title,
   actions,
+  isLoading,
 }: DataTableProps<T>) {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -112,7 +114,16 @@ export function DataTable<T extends { id: number }>({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.length === 0 ? (
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={columns.length + 1} className="h-24 text-center text-gray-500">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#136ca7] border-t-transparent" />
+                    <span>Loading...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : data.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length + 1} className="h-24 text-center text-gray-500">
                   No results found.

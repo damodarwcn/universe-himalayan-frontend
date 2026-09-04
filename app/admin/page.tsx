@@ -12,6 +12,11 @@ import {
   MessageSquareQuote,
   TrendingUp,
   Package,
+  FileText,
+  ShieldCheck,
+  CalendarCheck2,
+  Mail,
+  SlidersHorizontal,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -24,6 +29,11 @@ interface Stats {
   testimonials: number;
   activeTrips: number;
   equipments: number;
+  pages: number;
+  legalDocuments: number;
+  bookings: number;
+  customTrips: number;
+  unreadMessages: number;
 }
 
 export default function DashboardPage() {
@@ -36,6 +46,11 @@ export default function DashboardPage() {
     testimonials: 0,
     activeTrips: 0,
     equipments: 0,
+    pages: 0,
+    legalDocuments: 0,
+    bookings: 0,
+    customTrips: 0,
+    unreadMessages: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -50,6 +65,11 @@ export default function DashboardPage() {
           api.get("/admin/articles", { per_page: 1 }),
           api.get("/admin/testimonials", { per_page: 1 }),
           api.get("/admin/equipments", { per_page: 1 }),
+          api.get("/admin/pages", { per_page: 1 }),
+          api.get("/admin/legal-documents", { per_page: 1 }),
+          api.get("/admin/bookings", { per_page: 1 }),
+          api.get("/admin/custom-trip-requests", { per_page: 1 }),
+          api.get("/admin/contact-messages", { per_page: 1, is_read: "0" }),
         ]);
 
         const get = (r: PromiseSettledResult<unknown>) =>
@@ -64,6 +84,11 @@ export default function DashboardPage() {
           testimonials: get(results[5]),
           activeTrips: get(results[0]),
           equipments: get(results[6]),
+          pages: get(results[7]),
+          legalDocuments: get(results[8]),
+          bookings: get(results[9]),
+          customTrips: get(results[10]),
+          unreadMessages: get(results[11]),
         });
       } catch {
         // ignore
@@ -140,6 +165,46 @@ export default function DashboardPage() {
       color: "text-indigo-600",
       bg: "bg-indigo-50",
     },
+    {
+      title: "Pages",
+      value: stats.pages,
+      icon: FileText,
+      href: "/admin/pages",
+      color: "text-sky-600",
+      bg: "bg-sky-50",
+    },
+    {
+      title: "Legal Documents",
+      value: stats.legalDocuments,
+      icon: ShieldCheck,
+      href: "/admin/legal-documents",
+      color: "text-amber-600",
+      bg: "bg-amber-50",
+    },
+    {
+      title: "Booking Enquiries",
+      value: stats.bookings,
+      icon: CalendarCheck2,
+      href: "/admin/booking-enquiries",
+      color: "text-cyan-600",
+      bg: "bg-cyan-50",
+    },
+    {
+      title: "Custom Trips",
+      value: stats.customTrips,
+      icon: SlidersHorizontal,
+      href: "/admin/custom-trips",
+      color: "text-violet-600",
+      bg: "bg-violet-50",
+    },
+    {
+      title: "Unread Messages",
+      value: stats.unreadMessages,
+      icon: Mail,
+      href: "/admin/contact-messages",
+      color: "text-rose-600",
+      bg: "bg-rose-50",
+    },
   ];
 
   if (loading) {
@@ -183,13 +248,16 @@ export default function DashboardPage() {
           <CardTitle>Quick Actions</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
               { label: "Create Trip", href: "/admin/trips/create", icon: Map },
-              { label: "Add Destination", href: "/admin/destinations", icon: MapPin },
-              { label: "Add Country", href: "/admin/countries", icon: Globe },
-              { label: "Manage Users", href: "/admin/users", icon: Users },
               { label: "Write Article", href: "/admin/articles", icon: Newspaper },
+              { label: "Add Page", href: "/admin/pages", icon: FileText },
+              { label: "Legal Docs", href: "/admin/legal-documents", icon: ShieldCheck },
+              { label: "Booking Enquiries", href: "/admin/booking-enquiries", icon: CalendarCheck2 },
+              { label: "Custom Trips", href: "/admin/custom-trips", icon: SlidersHorizontal },
+              { label: "Contact Messages", href: "/admin/contact-messages", icon: Mail },
+              { label: "Manage Users", href: "/admin/users", icon: Users },
               { label: "Settings", href: "/admin/settings", icon: Package },
             ].map((action) => (
               <Link
