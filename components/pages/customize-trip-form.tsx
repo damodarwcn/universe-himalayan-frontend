@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { SiteSettings, TripDetail, TripItem } from "@/lib/server-api";
 import { COUNTRIES, DIAL_CODE_OPTIONS, flagFromIso2 } from "@/lib/countries";
@@ -36,7 +36,23 @@ export function CustomizeTripForm({
   settings,
 }: CustomizeTripFormProps) {
   const [selectedTrip, setSelectedTrip] = useState<TripDetail | null>(initialTrip);
+  const [tripOptions, setTripOptions] = useState<TripItem[]>(trips);
   const [loadingTrip, setLoadingTrip] = useState(false);
+
+  useEffect(() => {
+    // If SSR trips list is missing due to Vercel being blocked, fetch in browser
+    if (!trips || trips.length === 0) {
+      api
+        .get<TripItem[]>("/trips/active")
+        .then((res) => {
+          const list = Array.isArray(res.data)
+            ? res.data
+            : (res.data as { data?: TripItem[] })?.data || [];
+          if (list.length > 0) setTripOptions(list);
+        })
+        .catch((err) => console.error("Client trips fetch error:", err));
+    }
+  }, [trips]);
   const [approxDate, setApproxDate] = useState("");
   const [adults, setAdults] = useState(initialTrip ? 1 : 0);
   const [children, setChildren] = useState(0);
@@ -199,7 +215,7 @@ export function CustomizeTripForm({
                 disabled={loadingTrip}
               >
                 <option value="">Choose the trip you'd like to customize...</option>
-                {trips.map((t) => (
+                {tripOptions.map((t) => (
                   <option key={t.id} value={t.slug}>
                     {t.title}
                   </option>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ZoomIn, X, ExternalLink, FileText } from "lucide-react";
 import { LegalDocumentItem } from "@/lib/server-api";
+import { api } from "@/lib/api";
 import { getImageUrl } from "@/lib/utils";
 
 interface LegalDocGalleryProps {
@@ -11,8 +12,24 @@ interface LegalDocGalleryProps {
 
 export function LegalDocGallery({ documents }: LegalDocGalleryProps) {
   const [selected, setSelected] = useState<LegalDocumentItem | null>(null);
+  const [items, setItems] = useState<LegalDocumentItem[]>(documents);
 
-  if (documents.length === 0) {
+  useEffect(() => {
+    // If SSR data is missing due to Vercel being blocked, fetch in browser
+    if (!documents || documents.length === 0) {
+      api
+        .get<LegalDocumentItem[]>("/legal-documents/active")
+        .then((res) => {
+          const list = Array.isArray(res.data)
+            ? res.data
+            : (res.data as { data?: LegalDocumentItem[] })?.data || [];
+          if (list.length > 0) setItems(list);
+        })
+        .catch((err) => console.error("Client legal documents fetch error:", err));
+    }
+  }, [documents]);
+
+  if (items.length === 0) {
     return (
       <div className="bg-white border border-[#E1EFF9] py-16 px-6 text-center space-y-3">
         <div className="w-16 h-16 border border-[#DFF0FA] bg-[#F0F7FB] flex items-center justify-center mx-auto">
@@ -30,7 +47,7 @@ export function LegalDocGallery({ documents }: LegalDocGalleryProps) {
   return (
     <>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-        {documents.map((doc) => {
+        {items.map((doc) => {
           const image = getImageUrl(doc.document_image);
           return (
             <button

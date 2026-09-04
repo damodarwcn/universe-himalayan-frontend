@@ -78,7 +78,23 @@ export function BookingForm({
   query,
 }: BookingFormProps) {
   const [selectedTrip, setSelectedTrip] = useState<TripDetail | null>(initialTrip);
+  const [tripOptions, setTripOptions] = useState<TripItem[]>(trips);
   const [loadingTrip, setLoadingTrip] = useState(false);
+
+  useEffect(() => {
+    // If SSR trips list is missing due to Vercel being blocked, fetch in browser
+    if (!trips || trips.length === 0) {
+      api
+        .get<TripItem[]>("/trips/active")
+        .then((res) => {
+          const list = Array.isArray(res.data)
+            ? res.data
+            : (res.data as { data?: TripItem[] })?.data || [];
+          if (list.length > 0) setTripOptions(list);
+        })
+        .catch((err) => console.error("Client trips fetch error:", err));
+    }
+  }, [trips]);
   const [travelDate, setTravelDate] = useState(query.date || "");
   const [travelers, setTravelers] = useState(
     Math.min(Math.max(Number(query.travelers) || 1, 1), 20)
@@ -351,7 +367,7 @@ export function BookingForm({
                   disabled={loadingTrip}
                 >
                   <option value="">Choose a trip...</option>
-                  {trips.map((t) => (
+                  {tripOptions.map((t) => (
                     <option key={t.id} value={t.slug}>
                       {t.title}
                     </option>

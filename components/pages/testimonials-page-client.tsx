@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Star, Quote, Search, MessageSquareQuote } from "lucide-react";
 import { TestimonialItem } from "@/lib/server-api";
+import { api } from "@/lib/api";
 import { getImageUrl } from "@/lib/utils";
 
 interface TestimonialsPageClientProps {
@@ -15,10 +16,26 @@ const inputClasses =
 export function TestimonialsPageClient({ testimonials }: TestimonialsPageClientProps) {
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
   const [query, setQuery] = useState("");
+  const [items, setItems] = useState<TestimonialItem[]>(testimonials);
+
+  useEffect(() => {
+    // If SSR data is missing due to Vercel being blocked, fetch in browser
+    if (!testimonials || testimonials.length === 0) {
+      api
+        .get<TestimonialItem[]>("/testimonials/active")
+        .then((res) => {
+          const list = Array.isArray(res.data)
+            ? res.data
+            : (res.data as { data?: TestimonialItem[] })?.data || [];
+          if (list.length > 0) setItems(list);
+        })
+        .catch((err) => console.error("Client testimonials fetch error:", err));
+    }
+  }, [testimonials]);
 
   const { filtered, average, total } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = testimonials.filter((t) => {
+    const list = items.filter((t) => {
       const matchesRating = ratingFilter === null || (t.rating || 5) >= ratingFilter;
       const matchesQuery =
         !q ||
@@ -31,7 +48,7 @@ export function TestimonialsPageClient({ testimonials }: TestimonialsPageClientP
       ? list.reduce((sum, t) => sum + (t.rating || 5), 0) / list.length
       : 0;
     return { filtered: list, average: avg, total: list.length };
-  }, [testimonials, ratingFilter, query]);
+  }, [items, ratingFilter, query]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-12 sm:pb-16 space-y-10">
@@ -159,10 +176,10 @@ export function TestimonialsPageClient({ testimonials }: TestimonialsPageClientP
         <div className="bg-white border border-[#E1EFF9] rounded-2xl py-16 px-6 text-center space-y-3">
           <MessageSquareQuote className="w-10 h-10 text-gray-300 mx-auto" />
           <h3 className="font-clash font-bold text-xl text-[#172B3A]">
-            {testimonials.length === 0 ? "No Reviews Yet" : "No Matching Reviews"}
+            {items.length === 0 ? "No Reviews Yet" : "No Matching Reviews"}
           </h3>
           <p className="text-sm text-[#5D7180] max-w-md mx-auto leading-relaxed">
-            {testimonials.length === 0
+            {items.length === 0
               ? "Reviews from our travelers will appear here soon. Be among the first to experience the Himalayas with us."
               : "Try adjusting your filters or search term to find more reviews."}
           </p>
