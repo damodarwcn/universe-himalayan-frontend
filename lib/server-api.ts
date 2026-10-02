@@ -79,7 +79,10 @@ export interface TripFaqItem {
   id: number;
   question: string;
   answer: string;
-  faqCategory?: { id: number; name: string };
+  sort_order?: number;
+  faq_category_id?: number;
+  faqCategory?: { id: number; name: string; sort_order?: number; slug?: string };
+  faq_category?: { id: number; name: string; sort_order?: number; slug?: string };
 }
 
 export interface TripTeamMemberItem {
@@ -259,8 +262,10 @@ export interface MenuItemData {
   target?: string;
   type?: string;
   mega_config?: {
+    mega_type?: "categories" | "trips";
     activity_preference_ids?: number[];
     destination_ids?: number[];
+    trip_ids?: number[];
   } | null;
   children?: MenuItemData[];
 }

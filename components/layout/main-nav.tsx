@@ -35,6 +35,13 @@ function MegaMenuDropdown({
   allDestinations: DestinationItem[];
   onClose: () => void;
 }) {
+  const isSpecificTrips =
+    item.mega_config?.mega_type === "trips" ||
+    ((item.mega_config?.trip_ids?.length || 0) > 0 &&
+      !(item.mega_config?.activity_preference_ids?.length) &&
+      !(item.mega_config?.destination_ids?.length));
+  const tripIds = item.mega_config?.trip_ids || [];
+
   const activityIds = item.mega_config?.activity_preference_ids || [];
   const destinationIds = item.mega_config?.destination_ids || [];
   const activities = allActivities.filter((a) => activityIds.includes(a.id));
@@ -43,35 +50,56 @@ function MegaMenuDropdown({
   const hasActivities = activities.length > 0;
   const hasDestinations = destinations.length > 0;
 
-  // Tab state: "activities" or "destinations"
+  // Tab state: "activities" or "destinations" (for Categories mode)
   const [activeTab, setActiveTab] = useState<"activities" | "destinations">(
     hasActivities ? "activities" : "destinations"
   );
 
-  // Currently selected item in left column
+  // Currently selected item in left column (for Categories mode)
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [trips, setTrips] = useState<TripItem[]>([]);
   const [loadingTrips, setLoadingTrips] = useState(false);
 
-  // Auto-select first item when tab changes
+  // Fetch for Type 2: Specific Trips (loads only added trips)
   useEffect(() => {
+    if (!isSpecificTrips) return;
+    if (tripIds.length === 0) {
+      setTrips([]);
+      return;
+    }
+    setLoadingTrips(true);
+    api
+      .get<TripItem[]>("/trips/search", { ids: tripIds.join(","), per_page: 9 })
+      .then((res) => {
+        const data = res.data;
+        const list = Array.isArray(data) ? data : [];
+        setTrips(list);
+      })
+      .catch(() => setTrips([]))
+      .finally(() => setLoadingTrips(false));
+  }, [isSpecificTrips, tripIds.join(",")]);
+
+  // Auto-select first item when tab changes (for Categories mode)
+  useEffect(() => {
+    if (isSpecificTrips) return;
     const list = activeTab === "activities" ? activities : destinations;
     if (list.length > 0) {
       setSelectedId(list[0].id);
     } else {
       setSelectedId(null);
     }
-  }, [activeTab, activities.length, destinations.length]);
+  }, [isSpecificTrips, activeTab, activities.length, destinations.length]);
 
-  // Fetch trips when selected item changes
+  // Fetch trips when selected category item changes (for Categories mode)
   useEffect(() => {
+    if (isSpecificTrips) return;
     if (!selectedId) {
       setTrips([]);
       return;
     }
     setLoadingTrips(true);
 
-    const params: Record<string, string | number | undefined> = { per_page: 6 };
+    const params: Record<string, string | number | undefined> = { per_page: 9 };
     if (activeTab === "activities") {
       params.activity_preference_id = selectedId;
     } else {
@@ -87,9 +115,9 @@ function MegaMenuDropdown({
       })
       .catch(() => setTrips([]))
       .finally(() => setLoadingTrips(false));
-  }, [selectedId, activeTab]);
+  }, [isSpecificTrips, selectedId, activeTab]);
 
-  // Get view-all link
+  // Get view-all link (for Categories mode)
   const getViewAllLink = () => {
     if (activeTab === "activities" && selectedId) {
       return `/trips?activity_preference_id=${selectedId}`;
@@ -111,14 +139,134 @@ function MegaMenuDropdown({
   };
 
   // Don't render if nothing to show
-  if (!hasActivities && !hasDestinations) return null;
+  if (!isSpecificTrips && !hasActivities && !hasDestinations) return null;
+  if (isSpecificTrips && tripIds.length === 0) return null;
 
+  /* ── Render Type 2: Specific Trips Mega Menu (Only Added Trips) ── */
+  if (isSpecificTrips) {
+    return (
+      <div
+        className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full hidden group-hover:lg:block z-50 pt-1"
+        onMouseLeave={onClose}
+      >
+        <div className="w-full flex flex-col bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden p-5 min-h-[380px] max-h-[580px]">
+          {/* Header Row */}
+          <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#32A85A] flex items-center justify-center">
+                <Compass className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">{item.label}</h3>
+                <p className="text-[11px] text-gray-500">Handpicked featured packages & adventures</p>
+              </div>
+            </div>
+            <Link
+              href={item.url && item.url !== "#" ? item.url : "/trips"}
+              onClick={onClose}
+              className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
+            >
+              <span>View All Trips</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {/* Trips Grid */}
+          <div className="flex-1 overflow-y-auto pr-1">
+            {loadingTrips ? (
+              <div className="flex items-center justify-center py-20 gap-2 text-gray-400">
+                <Loader2 className="w-5 h-5 animate-spin text-[#32A85A]" />
+                <span className="text-xs">Loading trips...</span>
+              </div>
+            ) : trips.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 text-gray-400 gap-1.5">
+                <Mountain className="w-9 h-9 opacity-40" />
+                <p className="text-xs">No trips found for this selection.</p>
+              </div>
+            ) : (
+              <div
+                className={
+                  trips.length <= 2
+                    ? "grid grid-cols-1 sm:grid-cols-2 gap-4 xl:gap-6 max-w-2xl"
+                    : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 xl:gap-4"
+                }
+              >
+                {trips.slice(0, 9).map((trip) => (
+                  <Link
+                    key={trip.id}
+                    href={`/trips/${trip.slug}`}
+                    onClick={onClose}
+                    className="group/trip flex items-start gap-2.5 xl:gap-3 bg-white hover:bg-gray-50/80 transition-colors rounded-[4px] p-2"
+                  >
+                    {/* Left: Image */}
+                    <div className="relative w-16 h-16 xl:w-18 xl:h-18 rounded-[4px] overflow-hidden bg-gray-100 shrink-0">
+                      {trip.featured_image ? (
+                        <img
+                          src={getImageUrl(trip.featured_image)}
+                          alt={trip.title}
+                          className="w-full h-full object-cover group-hover/trip:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Mountain className="w-5 h-5 text-gray-300" />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right Column: Title, Destination, Price */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-start gap-1">
+                      <h4 className="text-[12px] xl:text-[13px] font-semibold text-gray-900 leading-snug group-hover/trip:text-[#32A85A] transition-colors break-words">
+                        {trip.title}
+                      </h4>
+                      {trip.destination?.name && (
+                        <p className="text-[10px] text-gray-500 font-medium flex items-center gap-1">
+                          <MapPin className="w-2.5 h-2.5 text-gray-400 shrink-0" />
+                          <span className="truncate">{trip.destination.name}</span>
+                        </p>
+                      )}
+                      <div className="flex items-baseline gap-1 mt-0.5">
+                        <span className="text-[11px] xl:text-xs font-bold text-[#32A85A]">
+                          ${trip.default_price.toLocaleString()}
+                        </span>
+                        {trip.discount > 0 && (
+                          <span className="text-[9px] text-gray-400 line-through font-normal">
+                            ${(trip.default_price + trip.discount).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Footer Bar */}
+          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between px-1">
+            <p className="text-[11px] text-gray-400">
+              Showing {trips.length} featured {trips.length === 1 ? "package" : "packages"}
+            </p>
+            <Link
+              href={item.url && item.url !== "#" ? item.url : "/trips"}
+              onClick={onClose}
+              className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
+            >
+              <span>Explore All Adventures</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Render Type 1: Categories Mega Menu ── */
   return (
     <div
       className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full hidden group-hover:lg:block z-50 pt-1"
       onMouseLeave={onClose}
     >
-      <div className="w-full flex bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden min-h-[360px]">
+      <div className="w-full flex bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden min-h-[480px]">
         {/* Left Column — Tabs + Items */}
         <div className="w-[230px] xl:w-[250px] bg-gradient-to-b from-[#F4F8FB] to-white border-r border-gray-100 shrink-0 flex flex-col">
           {/* Tabs */}
@@ -159,7 +307,7 @@ function MegaMenuDropdown({
           )}
 
           {/* Items List */}
-          <div className="py-2 px-2 overflow-y-auto max-h-[350px]">
+          <div className="py-2 px-2 overflow-y-auto max-h-[440px]">
             {activeTab === "activities"
               ? activities.map((act) => (
                   <button
@@ -233,7 +381,7 @@ function MegaMenuDropdown({
         </div>
 
         {/* Right Column — Trips */}
-        <div className="flex-1 p-4 min-h-[350px] flex flex-col justify-between min-w-0">
+        <div className="flex-1 p-4 min-h-[480px] flex flex-col justify-between min-w-0">
           {loadingTrips ? (
             <div className="flex items-center justify-center h-full gap-2 text-gray-400 py-16">
               <Loader2 className="w-5 h-5 animate-spin text-[#32A85A]" />
@@ -253,7 +401,7 @@ function MegaMenuDropdown({
                     : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 xl:gap-4"
                 }
               >
-                {trips.slice(0, 6).map((trip) => (
+                {trips.slice(0, 9).map((trip) => (
                   <Link
                     key={trip.id}
                     href={`/trips/${trip.slug}`}
@@ -337,6 +485,13 @@ function MobileMegaMenu({
   allDestinations: DestinationItem[];
   onClose: () => void;
 }) {
+  const isSpecificTrips =
+    item.mega_config?.mega_type === "trips" ||
+    ((item.mega_config?.trip_ids?.length || 0) > 0 &&
+      !(item.mega_config?.activity_preference_ids?.length) &&
+      !(item.mega_config?.destination_ids?.length));
+  const tripIds = item.mega_config?.trip_ids || [];
+
   const activityIds = item.mega_config?.activity_preference_ids || [];
   const destinationIds = item.mega_config?.destination_ids || [];
   const activities = allActivities.filter((a) => activityIds.includes(a.id));
@@ -352,16 +507,39 @@ function MobileMegaMenu({
   const [trips, setTrips] = useState<TripItem[]>([]);
   const [loadingTrips, setLoadingTrips] = useState(false);
 
+  // Fetch for Type 2: Specific Trips
   useEffect(() => {
+    if (!isSpecificTrips) return;
+    if (tripIds.length === 0) {
+      setTrips([]);
+      return;
+    }
+    setLoadingTrips(true);
+    api
+      .get<TripItem[]>("/trips/search", { ids: tripIds.join(","), per_page: 9 })
+      .then((res) => {
+        const data = res.data;
+        const list = Array.isArray(data) ? data : [];
+        setTrips(list);
+      })
+      .catch(() => setTrips([]))
+      .finally(() => setLoadingTrips(false));
+  }, [isSpecificTrips, tripIds.join(",")]);
+
+  // Auto-select first item when tab changes (for Categories mode)
+  useEffect(() => {
+    if (isSpecificTrips) return;
     const list = activeTab === "activities" ? activities : destinations;
     if (list.length > 0) {
       setSelectedId(list[0].id);
     } else {
       setSelectedId(null);
     }
-  }, [activeTab, activities.length, destinations.length]);
+  }, [isSpecificTrips, activeTab, activities.length, destinations.length]);
 
+  // Fetch trips for Categories mode
   useEffect(() => {
+    if (isSpecificTrips) return;
     if (!selectedId) {
       setTrips([]);
       return;
@@ -383,7 +561,7 @@ function MobileMegaMenu({
       })
       .catch(() => setTrips([]))
       .finally(() => setLoadingTrips(false));
-  }, [selectedId, activeTab]);
+  }, [isSpecificTrips, selectedId, activeTab]);
 
   const getViewAllLink = () => {
     if (activeTab === "activities" && selectedId) {
@@ -405,7 +583,75 @@ function MobileMegaMenu({
     return `View all ${dest?.name || ""} trips`;
   };
 
-  if (!hasActivities && !hasDestinations) return null;
+  if (!isSpecificTrips && !hasActivities && !hasDestinations) return null;
+  if (isSpecificTrips && tripIds.length === 0) return null;
+
+  /* ── Render Type 2 on mobile: Specific Trips (Only Added Trips) ── */
+  if (isSpecificTrips) {
+    return (
+      <div className="bg-gray-50/70 rounded-lg p-2.5 mt-1.5 space-y-2 border border-gray-100">
+        <div className="flex items-center justify-between px-1">
+          <p className="text-xs font-semibold text-gray-700">Featured Trips</p>
+          <Link
+            href={item.url && item.url !== "#" ? item.url : "/trips"}
+            onClick={onClose}
+            className="text-[11px] text-[#32A85A] font-semibold"
+          >
+            View all
+          </Link>
+        </div>
+        {loadingTrips ? (
+          <div className="flex items-center justify-center gap-2 text-gray-400 py-6">
+            <Loader2 className="w-4 h-4 animate-spin text-[#32A85A]" />
+            <span className="text-xs">Loading trips...</span>
+          </div>
+        ) : trips.length === 0 ? (
+          <div className="text-center py-4 text-xs text-gray-400">No trips added yet.</div>
+        ) : (
+          <div className="space-y-2">
+            {trips.slice(0, 9).map((trip) => (
+              <Link
+                key={trip.id}
+                href={`/trips/${trip.slug}`}
+                onClick={onClose}
+                className="flex items-start gap-2.5 bg-white p-2 rounded-md shadow-xs border border-gray-100 hover:border-emerald-200 transition-colors"
+              >
+                <div className="relative w-14 h-14 rounded overflow-hidden bg-gray-100 shrink-0">
+                  {trip.featured_image ? (
+                    <img
+                      src={getImageUrl(trip.featured_image)}
+                      alt={trip.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Mountain className="w-4 h-4 text-gray-300" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-xs font-semibold text-gray-900 truncate">
+                    {trip.title}
+                  </h4>
+                  {trip.destination?.name && (
+                    <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                      <MapPin className="w-2.5 h-2.5 text-gray-400" />
+                      <span className="truncate">{trip.destination.name}</span>
+                    </p>
+                  )}
+                  <div className="flex items-baseline gap-1 mt-0.5">
+                    <span className="text-xs font-bold text-[#32A85A]">
+                      ${trip.default_price.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-50/70 rounded-lg p-2.5 mt-1.5 space-y-2.5 border border-gray-100">

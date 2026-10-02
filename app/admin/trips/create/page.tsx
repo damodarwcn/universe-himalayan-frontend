@@ -19,8 +19,17 @@ import {
   Save, ArrowLeft, Plus, Trash2, Info, MapPin, FileText,
   Map, Calendar, Image, Video, Users, Package, Star,
   Link, Settings, Sparkles, HelpCircle, MessageSquareQuote,
-  Search, CheckSquare, Square, X, Check, Filter
+  Search, CheckSquare, Square, X, Check, Filter, FolderPlus,
+  ChevronDown
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 interface SelectItem { id: number; name: string; }
@@ -138,6 +147,21 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
   const [selectedFaqCategory, setSelectedFaqCategory] = useState<string>("all");
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(isEditing);
+
+  // Quick Add Category / FAQ modal states in Trips FAQ tab
+  const [addCategoryOpen, setAddCategoryOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatDesc, setNewCatDesc] = useState("");
+  const [isCreatingCat, setIsCreatingCat] = useState(false);
+
+  const [addFaqOpen, setAddFaqOpen] = useState(false);
+  const [newFaqCatId, setNewFaqCatId] = useState("");
+  const [newFaqQuestion, setNewFaqQuestion] = useState("");
+  const [newFaqAnswer, setNewFaqAnswer] = useState("");
+  const [isCreatingFaq, setIsCreatingFaq] = useState(false);
+
+  // Expanded category IDs in Trip FAQs tab (initially empty Set -> minimized by default)
+  const [expandedCatIds, setExpandedCatIds] = useState<Set<number | string>>(() => new Set());
 
   useEffect(() => {
     const loadSelectData = async () => {
@@ -389,21 +413,29 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
     setTrip({ ...trip, faq_ids: trip.faq_ids.filter((id) => !targetIdsSet.has(id)) });
   };
 
+  // User searches categories instead of specific faqs
+  const catSearchQuery = faqSearch.toLowerCase().trim();
+
+  const categoriesToDisplay = faqCategories.filter((cat) => {
+    const matchesDropdown =
+      selectedFaqCategory === "all" || String(cat.id) === selectedFaqCategory;
+    if (!matchesDropdown) return false;
+
+    if (!catSearchQuery) return true;
+    return cat.name.toLowerCase().includes(catSearchQuery);
+  });
+
+  const uncategorizedFaqs = allFaqs.filter((f) => !f.faq_category_id);
+  const showUncategorized =
+    (selectedFaqCategory === "all" || selectedFaqCategory === "uncategorized") &&
+    (!catSearchQuery || "uncategorized".includes(catSearchQuery) || "general".includes(catSearchQuery));
+
+  const filteredCategoryIds = new Set(categoriesToDisplay.map((c) => c.id));
   const filteredFaqs = allFaqs.filter((faq) => {
-    const q = faqSearch.toLowerCase().trim();
-    const catName = faq.faq_category?.name || faq.faqCategory?.name || "";
-    const matchesSearch =
-      !q ||
-      faq.question.toLowerCase().includes(q) ||
-      (faq.answer && faq.answer.toLowerCase().includes(q)) ||
-      catName.toLowerCase().includes(q);
-
-    const matchesCategory =
-      selectedFaqCategory === "all" ||
-      String(faq.faq_category_id) === selectedFaqCategory ||
-      (selectedFaqCategory === "uncategorized" && !faq.faq_category_id);
-
-    return matchesSearch && matchesCategory;
+    if (faq.faq_category_id) {
+      return filteredCategoryIds.has(faq.faq_category_id);
+    }
+    return showUncategorized;
   });
 
   const selectAllFiltered = () => {
@@ -412,13 +444,107 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
     setTrip({ ...trip, faq_ids: combined });
   };
 
-  const categoriesToDisplay = (
-    selectedFaqCategory === "all"
-      ? faqCategories
-      : faqCategories.filter((c) => String(c.id) === selectedFaqCategory)
-  ).filter((c) => allFaqs.some((f) => f.faq_category_id === c.id));
+  const toggleCatExpand = (catId: number | string) => {
+    setExpandedCatIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(catId)) {
+        next.delete(catId);
+      } else {
+        next.add(catId);
+      }
+      return next;
+    });
+  };
 
-  const uncategorizedFaqs = allFaqs.filter((f) => !f.faq_category_id);
+  const isAllCatsExpanded =
+    categoriesToDisplay.length > 0 &&
+    categoriesToDisplay.every((c) => expandedCatIds.has(c.id));
+
+  const toggleAllCatsExpand = () => {
+    if (isAllCatsExpanded) {
+      setExpandedCatIds(new Set());
+    } else {
+      const allIds = new Set<number | string>(categoriesToDisplay.map((c) => c.id));
+      if (showUncategorized) allIds.add("uncategorized");
+      setExpandedCatIds(allIds);
+    }
+  };
+
+  const handleCreateCategory = async () => {
+    if (!newCatName.trim()) {
+      toast.error("Category name is required");
+      return;
+    }
+    setIsCreatingCat(true);
+    try {
+      const res = await api.post<FaqCategoryItem>("/admin/faq-categories", {
+        name: newCatName.trim(),
+        description: newCatDesc.trim() || null,
+        is_active: true,
+        sort_order: faqCategories.length + 1,
+      });
+      if (res.data) {
+        setFaqCategories((prev) => [...prev, res.data]);
+        setSelectedFaqCategory(String(res.data.id));
+        setNewCatName("");
+        setNewCatDesc("");
+        setAddCategoryOpen(false);
+        toast.success(`Category "${res.data.name}" created!`);
+      }
+    } catch {
+      toast.error("Failed to create FAQ category");
+    } finally {
+      setIsCreatingCat(false);
+    }
+  };
+
+  const handleCreateFaq = async () => {
+    if (!newFaqCatId) {
+      toast.error("Please select a category");
+      return;
+    }
+    if (!newFaqQuestion.trim()) {
+      toast.error("Question is required");
+      return;
+    }
+    if (!newFaqAnswer.trim()) {
+      toast.error("Answer is required");
+      return;
+    }
+    setIsCreatingFaq(true);
+    try {
+      const res = await api.post<FaqItem>("/admin/faqs", {
+        faq_category_id: Number(newFaqCatId),
+        question: newFaqQuestion.trim(),
+        answer: newFaqAnswer.trim(),
+        is_active: true,
+        sort_order: allFaqs.length + 1,
+      });
+      if (res.data) {
+        const selectedCat = faqCategories.find((c) => String(c.id) === newFaqCatId);
+        const createdFaq: FaqItem = {
+          ...res.data,
+          faq_category_id: Number(newFaqCatId),
+          faq_category: selectedCat ? { id: selectedCat.id, name: selectedCat.name } : undefined,
+        };
+        setAllFaqs((prev) => [...prev, createdFaq]);
+        setTrip((prev) => ({
+          ...prev,
+          faq_ids: [...prev.faq_ids, String(res.data.id)],
+        }));
+        setNewFaqQuestion("");
+        setNewFaqAnswer("");
+        setAddFaqOpen(false);
+        toast.success("FAQ created and added to trip!");
+      }
+    } catch {
+      toast.error("Failed to create FAQ");
+    } finally {
+      setIsCreatingFaq(false);
+    }
+  };
+
+
 
   if (isLoading) {
     return (
@@ -816,9 +942,8 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
 
           {/* FAQs */}
           <TabsContent value="faqs">
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <Card>              <CardHeader className="pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <HelpCircle className="w-5 h-5 text-[#32A85A]" />
@@ -828,29 +953,63 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                       Search and select Frequently Asked Questions by category to display on this trip page.
                     </p>
                   </div>
-                  <Badge variant="outline" className="self-start sm:self-auto px-3 py-1.5 font-semibold text-sm border-[#32A85A]/40 text-[#32A85A] bg-[#F4FAF6]">
-                    {trip.faq_ids.length} of {allFaqs.length} FAQs Selected
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAddCategoryOpen(true)}
+                      className="h-8 text-xs font-semibold border-sky-600/40 text-sky-700 hover:bg-sky-50"
+                    >
+                      <FolderPlus className="w-3.5 h-3.5 mr-1 text-sky-600" />
+                      + Add Category
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (selectedFaqCategory !== "all" && selectedFaqCategory !== "uncategorized") {
+                          setNewFaqCatId(selectedFaqCategory);
+                        } else if (faqCategories.length > 0) {
+                          setNewFaqCatId(String(faqCategories[0].id));
+                        }
+                        setAddFaqOpen(true);
+                      }}
+                      className="h-8 text-xs font-semibold border-emerald-600/40 text-[#32A85A] hover:bg-emerald-50"
+                    >
+                      <Plus className="w-3.5 h-3.5 mr-1" />
+                      + Add FAQ
+                    </Button>
+                    <Badge variant="outline" className="self-start sm:self-auto px-3 py-1.5 font-semibold text-xs sm:text-sm border-[#32A85A]/40 text-[#32A85A] bg-[#F4FAF6]">
+                      {trip.faq_ids.length} of {allFaqs.length} FAQs Selected
+                    </Badge>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {allFaqs.length === 0 ? (
+                {allFaqs.length === 0 && faqCategories.length === 0 ? (
                   <div className="text-center py-10 border border-dashed border-gray-200 rounded-lg">
                     <HelpCircle className="w-9 h-9 text-gray-400 mx-auto mb-2" />
                     <p className="text-gray-600 font-medium text-sm">No FAQs found in the database.</p>
-                    <p className="text-xs text-gray-400 mt-0.5">Please add FAQs under the FAQ Manager first.</p>
+                    <p className="text-xs text-gray-400 mt-0.5">Click &ldquo;+ Add Category&rdquo; or &ldquo;+ Add FAQ&rdquo; above to get started.</p>
+                    <div className="mt-3 flex items-center justify-center gap-2">
+                      <Button type="button" size="sm" onClick={() => setAddCategoryOpen(true)}>
+                        <FolderPlus className="w-3.5 h-3.5 mr-1" /> Add First Category
+                      </Button>
+                    </div>
                   </div>
                 ) : (
                   <>
                     {/* Search & Category Filter Toolbar */}
                     <div className="flex flex-col md:flex-row gap-3 bg-gray-50/80 p-3 rounded-lg border border-gray-200">
-                      {/* Search input */}
+                      {/* Category Search input */}
                       <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <Input
                           value={faqSearch}
                           onChange={(e) => setFaqSearch(e.target.value)}
-                          placeholder="Search FAQs by question or answer keyword..."
+                          placeholder="Search categories (e.g. General, Weather, Visas, Permits)..."
                           className="pl-9 bg-white"
                         />
                         {faqSearch && (
@@ -864,7 +1023,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                         )}
                       </div>
 
-                      {/* Category Filter */}
+                      {/* Category Filter Dropdown */}
                       <div className="w-full md:w-64 shrink-0">
                         <Select value={selectedFaqCategory} onValueChange={setSelectedFaqCategory}>
                           <SelectTrigger className="bg-white">
@@ -872,7 +1031,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="all">
-                              All Categories ({allFaqs.length})
+                              All Categories ({allFaqs.length} FAQs)
                             </SelectItem>
                             {faqCategories.map((cat) => {
                               const count = allFaqs.filter((f) => f.faq_category_id === cat.id).length;
@@ -894,6 +1053,16 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
 
                       {/* Global Quick Action Buttons */}
                       <div className="flex items-center gap-2 shrink-0">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={toggleAllCatsExpand}
+                          className="bg-white text-xs text-gray-700 hover:bg-gray-100 border-gray-300"
+                        >
+                          <ChevronDown className={`w-3.5 h-3.5 mr-1 transition-transform duration-200 ${isAllCatsExpanded ? "rotate-180" : ""}`} />
+                          {isAllCatsExpanded ? "Collapse All" : "Expand All"}
+                        </Button>
                         {filteredFaqs.length > 0 && (
                           <Button
                             type="button"
@@ -920,179 +1089,455 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                       </div>
                     </div>
 
-                    {/* Filtered FAQs Empty State */}
-                    {filteredFaqs.length === 0 && (
+                    {/* Category Quick Add / Toggle Strip */}
+                    {faqCategories.length > 0 && (
+                      <div className="bg-slate-50 border border-slate-200/90 rounded-lg p-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2">
+                          <span className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                            <FolderPlus className="w-3.5 h-3.5 text-sky-600" />
+                            Category Quick-Select (Click to toggle &amp; expand):
+                          </span>
+                          <span className="text-[11px] text-gray-500">
+                            Green = All Added, Blue = Partial
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {faqCategories.map((cat) => {
+                            const catFaqs = allFaqs.filter((f) => f.faq_category_id === cat.id);
+                            const selectedCount = catFaqs.filter((f) => trip.faq_ids.includes(String(f.id))).length;
+                            const isAllSelected = catFaqs.length > 0 && selectedCount === catFaqs.length;
+                            const isPartial = selectedCount > 0 && !isAllSelected;
+
+                            return (
+                              <button
+                                key={cat.id}
+                                type="button"
+                                onClick={() => {
+                                  if (catFaqs.length === 0) {
+                                    setNewFaqCatId(String(cat.id));
+                                    setAddFaqOpen(true);
+                                  } else if (isAllSelected) {
+                                    deselectAllInCat(cat.id);
+                                  } else {
+                                    selectAllInCat(cat.id);
+                                    // Expand category so user can inspect the selected FAQs
+                                    setExpandedCatIds((prev) => new Set([...prev, cat.id]));
+                                  }
+                                }}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                                  isAllSelected
+                                    ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
+                                    : isPartial
+                                    ? "bg-sky-50 border-sky-300 text-sky-800 hover:bg-sky-100"
+                                    : "bg-white border-gray-200 text-gray-700 hover:bg-gray-100"
+                                }`}
+                                title={`Click to toggle all ${catFaqs.length} FAQs in ${cat.name}`}
+                              >
+                                <span>{cat.name}</span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    isAllSelected
+                                      ? "bg-emerald-200/70 text-emerald-900"
+                                      : isPartial
+                                      ? "bg-sky-200/70 text-sky-900"
+                                      : "bg-gray-100 text-gray-600"
+                                  }`}
+                                >
+                                  {selectedCount}/{catFaqs.length}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Filtered FAQs / Categories Empty State */}
+                    {categoriesToDisplay.length === 0 && (
                       <div className="text-center py-8 border border-dashed border-gray-200 rounded-lg">
                         <Search className="w-7 h-7 text-gray-400 mx-auto mb-1.5" />
-                        <p className="text-gray-600 font-medium text-sm">No FAQs match your search or filter.</p>
-                        <p className="text-xs text-gray-400 mt-0.5">Try clearing your search query or selecting a different category.</p>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => { setFaqSearch(""); setSelectedFaqCategory("all"); }}
-                          className="mt-3 text-xs"
-                        >
-                          Reset Filters
-                        </Button>
+                        <p className="text-gray-600 font-medium text-sm">
+                          {faqSearch ? `No FAQ categories match "${faqSearch}".` : "No categories found."}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          Try searching for another category or click below to create it directly.
+                        </p>
+                        <div className="mt-3 flex items-center justify-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => { setFaqSearch(""); setSelectedFaqCategory("all"); }}
+                            className="text-xs"
+                          >
+                            Reset Filter
+                          </Button>
+                          {faqSearch && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => {
+                                setNewCatName(faqSearch);
+                                setAddCategoryOpen(true);
+                              }}
+                              className="text-xs bg-[#00456C] text-white hover:bg-[#003857]"
+                            >
+                              <FolderPlus className="w-3.5 h-3.5 mr-1" />
+                              Create &ldquo;{faqSearch}&rdquo; Category
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     )}
 
                     {/* Category-wise Accordions / Grouped Sections */}
-                    <div className="space-y-4 max-h-[520px] overflow-y-auto pr-1">
+                    <div className="space-y-3 max-h-[560px] overflow-y-auto pr-1">
                       {/* Render categorized FAQs */}
                       {categoriesToDisplay.map((cat) => {
-                        const catFilteredFaqs = filteredFaqs.filter((f) => f.faq_category_id === cat.id);
                         const catAllFaqs = allFaqs.filter((f) => f.faq_category_id === cat.id);
-                        if (catFilteredFaqs.length === 0 && faqSearch) return null;
-                        if (catAllFaqs.length === 0) return null;
-
                         const selectedInCat = catAllFaqs.filter((f) => trip.faq_ids.includes(String(f.id)));
                         const isAllCatSelected = catAllFaqs.length > 0 && selectedInCat.length === catAllFaqs.length;
+                        const isExpanded = expandedCatIds.has(cat.id);
 
                         return (
                           <div key={cat.id} className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
-                            {/* Category Header with Select All button */}
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 bg-gray-50 border-b border-gray-200">
-                              <div className="flex items-center gap-2">
-                                <h4 className="font-semibold text-sm text-gray-800">{cat.name}</h4>
+                            {/* Clickable Category Header (Toggles Accordion Minimization) */}
+                            <div
+                              onClick={() => toggleCatExpand(cat.id)}
+                              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 bg-gray-50/90 border-b border-gray-200 cursor-pointer hover:bg-gray-100/90 transition-colors select-none"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <div className={`p-0.5 rounded text-gray-500 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}>
+                                  <ChevronDown className="w-4 h-4" />
+                                </div>
+                                <h4 className="font-semibold text-sm text-gray-900">{cat.name}</h4>
                                 <Badge variant="secondary" className="text-[11px] font-medium bg-white text-gray-600 border border-gray-200">
                                   {selectedInCat.length} of {catAllFaqs.length} Selected
                                 </Badge>
+                                <span className="text-[11px] text-gray-400 font-normal hidden sm:inline">
+                                  ({isExpanded ? "Click to minimize" : "Click to expand"})
+                                </span>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                {catAllFaqs.length > 0 && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => isAllCatSelected ? deselectAllInCat(cat.id) : selectAllInCat(cat.id)}
+                                    className={`h-7 px-2.5 text-xs font-semibold ${
+                                      isAllCatSelected
+                                        ? "text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 bg-white"
+                                        : "text-[#32A85A] hover:text-[#288849] hover:bg-emerald-50 border-emerald-200 bg-white"
+                                    }`}
+                                  >
+                                    {isAllCatSelected ? (
+                                      <>
+                                        <X className="w-3.5 h-3.5 mr-1" />
+                                        Deselect All in {cat.name}
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Check className="w-3.5 h-3.5 mr-1" />
+                                        Select All ({catAllFaqs.length})
+                                      </>
+                                    )}
+                                  </Button>
+                                )}
                                 <Button
                                   type="button"
-                                  variant="outline"
+                                  variant="ghost"
                                   size="sm"
-                                  onClick={() => isAllCatSelected ? deselectAllInCat(cat.id) : selectAllInCat(cat.id)}
-                                  className={`h-7 px-2.5 text-xs font-semibold ${
-                                    isAllCatSelected
-                                      ? "text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 bg-white"
-                                      : "text-[#32A85A] hover:text-[#288849] hover:bg-emerald-50 border-emerald-200 bg-white"
-                                  }`}
+                                  onClick={() => {
+                                    setNewFaqCatId(String(cat.id));
+                                    setAddFaqOpen(true);
+                                  }}
+                                  className="h-7 px-2 text-xs text-[#00456C] hover:bg-sky-50"
                                 >
-                                  {isAllCatSelected ? (
-                                    <>
-                                      <X className="w-3.5 h-3.5 mr-1" />
-                                      Deselect All in {cat.name}
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Check className="w-3.5 h-3.5 mr-1" />
-                                      Select All in {cat.name} ({catAllFaqs.length})
-                                    </>
-                                  )}
+                                  <Plus className="w-3 h-3 mr-1" />
+                                  Add FAQ
                                 </Button>
                               </div>
                             </div>
 
-                            {/* FAQs in this category */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3">
-                              {catFilteredFaqs.map((faq) => {
-                                const isChecked = trip.faq_ids.includes(String(faq.id));
-                                return (
-                                  <div
-                                    key={faq.id}
-                                    onClick={() => toggleFaq(faq.id)}
-                                    className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
-                                      isChecked
-                                        ? "border-[#32A85A] bg-[#F4FAF6] shadow-xs"
-                                        : "border-gray-200 bg-white hover:bg-gray-50/80 hover:border-gray-300"
-                                    }`}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={isChecked}
-                                      onChange={() => toggleFaq(faq.id)}
-                                      className="mt-0.5 rounded text-[#32A85A] focus:ring-[#32A85A] cursor-pointer"
-                                    />
-                                    <div className="flex-1 min-w-0">
-                                      <span className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug block">
-                                        {faq.question}
-                                      </span>
-                                      {faq.answer && (
-                                        <p className="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-normal">
-                                          {faq.answer.replace(/<[^>]+>/g, "")}
-                                        </p>
-                                      )}
-                                    </div>
+                            {/* FAQs in this category (Shown ONLY when expanded!) */}
+                            {isExpanded && (
+                              <div className="animate-in fade-in duration-150">
+                                {catAllFaqs.length === 0 ? (
+                                  <div className="p-4 text-center text-xs text-gray-500">
+                                    <span>No FAQs in this category yet.</span>
+                                    <Button
+                                      type="button"
+                                      variant="link"
+                                      size="sm"
+                                      onClick={() => {
+                                        setNewFaqCatId(String(cat.id));
+                                        setAddFaqOpen(true);
+                                      }}
+                                      className="text-xs text-[#00456C] font-semibold ml-2 p-0 h-auto"
+                                    >
+                                      + Add First FAQ
+                                    </Button>
                                   </div>
-                                );
-                              })}
-                            </div>
+                                ) : (
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3.5 bg-white">
+                                    {catAllFaqs.map((faq) => {
+                                      const isChecked = trip.faq_ids.includes(String(faq.id));
+                                      return (
+                                        <div
+                                          key={faq.id}
+                                          onClick={() => toggleFaq(faq.id)}
+                                          className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
+                                            isChecked
+                                              ? "border-[#32A85A] bg-[#F4FAF6] shadow-xs"
+                                              : "border-gray-200 bg-white hover:bg-gray-50/80 hover:border-gray-300"
+                                          }`}
+                                        >
+                                          <input
+                                            type="checkbox"
+                                            checked={isChecked}
+                                            onChange={() => toggleFaq(faq.id)}
+                                            className="mt-0.5 rounded text-[#32A85A] focus:ring-[#32A85A] cursor-pointer"
+                                          />
+                                          <div className="flex-1 min-w-0">
+                                            <span className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug block">
+                                              {faq.question}
+                                            </span>
+                                            {faq.answer && (
+                                              <p className="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-normal">
+                                                {faq.answer.replace(/<[^>]+>/g, "")}
+                                              </p>
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </div>
                         );
                       })}
 
                       {/* Render uncategorized FAQs if any */}
-                      {(selectedFaqCategory === "all" || selectedFaqCategory === "uncategorized") && uncategorizedFaqs.length > 0 && (
-                        <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 bg-gray-50 border-b border-gray-200">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-semibold text-sm text-gray-800">Uncategorized FAQs</h4>
-                              <Badge variant="secondary" className="text-[11px] font-medium bg-white text-gray-600 border border-gray-200">
-                                {uncategorizedFaqs.filter((f) => trip.faq_ids.includes(String(f.id))).length} of {uncategorizedFaqs.length} Selected
-                              </Badge>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                const isAllUncatSelected = uncategorizedFaqs.every((f) => trip.faq_ids.includes(String(f.id)));
-                                if (isAllUncatSelected) {
-                                  deselectAllInCat(null);
-                                } else {
-                                  selectAllInCat(null);
-                                }
-                              }}
-                              className="h-7 px-2.5 text-xs font-semibold bg-white text-[#32A85A] border-emerald-200 hover:bg-emerald-50"
-                            >
-                              <Check className="w-3.5 h-3.5 mr-1" />
-                              Select All Uncategorized ({uncategorizedFaqs.length})
-                            </Button>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3">
-                            {filteredFaqs.filter((f) => !f.faq_category_id).map((faq) => {
-                              const isChecked = trip.faq_ids.includes(String(faq.id));
-                              return (
-                                <div
-                                  key={faq.id}
-                                  onClick={() => toggleFaq(faq.id)}
-                                  className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
-                                    isChecked
-                                      ? "border-[#32A85A] bg-[#F4FAF6] shadow-xs"
-                                      : "border-gray-200 bg-white hover:bg-gray-50/80 hover:border-gray-300"
-                                  }`}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    onChange={() => toggleFaq(faq.id)}
-                                    className="mt-0.5 rounded text-[#32A85A] focus:ring-[#32A85A] cursor-pointer"
-                                  />
-                                  <div className="flex-1 min-w-0">
-                                    <span className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug block">
-                                      {faq.question}
-                                    </span>
-                                    {faq.answer && (
-                                      <p className="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-normal">
-                                        {faq.answer.replace(/<[^>]+>/g, "")}
-                                      </p>
-                                    )}
+                      {showUncategorized && uncategorizedFaqs.length > 0 && (
+                        (() => {
+                          const isUncatExpanded = expandedCatIds.has("uncategorized");
+                          const uncatSelectedCount = uncategorizedFaqs.filter((f) => trip.faq_ids.includes(String(f.id))).length;
+                          const isAllUncatSelected = uncategorizedFaqs.length > 0 && uncatSelectedCount === uncategorizedFaqs.length;
+
+                          return (
+                            <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
+                              {/* Clickable Uncategorized Header */}
+                              <div
+                                onClick={() => toggleCatExpand("uncategorized")}
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 bg-gray-50/90 border-b border-gray-200 cursor-pointer hover:bg-gray-100/90 transition-colors select-none"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <div className={`p-0.5 rounded text-gray-500 transition-transform duration-200 ${isUncatExpanded ? "rotate-180" : ""}`}>
+                                    <ChevronDown className="w-4 h-4" />
                                   </div>
+                                  <h4 className="font-semibold text-sm text-gray-900">Uncategorized FAQs</h4>
+                                  <Badge variant="secondary" className="text-[11px] font-medium bg-white text-gray-600 border border-gray-200">
+                                    {uncatSelectedCount} of {uncategorizedFaqs.length} Selected
+                                  </Badge>
+                                  <span className="text-[11px] text-gray-400 font-normal hidden sm:inline">
+                                    ({isUncatExpanded ? "Click to minimize" : "Click to expand"})
+                                  </span>
                                 </div>
-                              );
-                            })}
-                          </div>
-                        </div>
+                                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      if (isAllUncatSelected) {
+                                        deselectAllInCat(null);
+                                      } else {
+                                        selectAllInCat(null);
+                                      }
+                                    }}
+                                    className="h-7 px-2.5 text-xs font-semibold bg-white text-[#32A85A] border-emerald-200 hover:bg-emerald-50"
+                                  >
+                                    <Check className="w-3.5 h-3.5 mr-1" />
+                                    {isAllUncatSelected ? "Deselect Uncategorized" : `Select All Uncategorized (${uncategorizedFaqs.length})`}
+                                  </Button>
+                                </div>
+                              </div>
+
+                              {/* Uncategorized FAQs body (Shown ONLY when expanded!) */}
+                              {isUncatExpanded && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3.5 bg-white animate-in fade-in duration-150">
+                                  {uncategorizedFaqs.map((faq) => {
+                                    const isChecked = trip.faq_ids.includes(String(faq.id));
+                                    return (
+                                      <div
+                                        key={faq.id}
+                                        onClick={() => toggleFaq(faq.id)}
+                                        className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
+                                          isChecked
+                                            ? "border-[#32A85A] bg-[#F4FAF6] shadow-xs"
+                                            : "border-gray-200 bg-white hover:bg-gray-50/80 hover:border-gray-300"
+                                        }`}
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          checked={isChecked}
+                                          onChange={() => toggleFaq(faq.id)}
+                                          className="mt-0.5 rounded text-[#32A85A] focus:ring-[#32A85A] cursor-pointer"
+                                        />
+                                        <div className="flex-1 min-w-0">
+                                          <span className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug block">
+                                            {faq.question}
+                                          </span>
+                                          {faq.answer && (
+                                            <p className="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-normal">
+                                              {faq.answer.replace(/<[^>]+>/g, "")}
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()
                       )}
                     </div>
                   </>
                 )}
               </CardContent>
             </Card>
+
+            {/* Quick Add FAQ Category Dialog */}
+            <Dialog open={addCategoryOpen} onOpenChange={setAddCategoryOpen}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+                    <FolderPlus className="w-4 h-4 text-sky-600" />
+                    Add FAQ Category
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-gray-500">
+                    Create a new FAQ category. It will immediately be available to organize questions for this trip.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 py-2">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Category Name *</Label>
+                    <Input
+                      value={newCatName}
+                      onChange={(e) => setNewCatName(e.target.value)}
+                      placeholder="e.g. Everest Base Camp Weather And Temperature"
+                      className="text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Description (Optional)</Label>
+                    <Textarea
+                      value={newCatDesc}
+                      onChange={(e) => setNewCatDesc(e.target.value)}
+                      placeholder="Brief note or summary of this category..."
+                      rows={2}
+                      className="text-sm"
+                    />
+                  </div>
+                </div>
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setAddCategoryOpen(false)}
+                    disabled={isCreatingCat}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleCreateCategory}
+                    disabled={isCreatingCat || !newCatName.trim()}
+                    className="bg-[#00456C] hover:bg-[#003857] text-white"
+                  >
+                    {isCreatingCat ? "Creating..." : "Create Category"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            {/* Quick Add FAQ Dialog */}
+            <Dialog open={addFaqOpen} onOpenChange={setAddFaqOpen}>
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+                    <Plus className="w-4 h-4 text-[#32A85A]" />
+                    Add Frequently Asked Question
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-gray-500">
+                    Create a new FAQ and automatically attach it to this trip.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 py-2">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Category *</Label>
+                    <Select value={newFaqCatId} onValueChange={setNewFaqCatId}>
+                      <SelectTrigger className="w-full text-sm">
+                        <SelectValue placeholder="Select Category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {faqCategories.map((c) => (
+                          <SelectItem key={c.id} value={String(c.id)}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Question *</Label>
+                    <Input
+                      value={newFaqQuestion}
+                      onChange={(e) => setNewFaqQuestion(e.target.value)}
+                      placeholder="e.g. What kind of weather and temperature can I expect while trekking?"
+                      className="text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Answer *</Label>
+                    <Textarea
+                      value={newFaqAnswer}
+                      onChange={(e) => setNewFaqAnswer(e.target.value)}
+                      placeholder="Provide a detailed and helpful answer..."
+                      rows={4}
+                      className="text-sm"
+                    />
+                  </div>
+                </div>
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setAddFaqOpen(false)}
+                    disabled={isCreatingFaq}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleCreateFaq}
+                    disabled={isCreatingFaq || !newFaqQuestion.trim() || !newFaqAnswer.trim() || !newFaqCatId}
+                    className="bg-[#32A85A] hover:bg-[#288849] text-white"
+                  >
+                    {isCreatingFaq ? "Saving..." : "Create & Add to Trip"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </TabsContent>
 
           {/* Testimonials */}

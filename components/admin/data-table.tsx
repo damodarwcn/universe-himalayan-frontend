@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Table,
   TableBody,
@@ -27,6 +27,7 @@ import {
   Pencil,
   Trash2,
   Search,
+  X,
 } from "lucide-react";
 
 interface Column<T> {
@@ -51,12 +52,14 @@ interface DataTableProps<T> {
   pagination?: Pagination;
   onPageChange?: (page: number) => void;
   onSearch?: (query: string) => void;
+  searchValue?: string;
   onEdit?: (item: T) => void;
   onDelete?: (item: T) => void;
   searchPlaceholder?: string;
   title?: string;
   actions?: (item: T) => React.ReactNode;
   isLoading?: boolean;
+  filters?: React.ReactNode;
 }
 
 export function DataTable<T extends { id: number }>({
@@ -65,18 +68,41 @@ export function DataTable<T extends { id: number }>({
   pagination,
   onPageChange,
   onSearch,
+  searchValue,
   onEdit,
   onDelete,
   searchPlaceholder = "Search...",
   title,
   actions,
   isLoading,
+  filters,
 }: DataTableProps<T>) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchValue ?? "");
+  const onSearchRef = useRef(onSearch);
+  onSearchRef.current = onSearch;
+  const isFirstRun = useRef(true);
 
-  const handleSearch = (value: string) => {
+  // Sync with external searchValue if controlled
+  useEffect(() => {
+    if (searchValue !== undefined && searchValue !== searchQuery) {
+      setSearchQuery(searchValue);
+    }
+  }, [searchValue]);
+
+  // Debounced search trigger
+  useEffect(() => {
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      onSearchRef.current?.(searchQuery);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const handleSearchChange = (value: string) => {
     setSearchQuery(value);
-    onSearch?.(value);
   };
 
   const totalPages = pagination?.last_page || 1;
@@ -84,20 +110,38 @@ export function DataTable<T extends { id: number }>({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-        {onSearch && (
-          <div className="relative w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder={searchPlaceholder}
-              value={searchQuery}
-              onChange={(e) => handleSearch(e.target.value)}
-              className="pl-9"
-            />
+      {(title || onSearch || filters) && (
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {title && <h2 className="text-lg font-semibold text-gray-900">{title}</h2>}
+            {filters}
           </div>
-        )}
-      </div>
+          {onSearch && (
+            <div className="relative w-full md:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder={searchPlaceholder}
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="pl-9 pr-8"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    onSearch?.("");
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 rounded-full"
+                  title="Clear search"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="border border-gray-200 rounded-[2px] bg-white">
         <Table>

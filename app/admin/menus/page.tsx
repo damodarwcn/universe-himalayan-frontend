@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Plus, Trash2, GripVertical, ChevronDown, ChevronRight,
-  ExternalLink, Pencil, Move,
+  ExternalLink, Pencil, Move, Compass, Sparkles, Search, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -36,10 +36,23 @@ interface MenuItem {
   icon: string | null;
   type: string;
   reference_id: number | null;
-  mega_config?: { activity_preference_ids?: number[]; destination_ids?: number[] } | null;
+  mega_config?: {
+    mega_type?: "categories" | "trips";
+    activity_preference_ids?: number[];
+    destination_ids?: number[];
+    trip_ids?: number[];
+  } | null;
   is_active: boolean;
   sort_order: number;
   children?: MenuItem[];
+}
+
+interface AdminTripOption {
+  id: number;
+  title: string;
+  trip_code?: string;
+  destination?: { name: string };
+  default_price?: number;
 }
 
 interface Menu {
@@ -175,7 +188,11 @@ function MenuItemRow({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-gray-900 truncate">{item.label}</span>
-            {item.type === "mega" && <Badge variant="success" className="text-[10px]">Mega</Badge>}
+            {item.type === "mega" && (
+              <Badge variant="success" className="text-[10px]">
+                {item.mega_config?.mega_type === "trips" ? "Mega (Trips)" : "Mega (Categories)"}
+              </Badge>
+            )}
             {!item.is_active && <Badge variant="secondary" className="text-[10px]">Inactive</Badge>}
             {item.target === "_blank" && <ExternalLink className="h-3 w-3 text-gray-400 shrink-0" />}
           </div>
@@ -257,8 +274,10 @@ export default function MenusPage() {
   const [itemForm, setItemForm] = useState({
     label: "", url: "", target: "_self", icon: "", type: "custom",
     reference_id: "", parent_id: "0", is_active: true, sort_order: 0,
+    mega_type: "categories" as "categories" | "trips",
     mega_activity_ids: [] as number[],
     mega_destination_ids: [] as number[],
+    mega_trip_ids: [] as number[],
   });
 
   // Drag & drop reorder state
@@ -269,6 +288,9 @@ export default function MenusPage() {
   const [activityPrefs, setActivityPrefs] = useState<ActivityPref[]>([]);
   // Destinations for mega menu
   const [allDestinations, setAllDestinations] = useState<ActivityPref[]>([]);
+  // Available trips for specific trips mega menu
+  const [allTrips, setAllTrips] = useState<AdminTripOption[]>([]);
+  const [tripSearchFilter, setTripSearchFilter] = useState("");
 
   const fetchMenus = useCallback(async () => {
     setIsLoading(true);
@@ -301,6 +323,9 @@ export default function MenusPage() {
     }).catch(() => {});
     api.get<ActivityPref[]>("/admin/destinations", { per_page: 100 }).then((res) => {
       setAllDestinations(res.data || []);
+    }).catch(() => {});
+    api.get<AdminTripOption[]>("/admin/trips", { per_page: 300 }).then((res) => {
+      setAllTrips(res.data || []);
     }).catch(() => {});
   }, []);
 
@@ -347,12 +372,25 @@ export default function MenusPage() {
   /* ── Menu Item handlers ── */
   const openAddItem = (parentId: number = 0) => {
     setEditingItem(null);
-    setItemForm({ label: "", url: "", target: "_self", icon: "", type: "custom", reference_id: "", parent_id: String(parentId), is_active: true, sort_order: 0, mega_activity_ids: [], mega_destination_ids: [] });
+    setItemForm({
+      label: "", url: "", target: "_self", icon: "", type: "custom",
+      reference_id: "", parent_id: String(parentId), is_active: true, sort_order: 0,
+      mega_type: "categories",
+      mega_activity_ids: [],
+      mega_destination_ids: [],
+      mega_trip_ids: [],
+    });
+    setTripSearchFilter("");
     setItemModalOpen(true);
   };
 
   const openEditItem = (item: MenuItem) => {
     setEditingItem(item);
+    const isTrips = item.mega_config?.mega_type === "trips" ||
+      ((item.mega_config?.trip_ids?.length || 0) > 0 &&
+       !(item.mega_config?.activity_preference_ids?.length) &&
+       !(item.mega_config?.destination_ids?.length));
+
     setItemForm({
       label: item.label,
       url: item.url || "",
@@ -363,9 +401,12 @@ export default function MenusPage() {
       parent_id: item.parent_id ? String(item.parent_id) : "0",
       is_active: item.is_active,
       sort_order: item.sort_order || 0,
+      mega_type: isTrips ? "trips" : "categories",
       mega_activity_ids: item.mega_config?.activity_preference_ids || [],
       mega_destination_ids: item.mega_config?.destination_ids || [],
+      mega_trip_ids: item.mega_config?.trip_ids || [],
     });
+    setTripSearchFilter("");
     setItemModalOpen(true);
   };
 
@@ -388,8 +429,10 @@ export default function MenusPage() {
       };
       if (itemForm.type === "mega") {
         payload.mega_config = {
-          activity_preference_ids: itemForm.mega_activity_ids,
-          destination_ids: itemForm.mega_destination_ids,
+          mega_type: itemForm.mega_type,
+          activity_preference_ids: itemForm.mega_type === "categories" ? itemForm.mega_activity_ids : [],
+          destination_ids: itemForm.mega_type === "categories" ? itemForm.mega_destination_ids : [],
+          trip_ids: itemForm.mega_type === "trips" ? itemForm.mega_trip_ids : [],
         };
       }
       if (editingItem) {
@@ -674,62 +717,227 @@ export default function MenusPage() {
           <Input value={itemForm.url} onChange={(e) => setItemForm({ ...itemForm, url: e.target.value })} placeholder="https://..." />
         </div>
         {itemForm.type === "mega" && (
-          <>
+          <div className="space-y-4 border border-emerald-100 bg-emerald-50/20 p-4 rounded-lg">
+            {/* Mega Menu Type Switcher */}
             <div className="space-y-2">
-              <Label>Activity Preferences</Label>
-              <p className="text-xs text-gray-500">Select the activities to show in the mega menu dropdown.</p>
-              <div className="border border-gray-200 rounded-lg p-3 max-h-48 overflow-y-auto space-y-2">
-                {activityPrefs.length === 0 ? (
-                  <p className="text-xs text-gray-400">No activity preferences found. Create some in Activities first.</p>
-                ) : (
-                  activityPrefs.map((ap) => (
-                    <label key={ap.id} className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={itemForm.mega_activity_ids.includes(ap.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setItemForm({ ...itemForm, mega_activity_ids: [...itemForm.mega_activity_ids, ap.id] });
-                          } else {
-                            setItemForm({ ...itemForm, mega_activity_ids: itemForm.mega_activity_ids.filter((id) => id !== ap.id) });
-                          }
-                        }}
-                        className="rounded border-gray-300"
-                      />
-                      <span className="text-sm text-gray-700">{ap.name}</span>
-                    </label>
-                  ))
-                )}
+              <Label className="text-sm font-semibold text-gray-900">Mega Menu Type</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setItemForm({ ...itemForm, mega_type: "categories" })}
+                  className={`text-left p-3 rounded-lg border transition-all ${
+                    itemForm.mega_type === "categories"
+                      ? "border-[#32A85A] bg-white ring-2 ring-[#32A85A]/20 shadow-xs"
+                      : "border-gray-200 bg-white hover:border-gray-300"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Compass className="w-4 h-4 text-[#32A85A]" />
+                    <span className="font-semibold text-sm text-gray-900">1. Categories</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Shows activity & destination tabs; dynamically fetches popular trips on hover.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setItemForm({ ...itemForm, mega_type: "trips" })}
+                  className={`text-left p-3 rounded-lg border transition-all ${
+                    itemForm.mega_type === "trips"
+                      ? "border-[#32A85A] bg-white ring-2 ring-[#32A85A]/20 shadow-xs"
+                      : "border-gray-200 bg-white hover:border-gray-300"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#32A85A]" />
+                    <span className="font-semibold text-sm text-gray-900">2. Specific Trips</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Handpick specific trips; only displays the added trips directly in the menu.
+                  </p>
+                </button>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label>Destinations</Label>
-              <p className="text-xs text-gray-500">Select the destinations to show in the mega menu dropdown.</p>
-              <div className="border border-gray-200 rounded-lg p-3 max-h-48 overflow-y-auto space-y-2">
-                {allDestinations.length === 0 ? (
-                  <p className="text-xs text-gray-400">No destinations found. Create some in Destinations first.</p>
-                ) : (
-                  allDestinations.map((dest) => (
-                    <label key={dest.id} className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={itemForm.mega_destination_ids.includes(dest.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setItemForm({ ...itemForm, mega_destination_ids: [...itemForm.mega_destination_ids, dest.id] });
-                          } else {
-                            setItemForm({ ...itemForm, mega_destination_ids: itemForm.mega_destination_ids.filter((id) => id !== dest.id) });
-                          }
-                        }}
-                        className="rounded border-gray-300"
-                      />
-                      <span className="text-sm text-gray-700">{dest.name}</span>
-                    </label>
-                  ))
+
+            {/* Type 1: Categories configuration */}
+            {itemForm.mega_type === "categories" ? (
+              <>
+                <div className="space-y-2">
+                  <Label>Activity Preferences</Label>
+                  <p className="text-xs text-gray-500">Select the activities to show in the mega menu dropdown.</p>
+                  <div className="border border-gray-200 rounded-lg p-3 max-h-48 overflow-y-auto space-y-2 bg-white">
+                    {activityPrefs.length === 0 ? (
+                      <p className="text-xs text-gray-400">No activity preferences found. Create some in Activities first.</p>
+                    ) : (
+                      activityPrefs.map((ap) => (
+                        <label key={ap.id} className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={itemForm.mega_activity_ids.includes(ap.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setItemForm({ ...itemForm, mega_activity_ids: [...itemForm.mega_activity_ids, ap.id] });
+                              } else {
+                                setItemForm({ ...itemForm, mega_activity_ids: itemForm.mega_activity_ids.filter((id) => id !== ap.id) });
+                              }
+                            }}
+                            className="rounded border-gray-300 text-[#32A85A] focus:ring-[#32A85A]"
+                          />
+                          <span className="text-sm text-gray-700">{ap.name}</span>
+                        </label>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Destinations</Label>
+                  <p className="text-xs text-gray-500">Select the destinations to show in the mega menu dropdown.</p>
+                  <div className="border border-gray-200 rounded-lg p-3 max-h-48 overflow-y-auto space-y-2 bg-white">
+                    {allDestinations.length === 0 ? (
+                      <p className="text-xs text-gray-400">No destinations found. Create some in Destinations first.</p>
+                    ) : (
+                      allDestinations.map((dest) => (
+                        <label key={dest.id} className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={itemForm.mega_destination_ids.includes(dest.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setItemForm({ ...itemForm, mega_destination_ids: [...itemForm.mega_destination_ids, dest.id] });
+                              } else {
+                                setItemForm({ ...itemForm, mega_destination_ids: itemForm.mega_destination_ids.filter((id) => id !== dest.id) });
+                              }
+                            }}
+                            className="rounded border-gray-300 text-[#32A85A] focus:ring-[#32A85A]"
+                          />
+                          <span className="text-sm text-gray-700">{dest.name}</span>
+                        </label>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* Type 2: Specific Trips configuration */
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-sm font-semibold">Select Specific Trips</Label>
+                    <p className="text-xs text-gray-500">Pick the trips to show in this mega menu (only these added trips will show).</p>
+                  </div>
+                  <Badge variant={itemForm.mega_trip_ids.length > 0 ? "success" : "secondary"}>
+                    {itemForm.mega_trip_ids.length} Selected {itemForm.mega_trip_ids.length > 9 ? "(Max 9 recommended)" : ""}
+                  </Badge>
+                </div>
+
+                {/* Selected trips chips */}
+                {itemForm.mega_trip_ids.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 p-2 bg-white rounded border border-gray-200 max-h-24 overflow-y-auto">
+                    {itemForm.mega_trip_ids.map((id) => {
+                      const trip = allTrips.find((t) => t.id === id);
+                      return (
+                        <span
+                          key={id}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200"
+                        >
+                          <span className="truncate max-w-[180px]">{trip?.title || `Trip #${id}`}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItemForm({
+                                ...itemForm,
+                                mega_trip_ids: itemForm.mega_trip_ids.filter((tid) => tid !== id),
+                              })
+                            }
+                            className="text-emerald-600 hover:text-emerald-900 ml-0.5"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
                 )}
+
+                {/* Trip Search filter */}
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                  <Input
+                    placeholder="Search trips by title..."
+                    value={tripSearchFilter}
+                    onChange={(e) => setTripSearchFilter(e.target.value)}
+                    className="pl-8 h-8 text-xs bg-white"
+                  />
+                  {tripSearchFilter && (
+                    <button
+                      type="button"
+                      onClick={() => setTripSearchFilter("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Trips Checklist */}
+                <div className="border border-gray-200 rounded-lg p-2 max-h-56 overflow-y-auto space-y-1 bg-white">
+                  {allTrips
+                    .filter((t) =>
+                      !tripSearchFilter.trim() ||
+                      t.title.toLowerCase().includes(tripSearchFilter.toLowerCase()) ||
+                      (t.destination?.name && t.destination.name.toLowerCase().includes(tripSearchFilter.toLowerCase()))
+                    )
+                    .map((trip) => {
+                      const isChecked = itemForm.mega_trip_ids.includes(trip.id);
+                      return (
+                        <label
+                          key={trip.id}
+                          className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors text-xs ${
+                            isChecked
+                              ? "bg-emerald-50/80 border border-emerald-200"
+                              : "hover:bg-gray-50 border border-transparent"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setItemForm({
+                                    ...itemForm,
+                                    mega_trip_ids: [...itemForm.mega_trip_ids, trip.id],
+                                  });
+                                } else {
+                                  setItemForm({
+                                    ...itemForm,
+                                    mega_trip_ids: itemForm.mega_trip_ids.filter((id) => id !== trip.id),
+                                  });
+                                }
+                              }}
+                              className="rounded border-gray-300 text-[#32A85A] focus:ring-[#32A85A]"
+                            />
+                            <div className="truncate">
+                              <span className="font-medium text-gray-900">{trip.title}</span>
+                              {trip.destination?.name && (
+                                <span className="ml-2 text-gray-400">({trip.destination.name})</span>
+                              )}
+                            </div>
+                          </div>
+                          {trip.default_price ? (
+                            <span className="font-semibold text-emerald-700 ml-2 shrink-0">
+                              ${trip.default_price.toLocaleString()}
+                            </span>
+                          ) : null}
+                        </label>
+                      );
+                    })}
+                </div>
               </div>
-            </div>
-          </>
+            )}
+          </div>
         )}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
@@ -744,7 +952,7 @@ export default function MenusPage() {
           </div>
           <div className="space-y-2">
             <Label>Type</Label>
-            <Select value={itemForm.type} onValueChange={(v) => setItemForm({ ...itemForm, type: v, ...(v !== "mega" ? { mega_activity_ids: [], mega_destination_ids: [] } : {}) })}>
+            <Select value={itemForm.type} onValueChange={(v) => setItemForm({ ...itemForm, type: v, ...(v !== "mega" ? { mega_activity_ids: [], mega_destination_ids: [], mega_trip_ids: [] } : {}) })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="custom">Custom Link</SelectItem>

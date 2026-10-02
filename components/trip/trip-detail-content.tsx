@@ -205,7 +205,7 @@ export function TripDetailContent({ trip, settings }: TripDetailContentProps) {
   if (hasFaqs) {
     sections.push({
       bg: ALT,
-      content: <TripFaqs faqs={trip.faqs} />,
+      content: <TripFaqs faqs={trip.faqs} tripTitle={trip.title} />,
     });
   }
 

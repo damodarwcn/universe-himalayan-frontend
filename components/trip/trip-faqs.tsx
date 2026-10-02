@@ -1,97 +1,157 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, ChevronUp, HelpCircle } from "lucide-react";
+import { useState, useMemo } from "react";
+import { ChevronDown } from "lucide-react";
 import { TripFaqItem } from "@/lib/server-api";
 
 interface TripFaqsProps {
   faqs?: TripFaqItem[];
+  tripTitle?: string;
 }
 
-export function TripFaqs({ faqs }: TripFaqsProps) {
+interface CategoryGroup {
+  id: string | number;
+  name: string;
+  sortOrder: number;
+  faqs: TripFaqItem[];
+}
+
+export function TripFaqs({ faqs, tripTitle }: TripFaqsProps) {
   // Hide section completely if no FAQs attached to this trip
   if (!faqs || faqs.length === 0) {
     return null;
   }
 
-  const [openIds, setOpenIds] = useState<number[]>([faqs[0]?.id || 0]);
-  const [showAllFaqs, setShowAllFaqs] = useState(false);
-  const FAQS_INITIAL_LIMIT = 10;
+  // Group FAQs by category
+  const categoryGroups = useMemo(() => {
+    const groupsMap = new Map<string, CategoryGroup>();
+
+    faqs.forEach((faq) => {
+      const cat = faq.faq_category || faq.faqCategory;
+      const catId = cat?.id ? String(cat.id) : "general";
+      const catName = cat?.name?.trim() || "General";
+      const sortOrder = cat?.sort_order ?? 999;
+
+      if (!groupsMap.has(catId)) {
+        groupsMap.set(catId, {
+          id: catId,
+          name: catName,
+          sortOrder,
+          faqs: [],
+        });
+      }
+
+      groupsMap.get(catId)!.faqs.push(faq);
+    });
+
+    const groups = Array.from(groupsMap.values());
+
+    // Sort categories by sort_order, then by name
+    groups.sort((a, b) => {
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+      return a.name.localeCompare(b.name);
+    });
+
+    // Sort FAQs inside each category if sort_order exists
+    groups.forEach((group) => {
+      group.faqs.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    });
+
+    return groups;
+  }, [faqs]);
+
+  // All individual FAQ IDs
+  const allFaqIds = useMemo(() => faqs.map((f) => f.id), [faqs]);
+
+  // Track which FAQs are open (default all closed matching reference design)
+  const [openIds, setOpenIds] = useState<Set<number>>(() => new Set());
+
+  const isAllExpanded =
+    allFaqIds.length > 0 && allFaqIds.every((id) => openIds.has(id));
+
+  const toggleAll = () => {
+    if (isAllExpanded) {
+      setOpenIds(new Set());
+    } else {
+      setOpenIds(new Set(allFaqIds));
+    }
+  };
 
   const toggleFaq = (id: number) => {
-    setOpenIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
   };
 
   return (
-    <div id="faqs" className="space-y-6 font-poppins text-gray-800 scroll-mt-20">
-      <div>
-        <div className="flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-[#00456C]" />
-          <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
-            Frequently Asked Questions
-          </h3>
-        </div>
-        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
-          Answers to common questions about permits, fitness, food, and safety.
-        </p>
-      </div>
-
-      <div className="space-y-3">
-        {faqs
-          .slice(0, showAllFaqs ? faqs.length : FAQS_INITIAL_LIMIT)
-          .map((faq) => {
-          const isOpen = openIds.includes(faq.id);
-          return (
-            <div
-              key={faq.id}
-              className={`rounded-2xl border transition-all overflow-hidden ${
-                isOpen
-                  ? "border-[#00456C]/40 bg-white shadow-sm"
-                  : "border-gray-200 bg-white hover:border-gray-300"
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => toggleFaq(faq.id)}
-                className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left transition-colors hover:bg-gray-50/50"
-              >
-                <span className="font-clash font-medium text-sm sm:text-base text-[#172B3A]">
-                  {faq.question}
-                </span>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                  isOpen ? "bg-gray-100 text-gray-800" : "text-gray-400"
-                }`}>
-                  {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                </div>
-              </button>
-
-              {isOpen && (
-                <div className="px-5 pb-5 pt-1 text-[13px] text-gray-600 leading-relaxed border-t border-gray-100 animate-in fade-in duration-150 prose prose-sm prose-slate max-w-none">
-                  <div
-                    dangerouslySetInnerHTML={{ __html: faq.answer || "" }}
-                  />
-                </div>
-              )}
-            </div>
-          );
-        })}
-
-        {faqs.length > FAQS_INITIAL_LIMIT && (
+    <div id="faqs" className="font-poppins text-gray-800 scroll-mt-20">
+      {/* Header with Title and EXPAND ALL / COLLAPSE ALL button */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <h2 className="font-clash font-bold text-xl sm:text-2xl text-gray-900 tracking-tight">
+          FAQs for {tripTitle || "This Trip"}
+        </h2>
+        {allFaqIds.length > 0 && (
           <button
             type="button"
-            onClick={() => setShowAllFaqs(!showAllFaqs)}
-            className="w-full mt-2 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-[#00456C] hover:text-[#32A85A] transition-colors py-2"
+            onClick={toggleAll}
+            className="self-start sm:self-auto uppercase tracking-wider text-[11px] sm:text-xs font-semibold px-4 py-1.5 rounded-full border border-gray-400 text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer select-none"
           >
-            <span>{showAllFaqs ? "Show Less" : `View More (${faqs.length - FAQS_INITIAL_LIMIT})`}</span>
-            {showAllFaqs ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
+            {isAllExpanded ? "COLLAPSE ALL" : "EXPAND ALL"}
           </button>
         )}
+      </div>
+
+      {/* Main Accordion Container matching reference style */}
+      <div className="mt-5 border border-gray-200 rounded-none sm:rounded-md bg-white shadow-xs divide-y divide-gray-200 overflow-hidden">
+        {categoryGroups.map((group) => (
+          <div key={group.id} className="divide-y divide-gray-200">
+            {/* Category Header with Blue Text */}
+            <div className="px-5 py-3.5 sm:px-6 sm:py-4 bg-[#F8FBFC] border-b border-gray-200">
+              <h3 className="font-semibold text-base sm:text-[17px] text-[#0B64A0] tracking-tight">
+                {group.name}
+              </h3>
+            </div>
+
+            {/* List of FAQs under this Category */}
+            <div className="divide-y divide-gray-200">
+              {group.faqs.map((faq) => {
+                const isOpen = openIds.has(faq.id);
+                return (
+                  <div key={faq.id} className="bg-white transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => toggleFaq(faq.id)}
+                      className="w-full px-5 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 text-left transition-colors hover:bg-gray-50/70 focus:outline-hidden cursor-pointer"
+                    >
+                      <span className="text-[14px] sm:text-[15px] font-medium text-gray-800 hover:text-[#0B64A0] transition-colors leading-snug">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`w-5 h-5 text-gray-500 shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="px-5 pb-5 pt-1 sm:px-6 sm:pb-6 text-sm sm:text-[14.5px] text-gray-600 leading-relaxed border-t border-gray-100/90 animate-in fade-in duration-150 prose prose-sm prose-slate max-w-none">
+                        <div
+                          dangerouslySetInnerHTML={{ __html: faq.answer || "" }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
