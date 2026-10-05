@@ -198,7 +198,7 @@ export function TripDetailContent({ trip, settings }: TripDetailContentProps) {
   if (hasEquipment) {
     sections.push({
       bg: WHITE,
-      content: <TripEquipment equipments={trip.equipments} />,
+      content: <TripEquipment equipments={trip.equipments} tripTitle={trip.title} />,
     });
   }
 
