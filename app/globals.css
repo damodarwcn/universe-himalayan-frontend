@@ -148,14 +148,291 @@ body {
 .animate-delay-200 { animation-delay: 0.2s; }
 .animate-delay-300 { animation-delay: 0.3s; }
 
-/* Prose paragraph spacing for trip content */
-.prose p {
-  margin-bottom: 1em;
+/* Rich content & typography styles for Trips and CMS pages (.prose, .page-prose) */
+.prose,
+.page-prose {
+  color: #334155;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Headings with clear hierarchical sizing */
+.prose h1,
+.page-prose h1,
+.prose h2,
+.page-prose h2,
+.prose h3,
+.page-prose h3,
+.prose h4,
+.page-prose h4,
+.prose h5,
+.page-prose h5,
+.prose h6,
+.page-prose h6 {
+  color: #172b3a;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 1.35em 0 0.5em;
+}
+
+.prose h1:first-child,
+.page-prose h1:first-child,
+.prose h2:first-child,
+.page-prose h2:first-child,
+.prose h3:first-child,
+.page-prose h3:first-child,
+.prose h4:first-child,
+.page-prose h4:first-child,
+.prose h5:first-child,
+.page-prose h5:first-child,
+.prose h6:first-child,
+.page-prose h6:first-child {
+  margin-top: 0;
+}
+
+.prose h1,
+.page-prose h1 {
+  font-size: 1.85em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.prose h2,
+.page-prose h2 {
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.3em;
+}
+
+.prose h3,
+.page-prose h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.prose h4,
+.page-prose h4 {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.prose h5,
+.page-prose h5 {
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.prose h6,
+.page-prose h6 {
+  font-size: 0.875em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+}
+
+/* Paragraphs */
+.prose p,
+.page-prose p {
+  margin: 0 0 1em;
   line-height: 1.75;
 }
 
-.prose p:last-child {
+.prose p:last-child,
+.page-prose p:last-child {
   margin-bottom: 0;
+}
+
+/* Tables with theme borders and clean responsive styling */
+.prose table,
+.page-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin: 1.25em 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 0.92em;
+  line-height: 1.6;
+}
+
+.prose thead,
+.page-prose thead {
+  background-color: #f0f7fa;
+  border-bottom: 2px solid #136ca7;
+}
+
+.prose th,
+.page-prose th {
+  border: 1px solid #cbd5e1;
+  background-color: #f0f7fa;
+  color: #172b3a;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  vertical-align: middle;
+}
+
+.prose td,
+.page-prose td {
+  border: 1px solid #cbd5e1;
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  color: #334155;
+}
+
+.prose tbody tr:nth-child(even),
+.page-prose tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.prose tbody tr:hover,
+.page-prose tbody tr:hover {
+  background-color: #f1f8fc;
+}
+
+.prose .tableWrapper,
+.page-prose .tableWrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.25em 0;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .prose table,
+  .page-prose table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+}
+
+/* Lists */
+.prose ul,
+.page-prose ul,
+.prose ol,
+.page-prose ol {
+  margin: 0.75em 0 1.1em;
+  padding-left: 1.5em;
+}
+
+.prose ul,
+.page-prose ul {
+  list-style-type: disc;
+}
+
+.prose ol,
+.page-prose ol {
+  list-style-type: decimal;
+}
+
+.prose li,
+.page-prose li {
+  margin: 0.3em 0;
+  line-height: 1.7;
+}
+
+.prose li::marker,
+.page-prose li::marker {
+  color: #32a85a;
+}
+
+/* Blockquotes */
+.prose blockquote,
+.page-prose blockquote {
+  border-left: 3.5px solid #136ca7;
+  background: #f0f7fa;
+  padding: 0.8em 1.1em;
+  margin: 1.1em 0;
+  border-radius: 0 8px 8px 0;
+  color: #33536c;
+  font-style: italic;
+}
+
+/* Links */
+.prose a,
+.page-prose a {
+  color: #136ca7;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.prose a:hover,
+.page-prose a:hover {
+  color: #0f5a8f;
+}
+
+/* Strong / Bold */
+.prose strong,
+.page-prose strong,
+.prose b,
+.page-prose b {
+  font-weight: 600;
+  color: #172b3a;
+}
+
+/* Images */
+.prose img,
+.page-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin: 1em 0;
+}
+
+/* Horizontal Rule */
+.prose hr,
+.page-prose hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5em 0;
+}
+
+/* Highlight & Code */
+.prose mark,
+.page-prose mark {
+  background-color: #fef08a;
+  border-radius: 2px;
+  padding: 0.1em 0.25em;
+}
+
+.prose pre,
+.page-prose pre {
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 6px;
+  padding: 0.75em 1em;
+  margin: 1em 0;
+  overflow-x: auto;
+  font-size: 0.875em;
+}
+
+.prose code,
+.page-prose code {
+  background: #f1f5f9;
+  color: #0f5a8f;
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-size: 0.9em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.prose pre code,
+.page-prose pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
 }
 
 /* Leaflet Map Styles */
@@ -190,10 +467,10 @@ body {
   height: 0;
 }
 
-.tiptap h1 { font-size: 2em; font-weight: 700; margin: 0.67em 0; }
-.tiptap h2 { font-size: 1.5em; font-weight: 600; margin: 0.75em 0; }
-.tiptap h3 { font-size: 1.17em; font-weight: 600; margin: 0.83em 0; }
-.tiptap h4 { font-size: 1em; font-weight: 600; margin: 1em 0; }
+.tiptap h1 { font-size: 1.85em; font-weight: 700; margin: 0.67em 0; color: #172b3a; }
+.tiptap h2 { font-size: 1.5em; font-weight: 700; margin: 0.75em 0; color: #172b3a; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.25em; }
+.tiptap h3 { font-size: 1.25em; font-weight: 600; margin: 0.83em 0; color: #172b3a; }
+.tiptap h4 { font-size: 1.1em; font-weight: 600; margin: 0.9em 0; color: #172b3a; }
 
 .tiptap p { margin: 0.5em 0; line-height: 1.6; }
 
@@ -203,17 +480,20 @@ body {
 .tiptap li p { margin: 0; }
 
 .tiptap blockquote {
-  border-left: 3px solid #136ca7;
+  border-left: 3.5px solid #136ca7;
   padding-left: 1em;
   margin: 1em 0;
-  color: #475569;
+  color: #33536c;
+  background: #f0f7fa;
+  padding: 0.75em 1em;
+  border-radius: 0 6px 6px 0;
   font-style: italic;
 }
 
 .tiptap pre {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 2px;
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 6px;
   padding: 0.75em 1em;
   margin: 0.75em 0;
   overflow-x: auto;
@@ -221,16 +501,18 @@ body {
 
 .tiptap code {
   background: #f1f5f9;
-  border-radius: 2px;
+  border-radius: 4px;
   padding: 0.15em 0.3em;
   font-size: 0.9em;
   font-family: ui-monospace, monospace;
+  color: #0f5a8f;
 }
 
 .tiptap pre code {
   background: none;
   padding: 0;
   font-size: inherit;
+  color: inherit;
 }
 
 .tiptap a { color: #136ca7; text-decoration: underline; }
@@ -239,7 +521,7 @@ body {
 .tiptap img {
   max-width: 100%;
   height: auto;
-  border-radius: 2px;
+  border-radius: 6px;
   margin: 0.75em 0;
 }
 
@@ -254,20 +536,23 @@ body {
   width: 100%;
   margin: 1em 0;
   overflow: hidden;
+  border: 1px solid #cbd5e1;
 }
 
 .tiptap table td,
 .tiptap table th {
-  border: 1px solid #e2e8f0;
-  padding: 0.5em 0.75em;
+  border: 1px solid #cbd5e1;
+  padding: 0.55em 0.75em;
   text-align: left;
   vertical-align: top;
   position: relative;
 }
 
 .tiptap table th {
-  background: #f8fafc;
+  background: #f0f7fa;
   font-weight: 600;
+  color: #172b3a;
+  border-bottom: 2px solid #136ca7;
 }
 
 .tiptap table td.selectedCell,
@@ -284,98 +569,6 @@ body {
 }
 
 .tiptap hr {
-  border: none;
-  border-top: 1px solid #e2e8f0;
-  margin: 1.5em 0;
-}
-
-/* Styled rich content rendered from the CMS (Pages / content blocks) */
-.page-prose h1,
-.page-prose h2,
-.page-prose h3,
-.page-prose h4 {
-  color: #172b3a;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  margin: 1.4em 0 0.6em;
-}
-
-.page-prose h1 { font-size: 1.9em; }
-.page-prose h2 { font-size: 1.55em; }
-.page-prose h3 { font-size: 1.25em; }
-.page-prose h4 { font-size: 1.05em; }
-
-.page-prose p {
-  margin: 0 0 1em;
-  line-height: 1.8;
-}
-
-.page-prose p:last-child {
-  margin-bottom: 0;
-}
-
-.page-prose ul,
-.page-prose ol {
-  margin: 0.75em 0 1.1em;
-  padding-left: 1.5em;
-}
-
-.page-prose ul { list-style-type: disc; }
-.page-prose ol { list-style-type: decimal; }
-
-.page-prose li {
-  margin: 0.3em 0;
-  line-height: 1.7;
-}
-
-.page-prose li::marker {
-  color: #32a85a;
-}
-
-.page-prose blockquote {
-  border-left: 3px solid #32a85a;
-  background: #f4faf7;
-  padding: 0.8em 1.1em;
-  margin: 1.1em 0;
-  border-radius: 0 8px 8px 0;
-  color: #33536c;
-  font-style: italic;
-}
-
-.page-prose a {
-  color: #0f5a8f;
-  text-decoration: underline;
-}
-
-.page-prose img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 14px;
-  margin: 1em 0;
-}
-
-.page-prose table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1em 0;
-  font-size: 0.92em;
-}
-
-.page-prose th,
-.page-prose td {
-  border: 1px solid #e2e8f0;
-  padding: 0.55em 0.8em;
-  text-align: left;
-}
-
-.page-prose th {
-  background: #f4fafd;
-  font-weight: 600;
-  color: #172b3a;
-}
-
-.page-prose hr {
   border: none;
   border-top: 1px solid #e2e8f0;
   margin: 1.5em 0;
