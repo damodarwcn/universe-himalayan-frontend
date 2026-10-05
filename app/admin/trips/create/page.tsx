@@ -413,30 +413,61 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
     setTrip({ ...trip, faq_ids: trip.faq_ids.filter((id) => !targetIdsSet.has(id)) });
   };
 
-  // User searches categories instead of specific faqs
-  const catSearchQuery = faqSearch.toLowerCase().trim();
+  // FAQ Search & Filtering Helpers
+  const searchQuery = faqSearch.toLowerCase().trim();
 
+  // Helper to check if an individual FAQ matches the search query
+  const faqMatchesQuery = (faq: FaqItem) => {
+    if (!searchQuery) return true;
+    const qMatch = faq.question?.toLowerCase().includes(searchQuery);
+    const aClean = faq.answer?.toLowerCase().replace(/<[^>]+>/g, "") || "";
+    const aMatch = aClean.includes(searchQuery);
+    return Boolean(qMatch || aMatch);
+  };
+
+  // Categories to display: matches category dropdown AND (category name matches OR at least one FAQ inside matches)
   const categoriesToDisplay = faqCategories.filter((cat) => {
     const matchesDropdown =
       selectedFaqCategory === "all" || String(cat.id) === selectedFaqCategory;
     if (!matchesDropdown) return false;
 
-    if (!catSearchQuery) return true;
-    return cat.name.toLowerCase().includes(catSearchQuery);
+    if (!searchQuery) return true;
+
+    const catNameMatches = cat.name.toLowerCase().includes(searchQuery);
+    const hasMatchingFaq = allFaqs.some(
+      (f) => f.faq_category_id === cat.id && faqMatchesQuery(f)
+    );
+
+    return catNameMatches || hasMatchingFaq;
   });
 
-  const uncategorizedFaqs = allFaqs.filter((f) => !f.faq_category_id);
-  const showUncategorized =
-    (selectedFaqCategory === "all" || selectedFaqCategory === "uncategorized") &&
-    (!catSearchQuery || "uncategorized".includes(catSearchQuery) || "general".includes(catSearchQuery));
-
-  const filteredCategoryIds = new Set(categoriesToDisplay.map((c) => c.id));
-  const filteredFaqs = allFaqs.filter((faq) => {
-    if (faq.faq_category_id) {
-      return filteredCategoryIds.has(faq.faq_category_id);
-    }
-    return showUncategorized;
+  // Uncategorized FAQs matching filter
+  const uncategorizedMatchingFaqs = allFaqs.filter((f) => {
+    if (f.faq_category_id) return false;
+    const matchesDropdown =
+      selectedFaqCategory === "all" || selectedFaqCategory === "uncategorized";
+    if (!matchesDropdown) return false;
+    if (!searchQuery) return true;
+    return faqMatchesQuery(f) || "uncategorized".includes(searchQuery) || "general".includes(searchQuery);
   });
+
+  const showUncategorized = uncategorizedMatchingFaqs.length > 0;
+
+  // Total filtered FAQs currently visible in the UI
+  const filteredFaqs = [
+    ...allFaqs.filter((faq) => {
+      if (!faq.faq_category_id) return false;
+      const cat = faqCategories.find((c) => c.id === faq.faq_category_id);
+      if (!cat) return false;
+      const matchesDropdown =
+        selectedFaqCategory === "all" || String(cat.id) === selectedFaqCategory;
+      if (!matchesDropdown) return false;
+      if (!searchQuery) return true;
+      const catNameMatches = cat.name.toLowerCase().includes(searchQuery);
+      return catNameMatches || faqMatchesQuery(faq);
+    }),
+    ...uncategorizedMatchingFaqs,
+  ];
 
   const selectAllFiltered = () => {
     const filteredIds = filteredFaqs.map((f) => String(f.id));
@@ -458,7 +489,9 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
 
   const isAllCatsExpanded =
     categoriesToDisplay.length > 0 &&
-    categoriesToDisplay.every((c) => expandedCatIds.has(c.id));
+    categoriesToDisplay.every((c) =>
+      searchQuery ? true : expandedCatIds.has(c.id)
+    );
 
   const toggleAllCatsExpand = () => {
     if (isAllCatsExpanded) {
@@ -1003,13 +1036,13 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                   <>
                     {/* Search & Category Filter Toolbar */}
                     <div className="flex flex-col md:flex-row gap-3 bg-gray-50/80 p-3 rounded-lg border border-gray-200">
-                      {/* Category Search input */}
+                      {/* Search input (Searches question, answer, category) */}
                       <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <Input
                           value={faqSearch}
                           onChange={(e) => setFaqSearch(e.target.value)}
-                          placeholder="Search categories (e.g. General, Weather, Visas, Permits)..."
+                          placeholder="Search FAQs by question, answer, or category (e.g. visa, fitness, altitude, gear)..."
                           className="pl-9 bg-white"
                         />
                         {faqSearch && (
@@ -1069,7 +1102,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                             variant="outline"
                             size="sm"
                             onClick={selectAllFiltered}
-                            className="bg-white text-xs text-[#32A85A] hover:bg-emerald-50 hover:text-[#288849] border-emerald-200"
+                            className="bg-white text-xs text-[#32A85A] hover:bg-emerald-50 hover:text-[#288849] border-emerald-200 font-semibold"
                           >
                             <Check className="w-3.5 h-3.5 mr-1" />
                             Select Filtered ({filteredFaqs.length})
@@ -1088,6 +1121,27 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                         )}
                       </div>
                     </div>
+
+                    {/* Search Feedback indicator if searching */}
+                    {searchQuery && (
+                      <div className="flex items-center justify-between px-3 py-2 bg-sky-50/80 border border-sky-200 rounded-lg text-xs text-sky-900">
+                        <div className="flex items-center gap-2">
+                          <Search className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                          <span>
+                            Showing <strong>{filteredFaqs.length}</strong> matching {filteredFaqs.length === 1 ? "FAQ" : "FAQs"} for &ldquo;{faqSearch}&rdquo;
+                          </span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setFaqSearch("")}
+                          className="h-6 px-2 text-xs text-sky-700 hover:bg-sky-100"
+                        >
+                          Clear Search
+                        </Button>
+                      </div>
+                    )}
 
                     {/* Category Quick Add / Toggle Strip */}
                     {faqCategories.length > 0 && (
@@ -1153,14 +1207,14 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                     )}
 
                     {/* Filtered FAQs / Categories Empty State */}
-                    {categoriesToDisplay.length === 0 && (
+                    {categoriesToDisplay.length === 0 && !showUncategorized && (
                       <div className="text-center py-8 border border-dashed border-gray-200 rounded-lg">
                         <Search className="w-7 h-7 text-gray-400 mx-auto mb-1.5" />
                         <p className="text-gray-600 font-medium text-sm">
-                          {faqSearch ? `No FAQ categories match "${faqSearch}".` : "No categories found."}
+                          {faqSearch ? `No FAQs found matching "${faqSearch}".` : "No categories found."}
                         </p>
                         <p className="text-xs text-gray-400 mt-0.5">
-                          Try searching for another category or click below to create it directly.
+                          Try searching for another question or keyword, or create a new FAQ below.
                         </p>
                         <div className="mt-3 flex items-center justify-center gap-2">
                           <Button
@@ -1170,20 +1224,20 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                             onClick={() => { setFaqSearch(""); setSelectedFaqCategory("all"); }}
                             className="text-xs"
                           >
-                            Reset Filter
+                            Reset Search
                           </Button>
                           {faqSearch && (
                             <Button
                               type="button"
                               size="sm"
                               onClick={() => {
-                                setNewCatName(faqSearch);
-                                setAddCategoryOpen(true);
+                                setNewFaqQuestion(faqSearch);
+                                setAddFaqOpen(true);
                               }}
                               className="text-xs bg-[#00456C] text-white hover:bg-[#003857]"
                             >
-                              <FolderPlus className="w-3.5 h-3.5 mr-1" />
-                              Create &ldquo;{faqSearch}&rdquo; Category
+                              <Plus className="w-3.5 h-3.5 mr-1" />
+                              Create FAQ &ldquo;{faqSearch}&rdquo;
                             </Button>
                           )}
                         </div>
@@ -1195,13 +1249,20 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                       {/* Render categorized FAQs */}
                       {categoriesToDisplay.map((cat) => {
                         const catAllFaqs = allFaqs.filter((f) => f.faq_category_id === cat.id);
+                        const catNameMatches = searchQuery ? cat.name.toLowerCase().includes(searchQuery) : false;
+                        const catFaqsToDisplay = catAllFaqs.filter((f) => {
+                          if (!searchQuery || catNameMatches) return true;
+                          return faqMatchesQuery(f);
+                        });
+
                         const selectedInCat = catAllFaqs.filter((f) => trip.faq_ids.includes(String(f.id)));
-                        const isAllCatSelected = catAllFaqs.length > 0 && selectedInCat.length === catAllFaqs.length;
-                        const isExpanded = expandedCatIds.has(cat.id);
+                        const isAllCatSelected = catFaqsToDisplay.length > 0 && catFaqsToDisplay.every((f) => trip.faq_ids.includes(String(f.id)));
+                        // Auto-expand category if active search query exists so matching FAQs are immediately visible
+                        const isExpanded = searchQuery ? true : expandedCatIds.has(cat.id);
 
                         return (
                           <div key={cat.id} className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
-                            {/* Clickable Category Header (Toggles Accordion Minimization) */}
+                            {/* Clickable Category Header */}
                             <div
                               onClick={() => toggleCatExpand(cat.id)}
                               className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 bg-gray-50/90 border-b border-gray-200 cursor-pointer hover:bg-gray-100/90 transition-colors select-none"
@@ -1214,12 +1275,17 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                                 <Badge variant="secondary" className="text-[11px] font-medium bg-white text-gray-600 border border-gray-200">
                                   {selectedInCat.length} of {catAllFaqs.length} Selected
                                 </Badge>
+                                {searchQuery && catFaqsToDisplay.length !== catAllFaqs.length && (
+                                  <Badge variant="outline" className="text-[10px] font-semibold bg-sky-50 text-sky-700 border-sky-200">
+                                    {catFaqsToDisplay.length} matching
+                                  </Badge>
+                                )}
                                 <span className="text-[11px] text-gray-400 font-normal hidden sm:inline">
                                   ({isExpanded ? "Click to minimize" : "Click to expand"})
                                 </span>
                               </div>
                               <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                                {catAllFaqs.length > 0 && (
+                                {catFaqsToDisplay.length > 0 && (
                                   <Button
                                     type="button"
                                     variant="outline"
@@ -1234,12 +1300,12 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                                     {isAllCatSelected ? (
                                       <>
                                         <X className="w-3.5 h-3.5 mr-1" />
-                                        Deselect All in {cat.name}
+                                        Deselect All ({catFaqsToDisplay.length})
                                       </>
                                     ) : (
                                       <>
                                         <Check className="w-3.5 h-3.5 mr-1" />
-                                        Select All ({catAllFaqs.length})
+                                        Select All ({catFaqsToDisplay.length})
                                       </>
                                     )}
                                   </Button>
@@ -1260,28 +1326,29 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                               </div>
                             </div>
 
-                            {/* FAQs in this category (Shown ONLY when expanded!) */}
+                            {/* FAQs in this category (Shown when expanded or searching) */}
                             {isExpanded && (
                               <div className="animate-in fade-in duration-150">
-                                {catAllFaqs.length === 0 ? (
+                                {catFaqsToDisplay.length === 0 ? (
                                   <div className="p-4 text-center text-xs text-gray-500">
-                                    <span>No FAQs in this category yet.</span>
+                                    <span>No FAQs match in this category.</span>
                                     <Button
                                       type="button"
                                       variant="link"
                                       size="sm"
                                       onClick={() => {
                                         setNewFaqCatId(String(cat.id));
+                                        if (searchQuery) setNewFaqQuestion(faqSearch);
                                         setAddFaqOpen(true);
                                       }}
                                       className="text-xs text-[#00456C] font-semibold ml-2 p-0 h-auto"
                                     >
-                                      + Add First FAQ
+                                      + Add New FAQ
                                     </Button>
                                   </div>
                                 ) : (
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3.5 bg-white">
-                                    {catAllFaqs.map((faq) => {
+                                    {catFaqsToDisplay.map((faq) => {
                                       const isChecked = trip.faq_ids.includes(String(faq.id));
                                       return (
                                         <div
@@ -1321,11 +1388,11 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                       })}
 
                       {/* Render uncategorized FAQs if any */}
-                      {showUncategorized && uncategorizedFaqs.length > 0 && (
+                      {showUncategorized && uncategorizedMatchingFaqs.length > 0 && (
                         (() => {
-                          const isUncatExpanded = expandedCatIds.has("uncategorized");
-                          const uncatSelectedCount = uncategorizedFaqs.filter((f) => trip.faq_ids.includes(String(f.id))).length;
-                          const isAllUncatSelected = uncategorizedFaqs.length > 0 && uncatSelectedCount === uncategorizedFaqs.length;
+                          const isUncatExpanded = searchQuery ? true : expandedCatIds.has("uncategorized");
+                          const uncatSelectedCount = uncategorizedMatchingFaqs.filter((f) => trip.faq_ids.includes(String(f.id))).length;
+                          const isAllUncatSelected = uncategorizedMatchingFaqs.length > 0 && uncatSelectedCount === uncategorizedMatchingFaqs.length;
 
                           return (
                             <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
@@ -1340,7 +1407,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                                   </div>
                                   <h4 className="font-semibold text-sm text-gray-900">Uncategorized FAQs</h4>
                                   <Badge variant="secondary" className="text-[11px] font-medium bg-white text-gray-600 border border-gray-200">
-                                    {uncatSelectedCount} of {uncategorizedFaqs.length} Selected
+                                    {uncatSelectedCount} of {uncategorizedMatchingFaqs.length} Selected
                                   </Badge>
                                   <span className="text-[11px] text-gray-400 font-normal hidden sm:inline">
                                     ({isUncatExpanded ? "Click to minimize" : "Click to expand"})
@@ -1361,15 +1428,15 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                                     className="h-7 px-2.5 text-xs font-semibold bg-white text-[#32A85A] border-emerald-200 hover:bg-emerald-50"
                                   >
                                     <Check className="w-3.5 h-3.5 mr-1" />
-                                    {isAllUncatSelected ? "Deselect Uncategorized" : `Select All Uncategorized (${uncategorizedFaqs.length})`}
+                                    {isAllUncatSelected ? "Deselect Uncategorized" : `Select All Uncategorized (${uncategorizedMatchingFaqs.length})`}
                                   </Button>
                                 </div>
                               </div>
 
-                              {/* Uncategorized FAQs body (Shown ONLY when expanded!) */}
+                              {/* Uncategorized FAQs body */}
                               {isUncatExpanded && (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3.5 bg-white animate-in fade-in duration-150">
-                                  {uncategorizedFaqs.map((faq) => {
+                                  {uncategorizedMatchingFaqs.map((faq) => {
                                     const isChecked = trip.faq_ids.includes(String(faq.id));
                                     return (
                                       <div
