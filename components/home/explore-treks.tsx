@@ -57,70 +57,91 @@ export function ExploreTreks({ trips, settings }: ExploreTreksProps) {
       </div>
 
       {/* 4 Cards Grid */}
-      <div data-animate="card-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {displayTrips.map((trip) => {
-          const duration = trip.facts?.duration || "14 Days";
-          const difficulty = trip.facts?.difficulty || "Moderate";
-          const price = trip.discount > 0 ? trip.default_price - trip.discount : trip.default_price;
-          const bgImg = getImageUrl(trip.featured_image || "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80");
+      {displayTrips.length === 0 ? (
+        <div className="text-center py-12 bg-white/60 rounded-2xl border border-dashed border-gray-200">
+          <p className="text-gray-500 font-poppins text-sm">No featured treks found at the moment.</p>
+        </div>
+      ) : (
+        <div data-animate="card-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {displayTrips.map((trip) => {
+            const duration = trip.facts?.duration;
+            const difficulty = trip.facts?.difficulty;
+            const defaultPrice = Number(trip.default_price) || 0;
+            const discount = Number(trip.discount) || 0;
+            const price = discount > 0 ? defaultPrice - discount : defaultPrice;
+            const bgImg = getImageUrl(trip.featured_image || "");
 
-          return (
-            <Link
-              key={trip.id}
-              href={`/trips/${trip.slug}`}
-              className="group relative block h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer"
-            >
-              {/* Background Image */}
-              <Image
-                src={bgImg}
-                alt={trip.title}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
-              />
+            // Build metadata line
+            const metaParts: string[] = [];
+            if (duration) metaParts.push(duration);
+            if (difficulty) metaParts.push(difficulty);
 
-              {/* Wishlist Button */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  toggle(trip.id);
-                }}
-                aria-label={hydrated && has(trip.id) ? "Remove from favorites" : "Add to favorites"}
-                className={`absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center shadow-md z-10 transition-colors ${
-                  hydrated && has(trip.id)
-                    ? "bg-red-500 text-white hover:bg-red-600"
-                    : "bg-white/90 hover:bg-white text-gray-700 hover:text-red-500"
-                }`}
+            return (
+              <Link
+                key={trip.id}
+                href={`/trips/${trip.slug}`}
+                className="group relative block h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer bg-gray-900"
               >
-                <Heart className={`w-4 h-4 ${hydrated && has(trip.id) ? "fill-white" : ""}`} />
-              </button>
+                {/* Background Image */}
+                {bgImg ? (
+                  <Image
+                    src={bgImg}
+                    alt={trip.title}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#073B63] to-[#136CA7]" />
+                )}
 
-              {/* Bottom Gradient Overlay */}
-              <div
-                className="absolute inset-0 flex flex-col justify-end p-5 z-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(3, 25, 43, 0) 0%, rgba(3, 25, 43, 0.45) 50%, rgba(3, 25, 43, 0.94) 100%)",
-                }}
-              >
-                <div className="space-y-1.5">
-                  <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white leading-snug group-hover:text-emerald-300 transition-colors">
-                    {trip.title}
-                  </h3>
-                  <p className="font-poppins font-medium text-[13px] text-white/80">
-                    {duration} · {difficulty} · <span className="text-[#FFB800]">★</span> 4.9
-                  </p>
-                  <p className="font-poppins font-bold text-base text-white pt-1">
-                    From US$ {price.toLocaleString()}
-                  </p>
+                {/* Wishlist Button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggle(trip.id);
+                  }}
+                  aria-label={hydrated && has(trip.id) ? "Remove from favorites" : "Add to favorites"}
+                  className={`absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center shadow-md z-10 transition-colors ${
+                    hydrated && has(trip.id)
+                      ? "bg-red-500 text-white hover:bg-red-600"
+                      : "bg-white/90 hover:bg-white text-gray-700 hover:text-red-500"
+                  }`}
+                >
+                  <Heart className={`w-4 h-4 ${hydrated && has(trip.id) ? "fill-white" : ""}`} />
+                </button>
+
+                {/* Bottom Gradient Overlay */}
+                <div
+                  className="absolute inset-0 flex flex-col justify-end p-5 z-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(3, 25, 43, 0) 0%, rgba(3, 25, 43, 0.45) 50%, rgba(3, 25, 43, 0.94) 100%)",
+                  }}
+                >
+                  <div className="space-y-1.5">
+                    <h3 className="font-clash font-semibold text-xl sm:text-[22px] text-white leading-snug group-hover:text-emerald-300 transition-colors line-clamp-2">
+                      {trip.title}
+                    </h3>
+                    {metaParts.length > 0 && (
+                      <p className="font-poppins font-medium text-[13px] text-white/80">
+                        {metaParts.join(" · ")}
+                      </p>
+                    )}
+                    {price > 0 && (
+                      <p className="font-poppins font-bold text-base text-white pt-1">
+                        From US$ {price.toLocaleString()}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MenuItemData, SiteSettings, ActivityPreferenceItem, DestinationItem, TripItem } from "@/lib/server-api";
@@ -28,11 +28,17 @@ function MegaMenuDropdown({
   item,
   allActivities,
   allDestinations,
+  isOpen,
+  onMouseEnter,
+  onMouseLeave,
   onClose,
 }: {
   item: MenuItemData;
   allActivities: ActivityPreferenceItem[];
   allDestinations: DestinationItem[];
+  isOpen: boolean;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
   onClose: () => void;
 }) {
   const isSpecificTrips =
@@ -138,7 +144,8 @@ function MegaMenuDropdown({
     return `View All ${dest?.name || ""} Trips`;
   };
 
-  // Don't render if nothing to show
+  // Don't render if nothing to show or if not open
+  if (!isOpen) return null;
   if (!isSpecificTrips && !hasActivities && !hasDestinations) return null;
   if (isSpecificTrips && tripIds.length === 0) return null;
 
@@ -146,9 +153,12 @@ function MegaMenuDropdown({
   if (isSpecificTrips) {
     return (
       <div
-        className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full hidden group-hover:lg:block z-50 pt-1"
-        onMouseLeave={onClose}
+        className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full z-50 pt-2 animate-in fade-in-50 zoom-in-98 duration-150"
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
       >
+        {/* Invisible hover bridge */}
+        <div className="absolute -top-3 left-0 right-0 h-4 bg-transparent" />
         <div className="w-full flex flex-col bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden p-5 min-h-[380px] max-h-[580px]">
           {/* Header Row */}
           <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
@@ -263,9 +273,12 @@ function MegaMenuDropdown({
   /* ── Render Type 1: Categories Mega Menu ── */
   return (
     <div
-      className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full hidden group-hover:lg:block z-50 pt-1"
-      onMouseLeave={onClose}
+      className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full z-50 pt-2 animate-in fade-in-50 zoom-in-98 duration-150"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
+      {/* Invisible hover bridge */}
+      <div className="absolute -top-3 left-0 right-0 h-4 bg-transparent" />
       <div className="w-full flex bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden min-h-[480px]">
         {/* Left Column — Tabs + Items */}
         <div className="w-[230px] xl:w-[250px] bg-gradient-to-b from-[#F4F8FB] to-white border-r border-gray-100 shrink-0 flex flex-col">
@@ -828,6 +841,34 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
     }
   }, [hasMegaMenus, megaMenuIds.join(","), megaDestIds.join(",")]);
 
+  const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
+  const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleMouseEnter = (id: number) => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setActiveDropdownId(id);
+  };
+
+  const handleMouseLeave = () => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+    }
+    closeTimeoutRef.current = setTimeout(() => {
+      setActiveDropdownId(null);
+    }, 250);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const toggleMobileSubmenu = (id: number) => {
     setExpandedMobileMenu((prev) => (prev === id ? null : id));
   };
@@ -864,31 +905,52 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
             {navItems.map((item) => {
               const hasChildren = item.children && item.children.length > 0;
               const isMega = item.type === "mega";
+              const isOpen = activeDropdownId === item.id;
 
               return (
-                <div key={item.id} className={isMega ? "group" : "relative group"}>
+                <div
+                  key={item.id}
+                  className={isMega ? "" : "relative"}
+                  onMouseEnter={() => (hasChildren || isMega) && handleMouseEnter(item.id)}
+                  onMouseLeave={handleMouseLeave}
+                >
                   <Link
                     href={item.url || "#"}
-                    className="flex items-center gap-1 text-[13px] font-poppins font-bold uppercase tracking-wider text-[#132B37] hover:text-[#32A85A] py-6 transition-colors"
+                    className={`flex items-center gap-1 text-[13px] font-poppins font-bold uppercase tracking-wider py-6 transition-colors ${
+                      isOpen ? "text-[#32A85A]" : "text-[#132B37] hover:text-[#32A85A]"
+                    }`}
                   >
                     <span>{item.label}</span>
                     {(hasChildren || isMega) && (
-                      <ChevronDown className="w-3.5 h-3.5 text-gray-500 group-hover:text-[#32A85A] transition-transform group-hover:rotate-180" />
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-[#32A85A]" : "text-gray-500"
+                        }`}
+                      />
                     )}
                   </Link>
 
                   {/* Regular dropdown */}
-                  {hasChildren && !isMega && (
-                    <div className="absolute left-0 top-full hidden group-hover:block w-48 bg-white border border-gray-100 shadow-xl rounded-md py-2 z-50">
-                      {item.children!.map((child) => (
-                        <Link
-                          key={child.id}
-                          href={child.url || "#"}
-                          className="block px-4 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A] transition-colors"
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
+                  {hasChildren && !isMega && isOpen && (
+                    <div
+                      className="absolute left-0 top-full pt-2 z-50 animate-in fade-in-50 zoom-in-95 duration-150"
+                      onMouseEnter={() => handleMouseEnter(item.id)}
+                      onMouseLeave={handleMouseLeave}
+                    >
+                      {/* Invisible hover bridge to prevent closing on gap */}
+                      <div className="absolute -top-3 left-0 right-0 h-4 bg-transparent" />
+                      <div className="w-52 bg-white border border-gray-100 shadow-xl rounded-lg py-2 overflow-hidden">
+                        {item.children!.map((child) => (
+                          <Link
+                            key={child.id}
+                            href={child.url || "#"}
+                            onClick={() => setActiveDropdownId(null)}
+                            className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A] transition-colors"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   )}
 
@@ -898,7 +960,10 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
                       item={item}
                       allActivities={allActivities}
                       allDestinations={allDestinations}
-                      onClose={() => {}}
+                      isOpen={isOpen}
+                      onMouseEnter={() => handleMouseEnter(item.id)}
+                      onMouseLeave={handleMouseLeave}
+                      onClose={() => setActiveDropdownId(null)}
                     />
                   )}
                 </div>

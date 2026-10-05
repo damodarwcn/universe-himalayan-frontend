@@ -34,28 +34,8 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
     } catch {}
   }
 
-  // Ensure we have at least 3 items for sliding demo
-  const allTrips = customTripsList.length >= 3 ? customTripsList : [
-    ...customTripsList,
-    {
-      id: 901,
-      title: "Mera Peak Climbing & Trek",
-      slug: "mera-peak-climbing",
-      default_price: 2450,
-      discount: 200,
-      featured_image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80",
-      facts: { duration: "18 Days", difficulty: "Strenuous" },
-    },
-    {
-      id: 902,
-      title: "Gokyo Lakes & Cho La Pass",
-      slug: "gokyo-lakes-trek",
-      default_price: 1890,
-      discount: 150,
-      featured_image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
-      facts: { duration: "14 Days", difficulty: "Moderate" },
-    },
-  ];
+  // Only use dynamic trips from API / settings
+  const allTrips = customTripsList;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [itemsPerView, setItemsPerView] = useState(3);
@@ -102,6 +82,12 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
     touchStartX.current = null;
   };
 
+  if (allTrips.length === 0) {
+    return null;
+  }
+
+  const numDots = Math.min(6, maxIndex + 1);
+
   return (
     <section className="w-full bg-radial from-[rgba(7,59,99,0.06)] via-[rgba(11,89,149,0.04)] to-transparent py-10 sm:py-12 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -139,11 +125,13 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
             }}
           >
             {allTrips.map((trip) => {
-              const duration = trip.facts?.duration || "12 days";
-              const originalPrice = trip.default_price || 5698;
-              const discount = trip.discount || 388;
+              const duration = trip.facts?.duration;
+              const difficulty = trip.facts?.difficulty;
+              const destinationName = trip.destination?.name || "Nepal";
+              const originalPrice = Number(trip.default_price) || 0;
+              const discount = Number(trip.discount) || 0;
               const finalPrice = discount > 0 ? originalPrice - discount : originalPrice;
-              const img = getImageUrl(trip.featured_image || "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80");
+              const img = getImageUrl(trip.featured_image || "");
 
               return (
                 <div
@@ -157,14 +145,18 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                   >
                     {/* Image Top */}
                     <div className="relative w-full h-[228px] overflow-hidden bg-gray-100">
-                      <Image
-                        src={img}
-                        alt={trip.title}
-                        fill
-                        unoptimized
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
+                      {img ? (
+                        <Image
+                          src={img}
+                          alt={trip.title}
+                          fill
+                          unoptimized
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-[#073B63] to-[#136CA7]" />
+                      )}
                       <button
                         type="button"
                         onClick={(e) => {
@@ -194,30 +186,36 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
                         <div className="flex items-center gap-5 text-xs text-[#404040] font-poppins font-medium pt-1">
                           <div className="flex items-center gap-1.5">
                             <MapPin className="w-3.5 h-3.5 text-[#136CA7]" />
-                            <span>Nepal</span>
+                            <span>{destinationName}</span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-[#32A85A]" />
-                            <span>{duration}</span>
-                          </div>
+                          {duration && (
+                            <div className="flex items-center gap-1.5">
+                              <Calendar className="w-3.5 h-3.5 text-[#32A85A]" />
+                              <span>{duration}</span>
+                            </div>
+                          )}
                         </div>
 
-                        <p className="text-xs font-poppins font-medium text-[#404040]">
-                          Level · {trip.facts?.difficulty || "Moderate"} · <span className="text-[#FFB800]">★</span> 4.9
-                        </p>
+                        {difficulty && (
+                          <p className="text-xs font-poppins font-medium text-[#404040]">
+                            Level · {difficulty}
+                          </p>
+                        )}
                       </div>
 
                       {/* Pricing row */}
-                      <div className="pt-2 border-t border-gray-100 flex items-baseline gap-2.5 font-poppins">
-                        {discount > 0 && (
-                          <span className="text-sm font-medium text-[#5B6F7B] line-through">
-                            USD {originalPrice.toLocaleString()}
+                      {originalPrice > 0 && (
+                        <div className="pt-2 border-t border-gray-100 flex items-baseline gap-2.5 font-poppins">
+                          {discount > 0 && (
+                            <span className="text-sm font-medium text-[#5B6F7B] line-through">
+                              USD {originalPrice.toLocaleString()}
+                            </span>
+                          )}
+                          <span className="text-lg font-bold text-[#173B50]">
+                            USD {finalPrice.toLocaleString()}
                           </span>
-                        )}
-                        <span className="text-lg font-bold text-[#173B50]">
-                          USD {finalPrice.toLocaleString()}
-                        </span>
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </Link>
                 </div>
@@ -227,20 +225,22 @@ export function ExploreWays({ trips, settings }: ExploreWaysProps) {
         </div>
 
         {/* Carousel Pagination Indicator Dots */}
-        <div className="flex items-center justify-center gap-2 mt-8">
-          {[0, 1, 2].map((idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrentIndex(Math.min(idx, maxIndex))}
-              aria-label={`Slide ${idx + 1}`}
-              className={`h-3 rounded-full transition-all ${
-                currentIndex === idx || (idx === 2 && currentIndex >= 2)
-                  ? "bg-[#32A85A] w-6"
-                  : "bg-[#B7B6B6] w-3 hover:bg-gray-400"
-              }`}
-            />
-          ))}
-        </div>
+        {numDots > 1 && (
+          <div className="flex items-center justify-center gap-2 mt-8">
+            {Array.from({ length: numDots }).map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentIndex(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-3 rounded-full transition-all ${
+                  currentIndex === idx
+                    ? "bg-[#32A85A] w-6"
+                    : "bg-[#B7B6B6] w-3 hover:bg-gray-400"
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

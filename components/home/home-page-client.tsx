@@ -87,12 +87,12 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
         <main className="w-full">
           {/* 1. Hero Section */}
           <div data-animate="hero">
-            <HeroSection sliders={data.sliders} />
+            <HeroSection sliders={data.sliders} settings={data.settings} />
           </div>
 
           {/* 2. Why Us Bar (Floating) */}
           <div data-animate="why-us">
-            <WhyUsBar />
+            <WhyUsBar settings={data.settings} />
           </div>
 
           {/* 3. Signature Adventures: Explore Nepal's Treks (4 Tall Cards) */}

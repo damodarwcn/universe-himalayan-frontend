@@ -8,24 +8,8 @@ interface TestimonialsProps {
 }
 
 export function Testimonials({ testimonials }: TestimonialsProps) {
-  // Ensure we have at least 5 testimonials for rich sliding
-  const allReviews = testimonials.length >= 3 ? testimonials : [
-    ...testimonials,
-    {
-      id: 801,
-      name: "Marcus Vance",
-      designation: "Adventure Photographer, UK",
-      message: "The Everest High Passes trek with Universe Himalayan was life-changing. Flawless logistics, incredible guides, and memories for a lifetime.",
-      rating: 5,
-    },
-    {
-      id: 802,
-      name: "Elena Rostova",
-      designation: "Solo Trekker, Switzerland",
-      message: "Safety and hospitality were world-class throughout the Annapurna Circuit. I felt completely looked after every single day in the mountains.",
-      rating: 5,
-    },
-  ];
+  // Only use dynamic testimonials from API
+  const allReviews = testimonials;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [itemsPerView, setItemsPerView] = useState(3);
@@ -71,6 +55,17 @@ export function Testimonials({ testimonials }: TestimonialsProps) {
     touchStartX.current = null;
   };
 
+  if (allReviews.length === 0) {
+    return null;
+  }
+
+  const avgRating =
+    allReviews.length > 0
+      ? (allReviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / allReviews.length).toFixed(1)
+      : "5.0";
+
+  const numDots = Math.min(6, maxIndex + 1);
+
   return (
     <section className="w-full bg-gradient-to-b from-white/40 via-[#F2FAF5] to-[rgba(164,227,185,0.12)] py-12 sm:py-14 border-y border-[#E3F2E9] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -84,7 +79,7 @@ export function Testimonials({ testimonials }: TestimonialsProps) {
               ★★★★★
             </span>
             <span className="font-poppins font-bold text-xl text-[#172B3A]">
-              4.9 / 5
+              {avgRating} / 5
             </span>
           </div>
         </div>
@@ -102,50 +97,55 @@ export function Testimonials({ testimonials }: TestimonialsProps) {
               transform: `translateX(-${currentIndex * (100 / itemsPerView)}%)`,
             }}
           >
-            {allReviews.map((rev) => (
-              <div
-                key={rev.id}
-                className="px-3 shrink-0"
-                style={{ width: `${100 / itemsPerView}%` }}
-              >
-                <div className="bg-[#F9FFFB] border border-[#E0F3E7] rounded-[18px] p-6 sm:p-7 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between space-y-4 h-full">
-                  {/* 5 Stars */}
-                  <div className="text-[#FF721A] text-xl font-bold tracking-widest">
-                    {"★".repeat(rev.rating || 5)}
-                  </div>
+            {allReviews.map((rev) => {
+              const starCount = Math.min(5, Math.max(1, Number(rev.rating) || 5));
+              return (
+                <div
+                  key={rev.id}
+                  className="px-3 shrink-0"
+                  style={{ width: `${100 / itemsPerView}%` }}
+                >
+                  <div className="bg-[#F9FFFB] border border-[#E0F3E7] rounded-[18px] p-6 sm:p-7 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between space-y-4 h-full">
+                    {/* Stars */}
+                    <div className="text-[#FF721A] text-xl font-bold tracking-widest">
+                      {"★".repeat(starCount)}
+                    </div>
 
-                  {/* Quote */}
-                  <p className="font-clash font-medium text-base sm:text-lg text-[#173B50] leading-relaxed italic line-clamp-4">
-                    {rev.message}
-                  </p>
-
-                  {/* Author Info */}
-                  <div className="pt-2 border-t border-[#E8F5EE]">
-                    <p className="font-poppins font-semibold text-xs sm:text-[13px] text-[#5D7180]">
-                      {rev.name} {rev.designation ? `· ${rev.designation}` : ""}
+                    {/* Quote */}
+                    <p className="font-clash font-medium text-base sm:text-lg text-[#173B50] leading-relaxed italic line-clamp-4">
+                      {rev.message}
                     </p>
+
+                    {/* Author Info */}
+                    <div className="pt-2 border-t border-[#E8F5EE]">
+                      <p className="font-poppins font-semibold text-xs sm:text-[13px] text-[#5D7180]">
+                        {rev.name} {rev.designation ? `· ${rev.designation}` : ""}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Carousel indicator dots */}
-        <div className="flex items-center justify-center gap-2 mt-10">
-          {[0, 1, 2].map((idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrentIndex(Math.min(idx, maxIndex))}
-              aria-label={`Slide ${idx + 1}`}
-              className={`h-3 rounded-full transition-all ${
-                currentIndex === idx || (idx === 2 && currentIndex >= 2)
-                  ? "bg-[#32A85A] w-6"
-                  : "bg-[#B7B6B6] w-3 hover:bg-gray-400"
-              }`}
-            />
-          ))}
-        </div>
+        {numDots > 1 && (
+          <div className="flex items-center justify-center gap-2 mt-10">
+            {Array.from({ length: numDots }).map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentIndex(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-3 rounded-full transition-all ${
+                  currentIndex === idx
+                    ? "bg-[#32A85A] w-6"
+                    : "bg-[#B7B6B6] w-3 hover:bg-gray-400"
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

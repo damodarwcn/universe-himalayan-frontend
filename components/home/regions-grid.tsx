@@ -16,12 +16,8 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
   const tag = settings?.homepage_regions_tag || "Explore your ways";
   const title = settings?.homepage_regions_title || "Discover the Himalayan Regions";
 
-  // Ensure we have at least 4 destinations for rich slider demo
-  const allDestinations = destinations.length >= 4 ? destinations : [
-    ...destinations,
-    { id: 101, name: "Dolpo Region", slug: "dolpo-region", description: "Remote hidden valleys", image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80", trips_count: 12 },
-    { id: 102, name: "Kanchenjunga", slug: "kanchenjunga-region", description: "Third highest peak trails", image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80", trips_count: 8 },
-  ];
+  // Only use dynamic destinations from API
+  const allDestinations = destinations;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [itemsPerView, setItemsPerView] = useState(4);
@@ -67,6 +63,12 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
     touchStartX.current = null;
   };
 
+  if (allDestinations.length === 0) {
+    return null;
+  }
+
+  const numDots = Math.min(6, maxIndex + 1);
+
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 overflow-hidden">
       {/* Header Centered */}
@@ -93,8 +95,12 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
           }}
         >
           {allDestinations.map((dest) => {
-            const img = getImageUrl(dest.image || "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80");
-            const trekCount = dest.trips_count || 24;
+            const img = getImageUrl(dest.image || "");
+            const tripsCount =
+              typeof dest.trips_count === "number"
+                ? dest.trips_count
+                : Number(dest.trips_count) || 0;
+            const trekCountText = `${tripsCount} ${tripsCount === 1 ? "trek" : "treks"}`;
 
             return (
               <div
@@ -104,17 +110,21 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
               >
                 <Link
                   href={`/destinations/${dest.slug}`}
-                  className="group relative block h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer"
+                  className="group relative block h-[390px] rounded-[18px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer bg-gray-900"
                 >
                   {/* Background Image */}
-                  <Image
-                    src={img}
-                    alt={dest.name}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
+                  {img ? (
+                    <Image
+                      src={img}
+                      alt={dest.name}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-[#073B63] to-[#136CA7]" />
+                  )}
 
                   {/* Wishlist Button */}
                   <button
@@ -141,9 +151,11 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
                       <h3 className="font-clash font-semibold text-2xl text-white leading-snug group-hover:text-emerald-300 transition-colors">
                         {dest.name}
                       </h3>
-                      <p className="font-poppins font-semibold text-base text-white/80 capitalize">
-                        {trekCount} treks
-                      </p>
+                      {trekCountText && (
+                        <p className="font-poppins font-semibold text-base text-white/80 capitalize">
+                          {trekCountText}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </Link>
@@ -154,20 +166,22 @@ export function RegionsGrid({ destinations, settings }: RegionsGridProps) {
       </div>
 
       {/* Pagination Indicator Dots */}
-      <div className="flex items-center justify-center gap-2 mt-8">
-        {[0, 1, 2].map((idx) => (
-          <button
-            key={idx}
-            onClick={() => setCurrentIndex(Math.min(idx, maxIndex))}
-            aria-label={`Slide ${idx + 1}`}
-            className={`h-3 rounded-full transition-all ${
-              currentIndex === idx || (idx === 2 && currentIndex >= 2)
-                ? "bg-[#32A85A] w-6"
-                : "bg-[#B7B6B6] w-3 hover:bg-gray-400"
-            }`}
-          />
-        ))}
-      </div>
+      {numDots > 1 && (
+        <div className="flex items-center justify-center gap-2 mt-8">
+          {Array.from({ length: numDots }).map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrentIndex(idx)}
+              aria-label={`Slide ${idx + 1}`}
+              className={`h-3 rounded-full transition-all ${
+                currentIndex === idx
+                  ? "bg-[#32A85A] w-6"
+                  : "bg-[#B7B6B6] w-3 hover:bg-gray-400"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -1,7 +1,43 @@
-import { BadgeCheck, ShieldCheck, Users, Compass } from "lucide-react";
+import { BadgeCheck, ShieldCheck, Users, Compass, Award, Heart, Star, MapPin, Sparkles, LucideIcon } from "lucide-react";
+import { SiteSettings } from "@/lib/server-api";
 
-export function WhyUsBar() {
-  const items = [
+interface WhyUsBarProps {
+  settings?: SiteSettings;
+}
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  BadgeCheck,
+  ShieldCheck,
+  Users,
+  Compass,
+  Award,
+  Heart,
+  Star,
+  MapPin,
+  Sparkles,
+};
+
+export function WhyUsBar({ settings }: WhyUsBarProps) {
+  let customItems: Array<{ icon: LucideIcon; title: string; desc: string }> = [];
+
+  if (settings?.slider_items) {
+    try {
+      const parsed = JSON.parse(settings.slider_items);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        customItems = parsed.map((item: Record<string, string>, idx: number) => {
+          const iconName = item.icon || "";
+          const IconComponent = ICON_MAP[iconName] || [BadgeCheck, ShieldCheck, Users, Compass][idx % 4];
+          return {
+            icon: IconComponent,
+            title: item.title || "",
+            desc: item.description || "",
+          };
+        }).filter((item) => item.title || item.desc);
+      }
+    } catch {}
+  }
+
+  const defaultItems = [
     {
       icon: BadgeCheck,
       title: "Trusted by Travelers",
@@ -23,6 +59,8 @@ export function WhyUsBar() {
       desc: "Intimate, flexible itineraries designed around your pace.",
     },
   ];
+
+  const items = customItems.length > 0 ? customItems : defaultItems;
 
   return (
     <section className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 mb-8">

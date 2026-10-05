@@ -552,7 +552,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#136ca7] border-t-transparent" />
       </div>
     );
-  }
+  } 
 
   return (
     <div>
