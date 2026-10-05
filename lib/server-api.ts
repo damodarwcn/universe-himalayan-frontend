@@ -9,6 +9,8 @@ export interface DestinationItem {
   description?: string | null;
   image?: string | null;
   trips_count?: number;
+  seo_title?: string | null;
+  seo_description?: string | null;
 }
 
 export interface TripFactItem {

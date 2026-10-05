@@ -71,8 +71,8 @@ export function DestinationsPageClient({ initialDestinations }: DestinationsPage
                   </h2>
 
                   {dest.description && (
-                    <p className="text-sm text-white/80 line-clamp-2 leading-relaxed font-normal">
-                      {dest.description}
+                    <p className="text-sm text-white/85 line-clamp-2 leading-relaxed font-normal">
+                      {dest.description.replace(/<[^>]*>?/gm, "").replace(/&nbsp;/g, " ").trim()}
                     </p>
                   )}
 
