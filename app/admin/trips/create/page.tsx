@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ImageUpload } from "@/components/admin/image-upload";
@@ -669,44 +670,86 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Activity Preferences</Label>
-                  {trip.activity_preference_ids.length > 0 && (
-                    <button
+                <Label>Activity Preferences</Label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
                       type="button"
-                      onClick={() => setTrip({ ...trip, activity_preference_ids: [] })}
-                      className="text-xs text-gray-500 hover:text-red-600"
+                      variant="outline"
+                      className="w-full justify-between font-normal"
+                      disabled={activityPreferences.length === 0}
                     >
-                      Clear all
-                    </button>
-                  )}
-                </div>
-                {activityPreferences.length === 0 ? (
-                  <p className="text-sm text-gray-500">No activity preferences available.</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-gray-200 rounded-[2px] p-3">
+                      <span className="truncate">
+                        {activityPreferences.length === 0
+                          ? "No activity preferences available"
+                          : trip.activity_preference_ids.length === 0
+                            ? "Select activity preferences"
+                            : `${trip.activity_preference_ids.length} selected`}
+                      </span>
+                      <ChevronDown className="h-4 w-4 opacity-50" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    className="w-[var(--radix-dropdown-menu-trigger-width)] max-h-64 overflow-y-auto"
+                  >
+                    <DropdownMenuLabel className="flex items-center justify-between gap-4">
+                      <span>Activity Preferences</span>
+                      {trip.activity_preference_ids.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setTrip({ ...trip, activity_preference_ids: [] })}
+                          className="text-xs font-normal text-gray-500 hover:text-red-600"
+                        >
+                          Clear all
+                        </button>
+                      )}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
                     {activityPreferences.map((activity) => (
-                      <label key={activity.id} className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={trip.activity_preference_ids.includes(String(activity.id))}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setTrip({ ...trip, activity_preference_ids: [...trip.activity_preference_ids, String(activity.id)] });
-                            } else {
-                              setTrip({ ...trip, activity_preference_ids: trip.activity_preference_ids.filter((id) => id !== String(activity.id)) });
-                            }
-                          }}
-                          className="rounded-[2px]"
-                        />
+                      <DropdownMenuCheckboxItem
+                        key={activity.id}
+                        checked={trip.activity_preference_ids.includes(String(activity.id))}
+                        onSelect={(e) => e.preventDefault()}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setTrip({ ...trip, activity_preference_ids: [...trip.activity_preference_ids, String(activity.id)] });
+                          } else {
+                            setTrip({ ...trip, activity_preference_ids: trip.activity_preference_ids.filter((id) => id !== String(activity.id)) });
+                          }
+                        }}
+                      >
                         {activity.name}
-                      </label>
+                      </DropdownMenuCheckboxItem>
                     ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                {trip.activity_preference_ids.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {trip.activity_preference_ids.map((id) => {
+                      const activity = activityPreferences.find((a) => String(a.id) === id);
+                      if (!activity) return null;
+                      return (
+                        <Badge key={id} variant="secondary" className="gap-1">
+                          {activity.name}
+                          <button
+                            type="button"
+                            aria-label={`Remove ${activity.name}`}
+                            onClick={() =>
+                              setTrip({
+                                ...trip,
+                                activity_preference_ids: trip.activity_preference_ids.filter((value) => value !== id),
+                              })
+                            }
+                            className="text-gray-500 hover:text-red-600"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </Badge>
+                      );
+                    })}
                   </div>
                 )}
-                <p className="text-xs text-gray-500">
-                  {trip.activity_preference_ids.length} selected
-                </p>
               </div>
               <div className="space-y-2">
                 <Label>Short Description</Label>
