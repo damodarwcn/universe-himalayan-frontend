@@ -31,6 +31,8 @@ import {
   CalendarCheck2,
   Mail,
   SlidersHorizontal,
+  Mailbox,
+  AlignLeft,
 } from "lucide-react";
 
 const navigation = [
@@ -51,6 +53,7 @@ const navigation = [
       { name: "Equipments", href: "/admin/equipments", icon: Package },
       { name: "Group Sizes", href: "/admin/group-sizes", icon: Users },
       { name: "Pages", href: "/admin/pages", icon: FileText },
+      { name: "Page Descriptions", href: "/admin/page-intros", icon: AlignLeft },
       { name: "Legal Documents", href: "/admin/legal-documents", icon: ShieldCheck },
     ],
   },
@@ -60,6 +63,7 @@ const navigation = [
       { name: "Booking Enquiries", href: "/admin/booking-enquiries", icon: CalendarCheck2 },
       { name: "Custom Trips", href: "/admin/custom-trips", icon: SlidersHorizontal },
       { name: "Contact Messages", href: "/admin/contact-messages", icon: Mail },
+      { name: "Newsletter", href: "/admin/newsletter", icon: Mailbox },
     ],
   },
   {

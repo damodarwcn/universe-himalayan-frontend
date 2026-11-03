@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { TopBar } from "./top-bar";
 import { MainNav } from "./main-nav";
 import { Footer } from "./footer";
+import { PageIntroBanner } from "./page-intro-banner";
 import { MenuItemData, SiteSettings, FooterMenus } from "@/lib/server-api";
 
 interface PublicShellProps {
@@ -128,6 +129,7 @@ export function PublicShell({
         <MainNav menuItems={liveMenu} settings={liveSettings} />
       </header>
 
+      <PageIntroBanner />
       <div className="flex-1 w-full">{children}</div>
       <Footer settings={liveSettings} footerMenus={liveFooterMenus} />
     </div>

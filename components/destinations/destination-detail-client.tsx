@@ -237,7 +237,7 @@ export function DestinationDetailClient({ initialDestination, slug }: Destinatio
             </div>
 
             <Link
-              href={`/trips?destination=${destination.slug}`}
+              href={`/trips/destination/${destination.slug}`}
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#136CA7] hover:text-[#073B63] transition-colors"
             >
               <span>Browse all {destination.name} catalog</span>

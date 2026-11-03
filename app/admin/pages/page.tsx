@@ -23,6 +23,7 @@ interface PageItem {
   title: string;
   slug: string;
   short_description: string | null;
+  page_description: string | null;
   content: string | null;
   hero_image: string | null;
   meta_title: string | null;
@@ -35,6 +36,7 @@ const emptyForm = {
   title: "",
   slug: "",
   short_description: "",
+  page_description: "",
   content: "",
   hero_image: "",
   meta_title: "",
@@ -58,6 +60,7 @@ export default function AdminPagesPage() {
         title: editingItem.title,
         slug: editingItem.slug,
         short_description: editingItem.short_description || "",
+        page_description: editingItem.page_description || "",
         content: editingItem.content || "",
         hero_image: editingItem.hero_image || "",
         meta_title: editingItem.meta_title || "",
@@ -79,6 +82,7 @@ export default function AdminPagesPage() {
       title: form.title,
       slug: form.slug.trim() || undefined,
       short_description: form.short_description || undefined,
+      page_description: form.page_description || undefined,
       content: form.content || undefined,
       hero_image: form.hero_image || undefined,
       meta_title: form.meta_title || undefined,
@@ -206,6 +210,19 @@ export default function AdminPagesPage() {
             placeholder="Short summary shown under the page title"
             rows={2}
           />
+        </div>
+
+        <div className="space-y-2">
+          <TextEditor
+            value={form.page_description}
+            onChange={(v) => setForm({ ...form, page_description: v })}
+            label="Page Top Description (Rich Text)"
+            placeholder="Write a description that appears on top of the page content..."
+            minHeight="120px"
+          />
+          <p className="text-xs text-gray-400">
+            This rich text content appears above the main page content on the public site.
+          </p>
         </div>
 
         <div className="space-y-2">

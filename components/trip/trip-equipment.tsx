@@ -13,7 +13,7 @@ import {
   Backpack,
 } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
-import { parseEquipmentBullets } from "@/app/admin/equipments/page";
+import { parseEquipmentBullets } from "@/lib/equipment";
 
 interface EquipmentItem {
   id: number;

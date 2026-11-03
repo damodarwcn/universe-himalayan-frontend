@@ -127,6 +127,7 @@ export interface TripItem {
   is_bestselling: boolean;
   featured_image?: string;
   destination?: DestinationItem;
+  activity_preferences?: ActivityPreferenceItem[];
   facts?: TripFactItem;
 }
 
@@ -192,6 +193,25 @@ export interface ArticleItem {
   featured_image?: string;
   author_name?: string;
   published_at?: string;
+  views_count?: number;
+  article_category?: { id: number; name: string; slug?: string } | null;
+}
+
+export interface ArticleDetail extends ArticleItem {
+  content?: string | null;
+  author_email?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  seo_keywords?: string | null;
+}
+
+export interface ArticleCategoryItem {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  image?: string | null;
+  articles_count?: number;
 }
 
 export interface PageItem {
@@ -199,6 +219,7 @@ export interface PageItem {
   title: string;
   slug: string;
   short_description?: string | null;
+  page_description?: string | null;
   content?: string | null;
   hero_image?: string | null;
   meta_title?: string | null;
@@ -218,11 +239,16 @@ export interface LegalDocumentItem {
 export interface TeamMemberItem {
   id: number;
   name: string;
+  slug?: string;
   designation?: string | null;
+  bio?: string | null;
   image?: string | null;
   phone?: string | null;
   email?: string | null;
   whatsapp?: string | null;
+  social_links?: Record<string, string> | Array<{ platform?: string; url?: string }> | null;
+  is_active?: boolean;
+  sort_order?: number;
 }
 
 export interface CurrencyItem {
@@ -471,10 +497,10 @@ export async function getGlobalLayoutData(): Promise<{
       ...settings,
     },
     headerMenu: menuRes?.items || [
-      { id: 1, label: "Treks", url: "/trips?type=treks" },
-      { id: 2, label: "Tours", url: "/trips?type=tours" },
-      { id: 3, label: "Expeditions", url: "/trips?type=expeditions" },
-      { id: 4, label: "Climbing", url: "/trips?type=climbing" },
+      { id: 1, label: "Treks", url: "/trips/type/treks" },
+      { id: 2, label: "Tours", url: "/trips/type/tours" },
+      { id: 3, label: "Expeditions", url: "/trips/type/expeditions" },
+      { id: 4, label: "Climbing", url: "/trips/type/climbing" },
       { id: 5, label: "Destinations", url: "/destinations" },
       { id: 6, label: "Travel Guide", url: "/blogs" },
       { id: 7, label: "Contact Us", url: "/contact" },
@@ -529,10 +555,10 @@ export async function getTripBySlug(slug: string): Promise<{
   return {
     trip,
     headerMenu: menuRes?.items || [
-      { id: 1, label: "Treks", url: "/trips?type=treks" },
-      { id: 2, label: "Tours", url: "/trips?type=tours" },
-      { id: 3, label: "Expeditions", url: "/trips?type=expeditions" },
-      { id: 4, label: "Climbing", url: "/trips?type=climbing" },
+      { id: 1, label: "Treks", url: "/trips/type/treks" },
+      { id: 2, label: "Tours", url: "/trips/type/tours" },
+      { id: 3, label: "Expeditions", url: "/trips/type/expeditions" },
+      { id: 4, label: "Climbing", url: "/trips/type/climbing" },
       { id: 5, label: "Travel Guide", url: "/blogs" },
       { id: 6, label: "Contact Us", url: "/contact" },
     ],
@@ -552,6 +578,8 @@ export async function getAllTripsData(params?: {
   search?: string;
   type?: string;
   destination?: string;
+  activity?: string;
+  activity_preference_id?: string;
 }): Promise<{
   trips: TripItem[];
   destinations: DestinationItem[];
@@ -583,6 +611,40 @@ export async function getAllTripsData(params?: {
     tripsList = tripsList.filter(
       (t) => t.destination?.slug?.toLowerCase() === destSlug
     );
+  }
+
+  if (params?.activity) {
+    const actSlug = params.activity.toLowerCase();
+    tripsList = tripsList.filter((t) =>
+      (t.activity_preferences || []).some(
+        (a) => a.slug?.toLowerCase() === actSlug
+      )
+    );
+  }
+
+  if (params?.activity_preference_id) {
+    tripsList = tripsList.filter((t) =>
+      (t.activity_preferences || []).some(
+        (a) => String(a.id) === String(params.activity_preference_id)
+      )
+    );
+  }
+
+  if (params?.type) {
+    const typeMap: Record<string, string[]> = {
+      treks: ["trek", "treks", "trekking"],
+      tours: ["tour", "tours"],
+      expeditions: ["expedition", "expeditions"],
+      climbing: ["climbing", "climb", "peak climbing"],
+      hiking: ["hiking", "hike"],
+      adventure: ["adventure", "adventure sports"],
+    };
+    const keywords = typeMap[params.type.toLowerCase()] || [params.type.toLowerCase()];
+    tripsList = tripsList.filter((t) => {
+      const title = (t.title || "").toLowerCase();
+      const desc = (t.short_description || "").toLowerCase();
+      return keywords.some((kw) => title.includes(kw) || desc.includes(kw));
+    });
   }
 
   const settings: SiteSettings = {};
@@ -713,6 +775,58 @@ export async function getAboutData(): Promise<{
   };
 }
 
+export async function getTeamPageData(): Promise<{
+  members: TeamMemberItem[];
+  settings: SiteSettings;
+}> {
+  const [teamRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: TeamMemberItem[] } | TeamMemberItem[]>(
+      "/team-members/active?per_page=100",
+      []
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  return {
+    members: Array.isArray(teamRes) ? teamRes : (teamRes as { data?: TeamMemberItem[] })?.data || [],
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
+export async function getTeamMemberData(slug: string): Promise<{
+  member: TeamMemberItem | null;
+  otherMembers: TeamMemberItem[];
+  settings: SiteSettings;
+}> {
+  const [memberRes, teamRes, settingsRaw] = await Promise.all([
+    fetchFromApi<TeamMemberItem | { data?: TeamMemberItem } | null>(
+      `/team-members/slug/${slug}`,
+      null as unknown as TeamMemberItem
+    ),
+    fetchFromApi<{ data?: TeamMemberItem[] } | TeamMemberItem[]>(
+      "/team-members/active?per_page=100",
+      []
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  const member = memberRes
+    ? "data" in memberRes && memberRes.data
+      ? memberRes.data
+      : (memberRes as TeamMemberItem)
+    : null;
+
+  const members = Array.isArray(teamRes)
+    ? teamRes
+    : (teamRes as { data?: TeamMemberItem[] })?.data || [];
+
+  return {
+    member: member || null,
+    otherMembers: members.filter((m) => m.slug !== slug).slice(0, 4),
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
 export async function getLegalDocumentsData(): Promise<{
   documents: LegalDocumentItem[];
   page: PageItem | null;
@@ -832,6 +946,134 @@ export async function getDestinationBySlug(slug: string): Promise<{
   return {
     destination,
     settings,
+  };
+}
+
+export async function getActivityBySlug(slug: string): Promise<{
+  activity: ActivityPreferenceItem | null;
+}> {
+  const activityRes = await fetchFromApi<
+    { data?: ActivityPreferenceItem } | ActivityPreferenceItem
+  >(`/activity-preferences/slug/${slug}`, null as unknown as ActivityPreferenceItem);
+
+  const activity = activityRes
+    ? "data" in activityRes && activityRes.data
+      ? activityRes.data
+      : (activityRes as ActivityPreferenceItem)
+    : null;
+
+  return { activity: activity || null };
+}
+
+export async function getBlogListingData(): Promise<{
+  articles: ArticleItem[];
+  categories: ArticleCategoryItem[];
+  settings: SiteSettings;
+}> {
+  const [articlesRes, categoriesRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: ArticleItem[] } | ArticleItem[]>("/articles/published?per_page=60", []),
+    fetchFromApi<{ data?: ArticleCategoryItem[] } | ArticleCategoryItem[]>(
+      "/article-categories/active?per_page=100",
+      []
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  return {
+    articles: Array.isArray(articlesRes)
+      ? articlesRes
+      : (articlesRes as { data?: ArticleItem[] })?.data || [],
+    categories: Array.isArray(categoriesRes)
+      ? categoriesRes
+      : (categoriesRes as { data?: ArticleCategoryItem[] })?.data || [],
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
+export async function getBlogCategoryData(slug: string): Promise<{
+  category: ArticleCategoryItem | null;
+  articles: ArticleItem[];
+  categories: ArticleCategoryItem[];
+  settings: SiteSettings;
+}> {
+  const [categoryRes, categoriesRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: ArticleCategoryItem } | ArticleCategoryItem>(
+      "/article-categories/slug/" + encodeURIComponent(slug),
+      null as unknown as ArticleCategoryItem
+    ),
+    fetchFromApi<{ data?: ArticleCategoryItem[] } | ArticleCategoryItem[]>(
+      "/article-categories/active?per_page=100",
+      []
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  const category = categoryRes
+    ? "data" in categoryRes && categoryRes.data
+      ? categoryRes.data
+      : (categoryRes as ArticleCategoryItem)
+    : null;
+
+  const categories = Array.isArray(categoriesRes)
+    ? categoriesRes
+    : (categoriesRes as { data?: ArticleCategoryItem[] })?.data || [];
+
+  let articles: ArticleItem[] = [];
+  if (category?.id) {
+    const articlesRes = await fetchFromApi<{ data?: ArticleItem[] } | ArticleItem[]>(
+      `/articles/published?per_page=60&article_category_id=${category.id}`,
+      []
+    );
+    articles = Array.isArray(articlesRes)
+      ? articlesRes
+      : (articlesRes as { data?: ArticleItem[] })?.data || [];
+  }
+
+  return {
+    category: category || null,
+    articles,
+    categories,
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
+export async function getArticleBySlug(slug: string): Promise<{
+  article: ArticleDetail | null;
+  related: ArticleItem[];
+  settings: SiteSettings;
+}> {
+  const [articleRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: ArticleDetail } | ArticleDetail>(
+      `/articles/slug/${encodeURIComponent(slug)}`,
+      null as unknown as ArticleDetail
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  const article = articleRes
+    ? "data" in articleRes && articleRes.data
+      ? articleRes.data
+      : (articleRes as ArticleDetail)
+    : null;
+
+  let related: ArticleItem[] = [];
+  if (article?.article_category?.id) {
+    const relatedRes = await fetchFromApi<{ data?: ArticleItem[] } | ArticleItem[]>(
+      `/articles/published?per_page=4&article_category_id=${article.article_category.id}`,
+      []
+    );
+    related = (Array.isArray(relatedRes)
+      ? relatedRes
+      : (relatedRes as { data?: ArticleItem[] })?.data || []
+    )
+      .filter((a) => a.slug !== article.slug)
+      .slice(0, 3);
+  }
+
+  return {
+    article: article || null,
+    related,
+    settings: normalizeSettingsMap(settingsRaw),
   };
 }
 

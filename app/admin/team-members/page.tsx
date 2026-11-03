@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TextEditor } from "@/components/admin/text-editor";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -106,7 +107,7 @@ export default function TeamMembersPage() {
         onDelete={setDeleteItem}
       />
 
-      <CrudModal open={modalOpen} onOpenChange={setModalOpen} title={editingItem ? "Edit Team Member" : "Add Team Member"} onSubmit={handleSubmit} isLoading={isSubmitting} width="max-w-2xl">
+      <CrudModal open={modalOpen} onOpenChange={setModalOpen} title={editingItem ? "Edit Team Member" : "Add Team Member"} onSubmit={handleSubmit} isLoading={isSubmitting} width="max-w-3xl">
         <Tabs defaultValue="info">
           <TabsList>
             <TabsTrigger value="info">Info</TabsTrigger>
@@ -124,8 +125,13 @@ export default function TeamMembersPage() {
             </div>
             <ImageUpload value={form.image} onChange={(url) => setForm({ ...form, image: url })} label="Profile Photo" />
             <div className="space-y-2">
-              <Label>Bio</Label>
-              <Textarea value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Bio" />
+              <TextEditor
+                value={form.bio}
+                onChange={(v) => setForm({ ...form, bio: v })}
+                label="Bio (Rich Text)"
+                placeholder="Write the guide's story, experience and specialties..."
+                minHeight="200px"
+              />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">

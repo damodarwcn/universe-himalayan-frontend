@@ -46,12 +46,16 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
         </nav>
 
         <h1 className="font-clash font-bold text-xl sm:text-2xl lg:text-3xl text-[#172B3A] tracking-tight">
-          All Treks &amp; Expeditions
+          {params.search ? (
+            <>Search results for &ldquo;{params.search}&rdquo;</>
+          ) : (
+            <>All Treks &amp; Expeditions</>
+          )}
         </h1>
       </section>
 
       {/* Main Content Area */}
-      <TripsPageClient initialTrips={trips} />
+      <TripsPageClient initialTrips={trips} searchQuery={params.search} />
     </div>
   );
 }

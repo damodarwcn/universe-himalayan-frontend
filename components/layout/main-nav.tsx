@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { MenuItemData, SiteSettings, ActivityPreferenceItem, DestinationItem, TripItem } from "@/lib/server-api";
-import { ChevronDown, Heart, Search, Menu as MenuIcon, X, Mountain, ChevronRight, Loader2, MapPin, Compass } from "lucide-react";
+import { ChevronDown, Heart, Search, Menu as MenuIcon, X, Mountain, ChevronRight, Loader2, MapPin, Compass, ArrowRight, Calendar } from "lucide-react";
 import { getImageUrl } from "@/lib/utils";
 import { useWishlistContext } from "@/lib/wishlist-context";
 import { api } from "@/lib/api";
@@ -15,10 +17,10 @@ interface MainNavProps {
 }
 
 const DEFAULT_MENU_ITEMS: MenuItemData[] = [
-  { id: 1, label: "Treks", url: "/trips?type=treks" },
-  { id: 2, label: "Tours", url: "/trips?type=tours" },
-  { id: 3, label: "Expeditions", url: "/trips?type=expeditions" },
-  { id: 4, label: "Climbing", url: "/trips?type=climbing" },
+  { id: 1, label: "Treks", url: "/trips/type/treks" },
+  { id: 2, label: "Tours", url: "/trips/type/tours" },
+  { id: 3, label: "Expeditions", url: "/trips/type/expeditions" },
+  { id: 4, label: "Climbing", url: "/trips/type/climbing" },
   { id: 5, label: "Travel Guide", url: "/blogs" },
   { id: 6, label: "Contact Us", url: "/contact" },
 ];
@@ -126,11 +128,12 @@ function MegaMenuDropdown({
   // Get view-all link (for Categories mode)
   const getViewAllLink = () => {
     if (activeTab === "activities" && selectedId) {
-      return `/trips?activity_preference_id=${selectedId}`;
+      const act = activities.find((a) => a.id === selectedId);
+      return act ? `/trips/activity/${act.slug}` : "/trips";
     }
     if (activeTab === "destinations" && selectedId) {
       const dest = destinations.find((d) => d.id === selectedId);
-      return dest ? `/trips?destination=${dest.slug}` : "#";
+      return dest ? `/trips/destination/${dest.slug}` : "#";
     }
     return "#";
   };
@@ -578,11 +581,12 @@ function MobileMegaMenu({
 
   const getViewAllLink = () => {
     if (activeTab === "activities" && selectedId) {
-      return `/trips?activity_preference_id=${selectedId}`;
+      const act = activities.find((a) => a.id === selectedId);
+      return act ? `/trips/activity/${act.slug}` : "/trips";
     }
     if (activeTab === "destinations" && selectedId) {
       const dest = destinations.find((d) => d.id === selectedId);
-      return dest ? `/trips?destination=${dest.slug}` : "#";
+      return dest ? `/trips/destination/${dest.slug}` : "#";
     }
     return "#";
   };
@@ -794,9 +798,297 @@ function MobileMegaMenu({
   );
 }
 
+/* ── Search Overlay Component ── */
+function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<TripItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  // Focus input when overlay opens
+  useEffect(() => {
+    if (open) {
+      setSearchQuery("");
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+    }
+  }, [open]);
+
+  // Close on Escape key
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
+  // Lock body scroll when overlay is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  // Debounced search
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q || q.length < 2) {
+      setSuggestions([]);
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    const timer = setTimeout(() => {
+      api
+        .get<TripItem[] | { data?: TripItem[] }>("/trips/search", { search: q, per_page: 6 })
+        .then((res) => {
+          let list: TripItem[] = [];
+          if (Array.isArray(res.data)) {
+            list = res.data;
+          } else if (res.data && "data" in res.data && Array.isArray(res.data.data)) {
+            list = res.data.data;
+          }
+          setSuggestions(list);
+        })
+        .catch(() => setSuggestions([]))
+        .finally(() => setIsLoading(false));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setShowSuggestions(false);
+    if (searchQuery.trim()) {
+      router.push(`/trips?search=${encodeURIComponent(searchQuery.trim())}`);
+      onClose();
+    } else {
+      router.push("/trips");
+      onClose();
+    }
+  };
+
+  const handleSelectTrip = (slug: string) => {
+    setShowSuggestions(false);
+    router.push(`/trips/${slug}`);
+    onClose();
+  };
+
+  // Click outside to close
+  useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open, onClose]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh] px-4">
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in-50 duration-200" />
+
+      {/* Search Panel */}
+      <div
+        ref={containerRef}
+        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in-50 zoom-in-98 duration-200"
+      >
+        {/* Search Input */}
+        <form onSubmit={handleSearch} className="flex items-center gap-3 p-4 border-b border-gray-100">
+          <Search className="w-5 h-5 text-gray-400 shrink-0" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={searchQuery}
+            onFocus={() => setShowSuggestions(true)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setShowSuggestions(true);
+            }}
+            placeholder="Search trips, treks, destinations..."
+            className="flex-1 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none font-medium"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSuggestions([]);
+                inputRef.current?.focus();
+              }}
+              className="p-1.5 text-gray-400 hover:text-gray-600 rounded-full transition-colors"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+          >
+            ESC
+          </button>
+        </form>
+
+        {/* Suggestions Dropdown */}
+        {showSuggestions && searchQuery.trim().length >= 2 && (
+          <div className="max-h-[50vh] overflow-y-auto">
+            {isLoading && suggestions.length === 0 ? (
+              <div className="flex items-center justify-center py-8 gap-2 text-gray-500 text-sm">
+                <Loader2 className="w-5 h-5 animate-spin text-[#32A85A]" />
+                <span>Searching trips...</span>
+              </div>
+            ) : suggestions.length > 0 ? (
+              <div className="py-2">
+                <div className="px-4 py-1 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                  Suggested Treks &amp; Expeditions
+                </div>
+                {suggestions.map((trip) => {
+                  const price = trip.discount > 0
+                    ? trip.default_price - trip.discount
+                    : trip.default_price;
+                  return (
+                    <div
+                      key={trip.id}
+                      onClick={() => handleSelectTrip(trip.slug)}
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-emerald-50/70 cursor-pointer transition-colors group/item"
+                    >
+                      <div className="relative w-12 h-12 rounded-md overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
+                        {trip.featured_image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={getImageUrl(trip.featured_image)}
+                            alt={trip.title}
+                            className="w-full h-full object-cover group-hover/item:scale-105 transition-transform"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-300">
+                            <Mountain className="w-5 h-5" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-poppins font-semibold text-xs sm:text-[13px] text-[#073B63] group-hover/item:text-[#32A85A] transition-colors truncate">
+                          {trip.title}
+                        </h4>
+                        <div className="flex items-center gap-3 text-[11px] text-gray-500 mt-0.5">
+                          {trip.destination?.name && (
+                            <span className="flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-[#136CA7]" />
+                              <span className="truncate">{trip.destination.name}</span>
+                            </span>
+                          )}
+                          {trip.facts?.duration && (
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3 text-[#32A85A]" />
+                              <span>{trip.facts.duration}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      {price > 0 && (
+                        <div className="text-right shrink-0">
+                          <span className="font-poppins font-bold text-xs text-[#073B63]">
+                            ${price.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                <div className="p-2 border-t border-gray-100 bg-gray-50/70">
+                  <button
+                    type="button"
+                    onClick={handleSearch}
+                    className="w-full py-2 px-3 text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <span>See all results for &ldquo;{searchQuery}&rdquo;</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="p-6 text-center text-sm text-gray-500">
+                No matching trips found for &ldquo;{searchQuery}&rdquo;.
+                <div className="mt-2">
+                  <button
+                    type="button"
+                    onClick={handleSearch}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#136CA7] hover:underline"
+                  >
+                    <span>Search all catalog</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Quick Links when no search */}
+        {(!searchQuery.trim() || searchQuery.trim().length < 2) && (
+          <div className="p-4">
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/trips"
+                onClick={onClose}
+                className="px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-emerald-50 hover:text-[#32A85A] rounded-full transition-colors"
+              >
+                All Trips
+              </Link>
+              <Link
+                href="/destinations"
+                onClick={onClose}
+                className="px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-emerald-50 hover:text-[#32A85A] rounded-full transition-colors"
+              >
+                Destinations
+              </Link>
+              <Link
+                href="/about"
+                onClick={onClose}
+                className="px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-emerald-50 hover:text-[#32A85A] rounded-full transition-colors"
+              >
+                About Us
+              </Link>
+              <Link
+                href="/contact"
+                onClick={onClose}
+                className="px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-emerald-50 hover:text-[#32A85A] rounded-full transition-colors"
+              >
+                Contact
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 /* ── Main Nav ── */
 export function MainNav({ menuItems, settings }: MainNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [expandedMobileMenu, setExpandedMobileMenu] = useState<number | null>(null);
   const { ids, hydrated } = useWishlistContext();
   const wishlistCount = hydrated ? ids.length : 0;
@@ -974,13 +1266,14 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
 
         {/* Right Search & Wishlist */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link
-            href="/trips"
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
             aria-label="Search trips"
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 hover:bg-white border border-gray-200 flex items-center justify-center text-gray-700 hover:text-[#136CA7] shadow-xs transition-all"
           >
             <Search className="w-4 h-4" />
-          </Link>
+          </button>
 
           {/* Wishlist Link with Dynamic Count Badge */}
           <Link
@@ -1115,6 +1408,9 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
           </div>
         </div>
       )}
+
+      {/* Search Overlay */}
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </nav>
   );
 }

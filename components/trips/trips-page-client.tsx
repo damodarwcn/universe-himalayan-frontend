@@ -6,16 +6,28 @@ import Image from "next/image";
 import { TripItem } from "@/lib/server-api";
 import { api } from "@/lib/api";
 import { getImageUrl } from "@/lib/utils";
-import { MapPin, Calendar, ArrowRight, Mountain } from "lucide-react";
+import { MapPin, Calendar, ArrowRight, Mountain, Search, X } from "lucide-react";
 
 interface TripsPageClientProps {
   initialTrips: TripItem[];
+  searchQuery?: string;
 }
 
-export function TripsPageClient({ initialTrips }: TripsPageClientProps) {
+export function TripsPageClient({ initialTrips, searchQuery }: TripsPageClientProps) {
   const [trips, setTrips] = useState<TripItem[]>(initialTrips);
 
   useEffect(() => {
+    const filterByQuery = (list: TripItem[]): TripItem[] => {
+      const q = searchQuery?.trim().toLowerCase();
+      if (!q) return list;
+      return list.filter(
+        (t) =>
+          t.title.toLowerCase().includes(q) ||
+          t.short_description?.toLowerCase().includes(q) ||
+          t.destination?.name.toLowerCase().includes(q)
+      );
+    };
+
     // If SSR data is missing due to Vercel being blocked, fetch in browser
     if (!initialTrips || initialTrips.length === 0) {
       api
@@ -24,14 +36,33 @@ export function TripsPageClient({ initialTrips }: TripsPageClientProps) {
           const list = Array.isArray(res.data)
             ? res.data
             : (res.data as { data?: TripItem[] })?.data || [];
-          if (list.length > 0) setTrips(list);
+          if (list.length > 0) setTrips(filterByQuery(list));
         })
         .catch((err) => console.error("Client trips fetch error:", err));
     }
-  }, [initialTrips]);
+  }, [initialTrips, searchQuery]);
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-12 sm:pb-16">
+      {searchQuery && (
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 rounded-lg border border-[#DCEAF4] bg-white px-4 py-3">
+          <div className="flex items-center gap-2 text-sm text-[#173B50]">
+            <Search className="w-4 h-4 text-[#136CA7]" />
+            <span>
+              <strong>{trips.length}</strong> result{trips.length === 1 ? "" : "s"} for{" "}
+              <strong>&ldquo;{searchQuery}&rdquo;</strong>
+            </span>
+          </div>
+          <Link
+            href="/trips"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#5D7180] hover:text-[#0F5A8F]"
+          >
+            <X className="w-3.5 h-3.5" />
+            Clear search
+          </Link>
+        </div>
+      )}
+
       {/* Trips Grid */}
       {trips.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">

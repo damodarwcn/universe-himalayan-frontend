@@ -7,6 +7,7 @@ import { SiteSettings, MenuItemData, FooterMenus } from "@/lib/server-api";
 import { Phone, Mail, MapPin, Mountain } from "lucide-react";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 interface FooterProps {
   settings: SiteSettings;
@@ -19,14 +20,16 @@ const DEFAULT_COMPANY_ITEMS: MenuItemData[] = [
   { id: 3, label: "Nepal at a glance", url: "/nepal-at-a-glance" },
   { id: 4, label: "About Nepal", url: "/about" },
   { id: 5, label: "Volunteering in Nepal", url: "/volunteering" },
+  { id: 6, label: "Our Team", url: "/team" },
+  { id: 7, label: "Travel Guide", url: "/blogs" },
 ];
 
 const DEFAULT_ACTIVITIES_ITEMS: MenuItemData[] = [
-  { id: 1, label: "Trekking in Nepal", url: "/trips?type=treks" },
-  { id: 2, label: "Nepal tour", url: "/trips?type=tours" },
-  { id: 3, label: "Nepal Hiking", url: "/trips?type=hiking" },
-  { id: 4, label: "Climbing & Expedition", url: "/trips?type=climbing" },
-  { id: 5, label: "Adventure sports", url: "/trips?type=adventure" },
+  { id: 1, label: "Trekking in Nepal", url: "/trips/type/treks" },
+  { id: 2, label: "Nepal tour", url: "/trips/type/tours" },
+  { id: 3, label: "Nepal Hiking", url: "/trips/type/hiking" },
+  { id: 4, label: "Climbing & Expedition", url: "/trips/type/climbing" },
+  { id: 5, label: "Adventure sports", url: "/trips/type/adventure" },
 ];
 
 const DEFAULT_NEPAL_TREKKING_ITEMS: MenuItemData[] = [
@@ -47,6 +50,7 @@ const DEFAULT_TOP_SELLER_ITEMS: MenuItemData[] = [
 
 export function Footer({ settings, footerMenus }: FooterProps) {
   const [emailInput, setEmailInput] = useState("");
+  const [subscribing, setSubscribing] = useState(false);
   const siteName = settings.site_name || "Universe Himalayan Treks Pvt. Ltd";
   const email = settings.site_email || "info@universehimayantrek@gmail.com";
   const phone = settings.site_phone || "+977 1 4700000";
@@ -96,11 +100,20 @@ export function Footer({ settings, footerMenus }: FooterProps) {
 
   const associationsToDisplay = dynamicAssociations.length > 0 ? dynamicAssociations : defaultAssociations;
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailInput.trim()) return;
-    toast.success("Thank you for subscribing to our newsletter!");
-    setEmailInput("");
+    setSubscribing(true);
+    try {
+      await api.post("/newsletter/subscribe", { email: emailInput.trim() });
+      toast.success("Thank you for subscribing to our newsletter!");
+      setEmailInput("");
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string };
+      toast.error(apiErr?.message || "Failed to subscribe. Please try again.");
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -149,9 +162,10 @@ export function Footer({ settings, footerMenus }: FooterProps) {
               />
               <button
                 type="submit"
-                className="h-11 px-8 rounded-sm bg-[#1E6B9E] hover:bg-[#185a86] font-poppins font-semibold text-sm text-white transition-colors shrink-0 shadow-md"
+                disabled={subscribing}
+                className="h-11 px-8 rounded-sm bg-[#1E6B9E] hover:bg-[#185a86] font-poppins font-semibold text-sm text-white transition-colors shrink-0 shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Subscribe
+                {subscribing ? "Subscribing..." : "Subscribe"}
               </button>
             </form>
             <p className="text-[11px] font-poppins text-white/70 leading-relaxed max-w-lg">
