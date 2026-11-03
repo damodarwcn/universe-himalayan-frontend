@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { Home } from "lucide-react";
-import { getAllTripsData } from "@/lib/server-api";
+import { getAllTripsData, getSiteSettings } from "@/lib/server-api";
+import { buildSeo } from "@/lib/seo";
 import { TripsPageClient } from "@/components/trips/trips-page-client";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +17,14 @@ interface TripsPageProps {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: "All Treks & Expeditions | Universe Himalayan Treks",
-    description: "Explore all trekking routes, mountain expeditions, and peak climbing adventures in Nepal.",
-  };
+  const settings = await getSiteSettings();
+  const siteName = settings.site_name || "Universe Himalayan Treks";
+  return buildSeo(settings, {
+    title: `All Treks & Expeditions | ${siteName}`,
+    description:
+      "Explore all trekking routes, mountain expeditions, and peak climbing adventures in Nepal.",
+    path: "/trips",
+  });
 }
 
 export default async function TripsPage({ searchParams }: TripsPageProps) {

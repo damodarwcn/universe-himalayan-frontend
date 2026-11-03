@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { FilePicker } from "@/components/admin/file-picker";
+import { SettingsSeoTab } from "@/components/admin/settings-seo-tab";
 
 interface SimpleTrip {
   id: number;
@@ -704,43 +705,14 @@ export default function SettingsPage() {
 
         {/* SEO */}
         <TabsContent value="seo">
-          <Card>
-            <CardHeader>
-              <CardTitle>SEO Settings</CardTitle>
-              <CardDescription>Search engine optimization settings</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label>Default Meta Title</Label>
-                <Input value={settings.seo_title || ""} onChange={(e) => updateSetting("seo_title", e.target.value)} placeholder="SEO title" />
-              </div>
-              <div className="space-y-2">
-                <Label>Default Meta Description</Label>
-                <Textarea value={settings.seo_description || ""} onChange={(e) => updateSetting("seo_description", e.target.value)} placeholder="SEO description" rows={3} />
-              </div>
-              <div className="space-y-2">
-                <Label>Default Meta Keywords</Label>
-                <Input value={settings.seo_keywords || ""} onChange={(e) => updateSetting("seo_keywords", e.target.value)} placeholder="keyword1, keyword2" />
-              </div>
-              <div className="space-y-2">
-                <Label>Google Analytics ID</Label>
-                <Input value={settings.google_analytics_id || ""} onChange={(e) => updateSetting("google_analytics_id", e.target.value)} placeholder="G-XXXXXXXXXX" />
-              </div>
-              <div className="space-y-2">
-                <ImageUpload
-                  label="Default OG / Social Share Image"
-                  value={settings.seo_og_image}
-                  onChange={(url) => updateSetting("seo_og_image", url || "")}
-                />
-              </div>
-              <Button onClick={() => handleSave("seo")} disabled={isSaving}>
-                <Save className="h-4 w-4 mr-1" /> Save SEO
-              </Button>
-            </CardContent>
-          </Card>
+          <SettingsSeoTab
+            settings={settings}
+            updateSetting={updateSetting}
+            onSave={() => handleSave("seo")}
+            isSaving={isSaving}
+          />
         </TabsContent>
 
-        {/* Hero Slider */}
         <TabsContent value="slider">
           <Card>
             <CardHeader>

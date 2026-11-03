@@ -11,6 +11,8 @@ export interface DestinationItem {
   trips_count?: number;
   seo_title?: string | null;
   seo_description?: string | null;
+  seo_keywords?: string | null;
+  seo_og_image?: string | null;
 }
 
 export interface TripFactItem {
@@ -212,6 +214,10 @@ export interface ArticleCategoryItem {
   description?: string | null;
   image?: string | null;
   articles_count?: number;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  seo_keywords?: string | null;
+  seo_og_image?: string | null;
 }
 
 export interface PageItem {
@@ -270,6 +276,10 @@ export interface ActivityPreferenceItem {
   image?: string | null;
   is_active: boolean;
   sort_order?: number;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  seo_keywords?: string | null;
+  seo_og_image?: string | null;
 }
 
 export interface MegaMenuTripItem {
@@ -307,6 +317,63 @@ export interface SiteSettings {
   site_whatsapp?: string;
   site_description?: string;
   site_logo?: string;
+  site_favicon?: string;
+  site_favicon_32?: string;
+  site_icon_192?: string;
+  site_apple_icon?: string;
+  seo_title?: string;
+  seo_description?: string;
+  seo_keywords?: string;
+  seo_canonical_base?: string;
+  seo_robots?: string;
+  seo_noindex?: string;
+  seo_og_image?: string;
+  seo_og_default_image?: string;
+  seo_og_trip_image?: string;
+  seo_og_blog_image?: string;
+  seo_og_page_image?: string;
+  seo_og_locale?: string;
+  seo_twitter_card?: string;
+  seo_twitter_site?: string;
+  seo_google_verification?: string;
+  seo_bing_verification?: string;
+  seo_robots_txt?: string;
+  seo_robots_custom?: string;
+  google_analytics_id?: string;
+  schema_enabled?: string;
+  schema_org_type?: string;
+  schema_org_name?: string;
+  schema_org_legal_name?: string;
+  schema_org_logo?: string;
+  schema_org_description?: string;
+  schema_org_phone?: string;
+  schema_org_email?: string;
+  schema_org_price_range?: string;
+  schema_org_founding_year?: string;
+  schema_org_lat?: string;
+  schema_org_lng?: string;
+  schema_org_rating_value?: string;
+  schema_org_review_count?: string;
+  schema_same_as?: string;
+  schema_search_action?: string;
+  schema_breadcrumbs?: string;
+  schema_product_enabled?: string;
+  schema_product_brand?: string;
+  schema_product_currency?: string;
+  schema_product_availability?: string;
+  schema_product_condition?: string;
+  schema_product_include_rating?: string;
+  schema_product_valid_days?: string;
+  schema_article_enabled?: string;
+  schema_address_street?: string;
+  schema_address_city?: string;
+  schema_address_region?: string;
+  schema_address_postal?: string;
+  schema_address_country?: string;
+  llms_enabled?: string;
+  llms_summary?: string;
+  llms_sections?: string;
+  llms_extra_md?: string;
   social_facebook?: string;
   social_instagram?: string;
   social_youtube?: string;

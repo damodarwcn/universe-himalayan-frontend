@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Home } from "lucide-react";
-import { getAllTripsData } from "@/lib/server-api";
+import { getAllTripsData, getSiteSettings } from "@/lib/server-api";
+import { buildSeo } from "@/lib/seo";
 import { TripsPageClient } from "@/components/trips/trips-page-client";
 
 export const dynamic = "force-dynamic";
@@ -25,10 +26,13 @@ export async function generateMetadata({
 }: TypeTripsPageProps): Promise<Metadata> {
   const { slug } = await params;
   const label = TYPE_LABELS[slug] || slug;
-  return {
-    title: `${label} in Nepal | Universe Himalayan Treks`,
+  const settings = await getSiteSettings();
+  const siteName = settings.site_name || "Universe Himalayan Treks";
+  return buildSeo(settings, {
+    title: `${label} in Nepal | ${siteName}`,
     description: `Explore all ${label.toLowerCase()} and adventures in the Himalayas.`,
-  };
+    path: `/trips/type/${slug}`,
+  });
 }
 
 export default async function TypeTripsPage({ params }: TypeTripsPageProps) {

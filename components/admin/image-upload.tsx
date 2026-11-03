@@ -12,9 +12,10 @@ interface ImageUploadProps {
   onChange: (url: string | null) => void;
   label?: string;
   accept?: string;
+  square?: boolean;
 }
 
-export function ImageUpload({ value, onChange, label = "Image" }: ImageUploadProps) {
+export function ImageUpload({ value, onChange, label = "Image", square }: ImageUploadProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
@@ -22,7 +23,11 @@ export function ImageUpload({ value, onChange, label = "Image" }: ImageUploadPro
       <Label>{label}</Label>
       {value ? (
         <div className="relative group w-full max-w-xs">
-          <div className="aspect-video rounded-[2px] overflow-hidden border border-gray-200 bg-gray-50">
+          <div
+            className={`${
+              square ? "aspect-square h-24" : "aspect-video"
+            } rounded-[2px] overflow-hidden border border-gray-200 bg-gray-50`}
+          >
             <img src={getImageUrl(value)} alt={label} className="w-full h-full object-cover" />
           </div>
           <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">

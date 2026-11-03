@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import { getAllTripsData, getDestinationBySlug } from "@/lib/server-api";
+import { buildBreadcrumbSchema, buildSeo } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { TripsPageClient } from "@/components/trips/trips-page-client";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +17,19 @@ export async function generateMetadata({
   params,
 }: DestinationTripsPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { destination } = await getDestinationBySlug(slug);
+  const { destination, settings } = await getDestinationBySlug(slug);
   const name = destination?.name || slug;
-  return {
-    title: `${name} Trips & Treks | Universe Himalayan Treks`,
-    description: `Explore all trips and treks in ${name}. Find your next adventure in the ${name} region.`,
-  };
+  const siteName = settings.site_name || "Universe Himalayan Treks";
+  return buildSeo(settings, {
+    title: `${name} Trips & Treks | ${siteName}`,
+    description:
+      destination?.seo_description ||
+      `Explore all trips and treks in ${name}. Find your next adventure in the ${name} region.`,
+    keywords: destination?.seo_keywords,
+    path: `/trips/destination/${slug}`,
+    kind: "page",
+    image: destination?.seo_og_image || destination?.image,
+  });
 }
 
 export default async function DestinationTripsPage({
@@ -31,9 +40,16 @@ export default async function DestinationTripsPage({
   const { trips } = await getAllTripsData({ destination: slug });
 
   const destName = destination?.name || slug;
+  const { settings } = await getDestinationBySlug(slug);
+  const breadcrumb = buildBreadcrumbSchema(settings, [
+    { name: "Home", path: "/" },
+    { name: "Trips", path: "/trips" },
+    { name: destName, path: `/trips/destination/${slug}` },
+  ]);
 
   return (
     <div className="bg-[#F2FAFF] font-poppins text-[#172B3A] antialiased min-h-screen">
+      <JsonLd data={breadcrumb} />
       {/* Page header */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8">
         <nav

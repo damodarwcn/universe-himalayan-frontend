@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Home } from "lucide-react";
-import { getBlogListingData } from "@/lib/server-api";
+import { getBlogListingData, getSiteSettings } from "@/lib/server-api";
+import { buildSeo } from "@/lib/seo";
 import { BlogListClient } from "@/components/pages/blog-list-client";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = {
-  title: "Travel Guides & Trekking Tips | Universe Himalayan Treks",
-  description:
-    "Nepal travel guides, trekking tips, packing advice and cultural stories from our mountain team.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const siteName = settings.site_name || "Universe Himalayan Treks";
+  return buildSeo(settings, {
+    title: `Travel Guides & Trekking Tips | ${siteName}`,
+    description:
+      "Nepal travel guides, trekking tips, packing advice and cultural stories from our mountain team.",
+    path: "/blogs",
+    kind: "page",
+  });
+}
 
 export default async function BlogsPage() {
   const { articles, categories } = await getBlogListingData();

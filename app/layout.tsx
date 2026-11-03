@@ -5,6 +5,8 @@ import { WishlistProvider } from "@/lib/wishlist-context";
 import { getGlobalLayoutData } from "@/lib/server-api";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Toaster } from "sonner";
+import { buildOrganizationSchema, buildSeo, buildWebsiteSchema } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,13 +36,27 @@ const roboto = Roboto({
   weight: ["400", "500", "700", "900"],
 });
 
-export const metadata: Metadata = {
-  title: "Universe Himalayan Treks | Adventure Beyond the Ordinary",
-  description: "Specialized in Himalayan Trekking, Peak Climbing, and Tailor-Made Expeditions across Nepal.",
-  icons: {
-    icon: "https://universehimalayantreks.com/storage/1774959073_logo.png",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getGlobalLayoutData();
+  const siteName = settings.site_name || "Universe Himalayan Treks";
+  const seo = buildSeo(settings, {
+    title: settings.seo_title || `${siteName} | Adventure Beyond the Ordinary`,
+    description:
+      settings.seo_description ||
+      "Specialized in Himalayan Trekking, Peak Climbing, and Tailor-Made Expeditions across Nepal.",
+    path: "/",
+  });
+
+  return {
+    ...seo,
+    title: {
+      default: (seo.title as string) || siteName,
+      template: `%s`,
+    },
+    applicationName: siteName,
+    manifest: "/manifest.webmanifest",
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +66,11 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const layoutData = await getGlobalLayoutData();
+  const globalSchema = [
+    buildOrganizationSchema(layoutData.settings),
+    buildWebsiteSchema(layoutData.settings),
+  ].filter(Boolean);
+  const analyticsId = layoutData.settings.google_analytics_id;
 
   return (
     <html
@@ -64,6 +85,20 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-white text-gray-900 antialiased font-[family-name:var(--font-inter)]">
+        <JsonLd data={globalSchema} />
+        {analyticsId && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${analyticsId}');`,
+              }}
+            />
+          </>
+        )}
         <AuthProvider>
           <WishlistProvider>
             <PublicShell

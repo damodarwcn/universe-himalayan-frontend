@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Home } from "lucide-react";
-import { getAllTripsData, getActivityBySlug } from "@/lib/server-api";
+import { getAllTripsData, getActivityBySlug, getSiteSettings } from "@/lib/server-api";
+import { buildSeo } from "@/lib/seo";
 import { TripsPageClient } from "@/components/trips/trips-page-client";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +18,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const { activity } = await getActivityBySlug(slug);
   const name = activity?.name || slug;
-  return {
-    title: `${name} Trips & Adventures | Universe Himalayan Treks`,
-    description: `Browse all ${name.toLowerCase()} trips and adventures in the Himalayas.`,
-  };
+  const settings = await getSiteSettings();
+  const siteName = settings.site_name || "Universe Himalayan Treks";
+  return buildSeo(settings, {
+    title: activity?.seo_title || `${name} in Nepal | ${siteName}`,
+    description:
+      activity?.seo_description ||
+      `Explore all ${name.toLowerCase()} adventures and trips in the Himalayas.`,
+    keywords: activity?.seo_keywords,
+    path: `/trips/activity/${slug}`,
+    kind: "page",
+    image: activity?.seo_og_image || activity?.image,
+  });
 }
 
 export default async function ActivityTripsPage({

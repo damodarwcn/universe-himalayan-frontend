@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Home } from "lucide-react";
-import { getBlogCategoryData } from "@/lib/server-api";
+import { getBlogCategoryData, getSiteSettings } from "@/lib/server-api";
+import { buildSeo } from "@/lib/seo";
 import { BlogListClient } from "@/components/pages/blog-list-client";
 
 export const dynamic = "force-dynamic";
@@ -16,11 +17,19 @@ export async function generateMetadata({
 }: BlogCategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
   const { category } = await getBlogCategoryData(slug);
+  const settings = await getSiteSettings();
+  const siteName = settings.site_name || "Universe Himalayan Treks";
   const name = category?.name || slug;
-  return {
-    title: `${name} Travel Guides | Universe Himalayan Treks`,
-    description: `Read ${name.toLowerCase()} travel guides and advice from Universe Himalayan Treks.`,
-  };
+  return buildSeo(settings, {
+    title: category?.seo_title || `${name} Travel Guides | ${siteName}`,
+    description:
+      category?.seo_description ||
+      `Read ${name.toLowerCase()} travel guides and advice from ${siteName}.`,
+    keywords: category?.seo_keywords,
+    path: `/blogs/category/${slug}`,
+    kind: "page",
+    image: category?.seo_og_image || category?.image,
+  });
 }
 
 export default async function BlogCategoryPage({ params }: BlogCategoryPageProps) {
