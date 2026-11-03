@@ -35,6 +35,18 @@ interface Destination {
   seo_keywords: string | null;
   seo_og_image: string | null;
 }
+interface DestinationForm {
+  name: string;
+  country_id: string;
+  description: string;
+  is_active: boolean;
+  sort_order: number;
+  image: string | null;
+  seo_title: string;
+  seo_description: string;
+  seo_keywords: string;
+  seo_og_image: string | null;
+}
 
 export default function DestinationsPage() {
   const { data, pagination, isSubmitting, page, setPage, handleSearch, create, update, remove } =
@@ -45,7 +57,7 @@ export default function DestinationsPage() {
   const [editingItem, setEditingItem] = useState<Destination | null>(null);
   const [deleteItem, setDeleteItem] = useState<Destination | null>(null);
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<DestinationForm>({
     name: "",
     country_id: "",
     description: "",
@@ -65,9 +77,9 @@ export default function DestinationsPage() {
   useEffect(() => {
     if (editingItem) {
       setForm({
-        name: editingItem.name,
-        country_id: String(editingItem.country_id),
-        description: editingItem.description || "",
+        name: editingItem?.name || "",
+        country_id: String(editingItem?.country_id || ""),
+        description: editingItem?.description || "",
         is_active: editingItem.is_active,
         sort_order: editingItem.sort_order || 0,
         image: editingItem.image || null,
@@ -84,7 +96,10 @@ export default function DestinationsPage() {
   const handleSubmit = async () => {
     if (!form.name.trim()) { toast.error("Name is required"); return; }
     if (!form.country_id) { toast.error("Country is required"); return; }
-    const payload = { ...form, country_id: Number(form.country_id) };
+    const payload = {
+      ...form,
+      country_id: Number(form.country_id),
+    };
     const success = editingItem ? await update(editingItem.id, payload) : await create(payload);
     if (success) { setModalOpen(false); setEditingItem(null); }
   };

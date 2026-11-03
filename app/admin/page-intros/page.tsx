@@ -102,7 +102,7 @@ export default function AdminPageDescriptionsPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Page Descriptions</h1>
         <p className="text-gray-500 mt-1">
-          Rich text shown above the content of each public page. Leave a page empty to hide it.
+          Rich text shown above the content of each fixed page (Destinations, Activities, Trips and more). Leave a page empty to hide it.
         </p>
       </div>
 

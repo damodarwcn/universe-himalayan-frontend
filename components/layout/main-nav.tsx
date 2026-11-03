@@ -62,6 +62,7 @@ function MegaMenuDropdown({
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
+  const isActivityList = item.mega_config?.mega_type === "activities";
   const isSpecificTrips =
     item.mega_config?.mega_type === "trips" ||
     ((item.mega_config?.trip_ids?.length || 0) > 0 &&
@@ -108,7 +109,7 @@ function MegaMenuDropdown({
 
   // Auto-select first item when tab changes (for Categories mode)
   useEffect(() => {
-    if (isSpecificTrips) return;
+    if (isSpecificTrips || isActivityList) return;
     const list = activeTab === "activities" ? activities : destinations;
     if (list.length > 0) {
       setSelectedId(list[0].id);
@@ -119,7 +120,7 @@ function MegaMenuDropdown({
 
   // Fetch trips when selected category item changes (for Categories mode)
   useEffect(() => {
-    if (isSpecificTrips) return;
+    if (isSpecificTrips || isActivityList) return;
     if (!selectedId) {
       setTrips([]);
       return;
@@ -168,8 +169,77 @@ function MegaMenuDropdown({
 
   // Don't render if nothing to show or if not open
   if (!isOpen) return null;
-  if (!isSpecificTrips && !hasActivities && !hasDestinations) return null;
+  if (isActivityList && activityIds.length === 0) return null;
+  if (!isActivityList && !isSpecificTrips && !hasActivities && !hasDestinations) return null;
   if (isSpecificTrips && tripIds.length === 0) return null;
+
+  /* ── Render Type 3: Activity Preferences Mega Menu (direct links) ── */
+  if (isActivityList) {
+    return (
+      <div
+        className="absolute left-3 sm:left-6 lg:left-8 right-3 sm:right-6 lg:right-8 top-full z-50 pt-2 animate-in fade-in-50 zoom-in-98 duration-150"
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
+        {/* Invisible hover bridge */}
+        <div className="absolute -top-3 left-0 right-0 h-4 bg-transparent" />
+        <div className="w-full flex flex-col bg-white border border-gray-100 shadow-2xl rounded-[4px] overflow-hidden p-5">
+          <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#32A85A] flex items-center justify-center">
+                <Compass className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">{item.label}</h3>
+                <p className="text-[11px] text-gray-500">Browse adventures by activity</p>
+              </div>
+            </div>
+            <Link
+              href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/activities"}
+              onClick={onClose}
+              className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
+            >
+              <span>View All Activities</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {activities.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-gray-400 gap-1.5">
+              <Compass className="w-9 h-9 opacity-40" />
+              <p className="text-xs">No activities found for this selection.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {activities.map((act) => (
+                <Link
+                  key={act.id}
+                  href={`/activities/${act.slug}`}
+                  onClick={onClose}
+                  className="group/act flex items-center gap-2.5 rounded-[4px] p-2 hover:bg-emerald-50/70 transition-colors"
+                >
+                  {act.image ? (
+                    <img
+                      src={getImageUrl(act.image)}
+                      alt={act.name}
+                      className="w-10 h-10 rounded-lg object-cover shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
+                      <Compass className="w-4 h-4 text-[#32A85A]" />
+                    </div>
+                  )}
+                  <span className="text-xs font-semibold text-gray-800 group-hover/act:text-[#32A85A] transition-colors truncate">
+                    {act.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   /* ── Render Type 2: Specific Trips Mega Menu (Only Added Trips) ── */
   if (isSpecificTrips) {
@@ -520,6 +590,7 @@ function MobileMegaMenu({
   allDestinations: DestinationItem[];
   onClose: () => void;
 }) {
+  const isActivityList = item.mega_config?.mega_type === "activities";
   const isSpecificTrips =
     item.mega_config?.mega_type === "trips" ||
     ((item.mega_config?.trip_ids?.length || 0) > 0 &&
@@ -563,7 +634,7 @@ function MobileMegaMenu({
 
   // Auto-select first item when tab changes (for Categories mode)
   useEffect(() => {
-    if (isSpecificTrips) return;
+    if (isSpecificTrips || isActivityList) return;
     const list = activeTab === "activities" ? activities : destinations;
     if (list.length > 0) {
       setSelectedId(list[0].id);
@@ -574,7 +645,7 @@ function MobileMegaMenu({
 
   // Fetch trips for Categories mode
   useEffect(() => {
-    if (isSpecificTrips) return;
+    if (isSpecificTrips || isActivityList) return;
     if (!selectedId) {
       setTrips([]);
       return;
@@ -619,8 +690,54 @@ function MobileMegaMenu({
     return `View all ${dest?.name || ""} trips`;
   };
 
-  if (!isSpecificTrips && !hasActivities && !hasDestinations) return null;
+  if (isActivityList && activityIds.length === 0) return null;
+  if (!isActivityList && !isSpecificTrips && !hasActivities && !hasDestinations) return null;
   if (isSpecificTrips && tripIds.length === 0) return null;
+
+  /* ── Render Type 3 on mobile: Activity Preferences (direct links) ── */
+  if (isActivityList) {
+    return (
+      <div className="bg-gray-50/70 rounded-lg p-2.5 mt-1.5 space-y-2 border border-gray-100">
+        <div className="flex items-center justify-between px-1">
+          <p className="text-xs font-semibold text-gray-700">Activities</p>
+          <Link
+            href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/activities"}
+            onClick={onClose}
+            className="text-[11px] text-[#32A85A] font-semibold"
+          >
+            View all
+          </Link>
+        </div>
+        {activities.length === 0 ? (
+          <div className="text-center py-4 text-xs text-gray-400">No activities selected yet.</div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {activities.map((act) => (
+              <Link
+                key={act.id}
+                href={`/activities/${act.slug}`}
+                onClick={onClose}
+                className="flex items-center gap-2 bg-white p-2 rounded-md shadow-xs border border-gray-100 hover:border-emerald-200 transition-colors"
+              >
+                {act.image ? (
+                  <img
+                    src={getImageUrl(act.image)}
+                    alt={act.name}
+                    className="w-8 h-8 rounded-md object-cover shrink-0"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-md bg-emerald-100 flex items-center justify-center shrink-0">
+                    <Compass className="w-3.5 h-3.5 text-[#32A85A]" />
+                  </div>
+                )}
+                <span className="text-xs font-semibold text-gray-800 truncate">{act.name}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   /* ── Render Type 2 on mobile: Specific Trips (Only Added Trips) ── */
   if (isSpecificTrips) {

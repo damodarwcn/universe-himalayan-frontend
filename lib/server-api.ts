@@ -225,7 +225,6 @@ export interface PageItem {
   title: string;
   slug: string;
   short_description?: string | null;
-  page_description?: string | null;
   content?: string | null;
   hero_image?: string | null;
   meta_title?: string | null;
@@ -301,7 +300,7 @@ export interface MenuItemData {
   target?: string;
   type?: string;
   mega_config?: {
-    mega_type?: "categories" | "trips";
+    mega_type?: "categories" | "trips" | "activities";
     activity_preference_ids?: number[];
     destination_ids?: number[];
     trip_ids?: number[];

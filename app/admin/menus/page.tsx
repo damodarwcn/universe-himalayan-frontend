@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SITE_PAGES, findSitePageByPath } from "@/lib/site-pages";
 import {
   Plus, Trash2, GripVertical, ChevronDown, ChevronRight,
   ExternalLink, Pencil, Move, Compass, Sparkles, Search, X,
@@ -37,7 +38,7 @@ interface MenuItem {
   type: string;
   reference_id: number | null;
   mega_config?: {
-    mega_type?: "categories" | "trips";
+    mega_type?: "categories" | "trips" | "activities";
     activity_preference_ids?: number[];
     destination_ids?: number[];
     trip_ids?: number[];
@@ -190,7 +191,11 @@ function MenuItemRow({
             <span className="text-sm font-medium text-gray-900 truncate">{item.label}</span>
             {item.type === "mega" && (
               <Badge variant="success" className="text-[10px]">
-                {item.mega_config?.mega_type === "trips" ? "Mega (Trips)" : "Mega (Categories)"}
+                {item.mega_config?.mega_type === "trips"
+                  ? "Mega (Trips)"
+                  : item.mega_config?.mega_type === "activities"
+                    ? "Mega (Activities)"
+                    : "Mega (Categories)"}
               </Badge>
             )}
             {!item.is_active && <Badge variant="secondary" className="text-[10px]">Inactive</Badge>}
@@ -274,7 +279,7 @@ export default function MenusPage() {
   const [itemForm, setItemForm] = useState({
     label: "", url: "", target: "_self", icon: "", type: "custom",
     reference_id: "", parent_id: "0", is_active: true, sort_order: 0,
-    mega_type: "categories" as "categories" | "trips",
+    mega_type: "categories" as "categories" | "trips" | "activities",
     mega_activity_ids: [] as number[],
     mega_destination_ids: [] as number[],
     mega_trip_ids: [] as number[],
@@ -390,6 +395,7 @@ export default function MenusPage() {
       ((item.mega_config?.trip_ids?.length || 0) > 0 &&
        !(item.mega_config?.activity_preference_ids?.length) &&
        !(item.mega_config?.destination_ids?.length));
+    const isActivities = item.mega_config?.mega_type === "activities";
 
     setItemForm({
       label: item.label,
@@ -401,7 +407,7 @@ export default function MenusPage() {
       parent_id: item.parent_id ? String(item.parent_id) : "0",
       is_active: item.is_active,
       sort_order: item.sort_order || 0,
-      mega_type: isTrips ? "trips" : "categories",
+      mega_type: isActivities ? "activities" : isTrips ? "trips" : "categories",
       mega_activity_ids: item.mega_config?.activity_preference_ids || [],
       mega_destination_ids: item.mega_config?.destination_ids || [],
       mega_trip_ids: item.mega_config?.trip_ids || [],
@@ -422,7 +428,12 @@ export default function MenusPage() {
         target: itemForm.target,
         icon: itemForm.icon || null,
         type: itemForm.type,
-        reference_id: itemForm.reference_id ? Number(itemForm.reference_id) : null,
+        reference_id:
+          itemForm.type === "page"
+            ? null
+            : itemForm.reference_id
+              ? Number(itemForm.reference_id)
+              : null,
         parent_id: itemForm.parent_id === "0" ? null : Number(itemForm.parent_id),
         is_active: itemForm.is_active,
         sort_order: itemForm.sort_order,
@@ -430,7 +441,10 @@ export default function MenusPage() {
       if (itemForm.type === "mega") {
         payload.mega_config = {
           mega_type: itemForm.mega_type,
-          activity_preference_ids: itemForm.mega_type === "categories" ? itemForm.mega_activity_ids : [],
+          activity_preference_ids:
+            itemForm.mega_type === "categories" || itemForm.mega_type === "activities"
+              ? itemForm.mega_activity_ids
+              : [],
           destination_ids: itemForm.mega_type === "categories" ? itemForm.mega_destination_ids : [],
           trip_ids: itemForm.mega_type === "trips" ? itemForm.mega_trip_ids : [],
         };
@@ -712,16 +726,47 @@ export default function MenusPage() {
           <Label>Label *</Label>
           <Input value={itemForm.label} onChange={(e) => setItemForm({ ...itemForm, label: e.target.value })} placeholder="Menu item label" />
         </div>
-        <div className="space-y-2">
-          <Label>URL {itemForm.type === "mega" ? "(optional for mega menu)" : "*"}</Label>
-          <Input value={itemForm.url} onChange={(e) => setItemForm({ ...itemForm, url: e.target.value })} placeholder="https://..." />
-        </div>
+        {itemForm.type === "page" ? (
+          <div className="space-y-2">
+            <Label>Page *</Label>
+            <Select
+              value={findSitePageByPath(itemForm.url)?.path || ""}
+              onValueChange={(v) => {
+                const page = findSitePageByPath(v);
+                if (page) {
+                  setItemForm({
+                    ...itemForm,
+                    url: page.path,
+                    label: itemForm.label.trim() ? itemForm.label : page.label,
+                  });
+                }
+              }}
+            >
+              <SelectTrigger><SelectValue placeholder="Select a page" /></SelectTrigger>
+              <SelectContent>
+                {SITE_PAGES.map((page) => (
+                  <SelectItem key={page.path} value={page.path}>
+                    {page.label} ({page.path})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-gray-400">
+              The menu link URL is set automatically from the selected page.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Label>URL {itemForm.type === "mega" ? "(optional for mega menu)" : "*"}</Label>
+            <Input value={itemForm.url} onChange={(e) => setItemForm({ ...itemForm, url: e.target.value })} placeholder="https://..." />
+          </div>
+        )}
         {itemForm.type === "mega" && (
           <div className="space-y-4 border border-emerald-100 bg-emerald-50/20 p-4 rounded-lg">
             {/* Mega Menu Type Switcher */}
             <div className="space-y-2">
               <Label className="text-sm font-semibold text-gray-900">Mega Menu Type</Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setItemForm({ ...itemForm, mega_type: "categories" })}
@@ -757,11 +802,29 @@ export default function MenusPage() {
                     Handpick specific trips; only displays the added trips directly in the menu.
                   </p>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setItemForm({ ...itemForm, mega_type: "activities" })}
+                  className={`text-left p-3 rounded-lg border transition-all ${
+                    itemForm.mega_type === "activities"
+                      ? "border-[#32A85A] bg-white ring-2 ring-[#32A85A]/20 shadow-xs"
+                      : "border-gray-200 bg-white hover:border-gray-300"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Compass className="w-4 h-4 text-[#32A85A]" />
+                    <span className="font-semibold text-sm text-gray-900">3. Activity Preferences</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Show handpicked activities as direct links in the mega menu.
+                  </p>
+                </button>
               </div>
             </div>
 
-            {/* Type 1: Categories configuration */}
-            {itemForm.mega_type === "categories" ? (
+            {/* Type 1 & 3: Categories / Activity Preferences configuration */}
+            {itemForm.mega_type !== "trips" ? (
               <>
                 <div className="space-y-2">
                   <Label>Activity Preferences</Label>
@@ -791,33 +854,35 @@ export default function MenusPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Destinations</Label>
-                  <p className="text-xs text-gray-500">Select the destinations to show in the mega menu dropdown.</p>
-                  <div className="border border-gray-200 rounded-lg p-3 max-h-48 overflow-y-auto space-y-2 bg-white">
-                    {allDestinations.length === 0 ? (
-                      <p className="text-xs text-gray-400">No destinations found. Create some in Destinations first.</p>
-                    ) : (
-                      allDestinations.map((dest) => (
-                        <label key={dest.id} className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={itemForm.mega_destination_ids.includes(dest.id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setItemForm({ ...itemForm, mega_destination_ids: [...itemForm.mega_destination_ids, dest.id] });
-                              } else {
-                                setItemForm({ ...itemForm, mega_destination_ids: itemForm.mega_destination_ids.filter((id) => id !== dest.id) });
-                              }
-                            }}
-                            className="rounded border-gray-300 text-[#32A85A] focus:ring-[#32A85A]"
-                          />
-                          <span className="text-sm text-gray-700">{dest.name}</span>
-                        </label>
-                      ))
-                    )}
+                {itemForm.mega_type === "categories" && (
+                  <div className="space-y-2">
+                    <Label>Destinations</Label>
+                    <p className="text-xs text-gray-500">Select the destinations to show in the mega menu dropdown.</p>
+                    <div className="border border-gray-200 rounded-lg p-3 max-h-48 overflow-y-auto space-y-2 bg-white">
+                      {allDestinations.length === 0 ? (
+                        <p className="text-xs text-gray-400">No destinations found. Create some in Destinations first.</p>
+                      ) : (
+                        allDestinations.map((dest) => (
+                          <label key={dest.id} className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={itemForm.mega_destination_ids.includes(dest.id)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setItemForm({ ...itemForm, mega_destination_ids: [...itemForm.mega_destination_ids, dest.id] });
+                                } else {
+                                  setItemForm({ ...itemForm, mega_destination_ids: itemForm.mega_destination_ids.filter((id) => id !== dest.id) });
+                                }
+                              }}
+                              className="rounded border-gray-300 text-[#32A85A] focus:ring-[#32A85A]"
+                            />
+                            <span className="text-sm text-gray-700">{dest.name}</span>
+                          </label>
+                        ))
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
               </>
             ) : (
               /* Type 2: Specific Trips configuration */
@@ -952,7 +1017,13 @@ export default function MenusPage() {
           </div>
           <div className="space-y-2">
             <Label>Type</Label>
-            <Select value={itemForm.type} onValueChange={(v) => setItemForm({ ...itemForm, type: v, ...(v !== "mega" ? { mega_activity_ids: [], mega_destination_ids: [], mega_trip_ids: [] } : {}) })}>
+            <Select value={itemForm.type} onValueChange={(v) => setItemForm({
+              ...itemForm,
+              type: v,
+              reference_id: v === "page" ? "" : itemForm.reference_id,
+              url: v === "page" && !findSitePageByPath(itemForm.url) ? "" : itemForm.url,
+              ...(v !== "mega" ? { mega_activity_ids: [], mega_destination_ids: [], mega_trip_ids: [] } : {}),
+            })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="custom">Custom Link</SelectItem>
@@ -990,7 +1061,7 @@ export default function MenusPage() {
             <Label>Sort Order</Label>
             <Input type="number" value={itemForm.sort_order} onChange={(e) => setItemForm({ ...itemForm, sort_order: parseInt(e.target.value) || 0 })} />
           </div>
-          {itemForm.type !== "custom" && (
+          {itemForm.type !== "custom" && itemForm.type !== "page" && (
             <div className="space-y-2">
               <Label>Reference ID</Label>
               <Input type="number" value={itemForm.reference_id} onChange={(e) => setItemForm({ ...itemForm, reference_id: e.target.value })} placeholder="ID" />

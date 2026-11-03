@@ -101,6 +101,7 @@ interface TripData {
   group_size_prices: Array<{ group_size_id: string; price: string }>;
   equipment_ids: string[];
   team_member_ids: string[];
+  activity_preference_ids: string[];
   similar_trip_ids: string[];
   faq_ids: string[];
   testimonial_ids: string[];
@@ -122,7 +123,7 @@ const defaultTrip: TripData = {
   highlights: [""], services_include: [""], services_exclude: [""],
   addons: [],
   itineraries: [], essentials: [], departures: [],
-  group_size_prices: [], equipment_ids: [], team_member_ids: [], similar_trip_ids: [],
+  group_size_prices: [], equipment_ids: [], team_member_ids: [], activity_preference_ids: [], similar_trip_ids: [],
   faq_ids: [], testimonial_ids: [],
   featured_image: null, map_image: null, trip_images: [],
   seo_title: "", seo_description: "", seo_keywords: "", seo_og_image: null,
@@ -143,6 +144,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
   const [allFaqs, setAllFaqs] = useState<FaqItem[]>([]);
   const [faqCategories, setFaqCategories] = useState<FaqCategoryItem[]>([]);
   const [allTestimonials, setAllTestimonials] = useState<SelectItem[]>([]);
+  const [activityPreferences, setActivityPreferences] = useState<SelectItem[]>([]);
   const [faqSearch, setFaqSearch] = useState("");
   const [selectedFaqCategory, setSelectedFaqCategory] = useState<string>("all");
   const [isSaving, setIsSaving] = useState(false);
@@ -175,7 +177,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         }
       };
 
-      const [destData, eqData, tmData, gsData, trData, faqData, faqCatData, testData] = await Promise.all([
+      const [destData, eqData, tmData, gsData, trData, faqData, faqCatData, testData, actData] = await Promise.all([
         fetcher("destinations", () => api.get<SelectItem[]>("/admin/destinations", { per_page: 200 })),
         fetcher("equipments", () => api.get<SelectItem[]>("/admin/equipments", { per_page: 200 })),
         fetcher("team members", () => api.get<SelectItem[]>("/admin/team-members", { per_page: 200 })),
@@ -193,6 +195,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
             name: `${t.name} (${t.rating || 5}★) - "${(t.message || "").slice(0, 45)}..."`,
           })),
         }))),
+        fetcher("activity preferences", () => api.get<SelectItem[]>("/admin/activity-preferences", { per_page: 200 })),
       ]);
 
       if (destData) setDestinations(destData);
@@ -203,6 +206,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
       if (faqData) setAllFaqs(faqData);
       if (faqCatData) setFaqCategories(faqCatData);
       if (testData) setAllTestimonials(testData);
+      if (actData) setActivityPreferences(actData);
     };
     loadSelectData();
   }, [id]);
@@ -243,6 +247,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         group_size_prices: (data.group_size_prices as TripData["group_size_prices"]) || [],
         equipment_ids: (data.equipment_ids as number[])?.map(String) || [],
         team_member_ids: (data.team_member_ids as number[])?.map(String) || [],
+        activity_preference_ids: (data.activity_preference_ids as number[])?.map(String) || [],
         similar_trip_ids: (data.similar_trip_ids as number[])?.map(String) || [],
         faq_ids: (data.faq_ids as number[])?.map(String) || [],
         testimonial_ids: (data.testimonial_ids as number[])?.map(String) || [],
@@ -282,6 +287,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         addons: trip.addons.filter((a) => a.name?.trim()),
         equipment_ids: trip.equipment_ids.map(Number),
         team_member_ids: trip.team_member_ids.map(Number),
+        activity_preference_ids: trip.activity_preference_ids.map(Number),
         similar_trip_ids: trip.similar_trip_ids.map(Number),
         faq_ids: trip.faq_ids.map(Number),
         testimonial_ids: trip.testimonial_ids.map(Number),
@@ -661,6 +667,46 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
                   <Label>Sort Order</Label>
                   <Input type="number" value={trip.sort_order} onChange={(e) => setTrip({ ...trip, sort_order: parseInt(e.target.value) || 0 })} />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Activity Preferences</Label>
+                  {trip.activity_preference_ids.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setTrip({ ...trip, activity_preference_ids: [] })}
+                      className="text-xs text-gray-500 hover:text-red-600"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
+                {activityPreferences.length === 0 ? (
+                  <p className="text-sm text-gray-500">No activity preferences available.</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-gray-200 rounded-[2px] p-3">
+                    {activityPreferences.map((activity) => (
+                      <label key={activity.id} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={trip.activity_preference_ids.includes(String(activity.id))}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setTrip({ ...trip, activity_preference_ids: [...trip.activity_preference_ids, String(activity.id)] });
+                            } else {
+                              setTrip({ ...trip, activity_preference_ids: trip.activity_preference_ids.filter((id) => id !== String(activity.id)) });
+                            }
+                          }}
+                          className="rounded-[2px]"
+                        />
+                        {activity.name}
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <p className="text-xs text-gray-500">
+                  {trip.activity_preference_ids.length} selected
+                </p>
               </div>
               <div className="space-y-2">
                 <Label>Short Description</Label>

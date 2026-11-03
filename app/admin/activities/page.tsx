@@ -30,7 +30,6 @@ interface Activity {
   seo_keywords: string | null;
   seo_og_image: string | null;
 }
-
 export default function ActivitiesPage() {
   const { data, pagination, isSubmitting, page, setPage, handleSearch, create, update, remove } =
     useCrud<Activity>({ endpoint: "/admin/activity-preferences" });
@@ -39,18 +38,29 @@ export default function ActivitiesPage() {
   const [editingItem, setEditingItem] = useState<Activity | null>(null);
   const [deleteItem, setDeleteItem] = useState<Activity | null>(null);
   const [form, setForm] = useState({
-    name: "", description: "", is_active: true, sort_order: 0,
+    name: "",
+    description: "",
+    is_active: true,
+    sort_order: 0,
     image: null as string | null,
-    seo_title: "", seo_description: "", seo_keywords: "", seo_og_image: null as string | null,
+    seo_title: "",
+    seo_description: "",
+    seo_keywords: "",
+    seo_og_image: null as string | null,
   });
 
   useEffect(() => {
     if (editingItem) {
       setForm({
-        name: editingItem.name, description: editingItem.description || "", is_active: editingItem.is_active,
-        sort_order: editingItem.sort_order || 0, image: editingItem.image || null,
-        seo_title: editingItem.seo_title || "", seo_description: editingItem.seo_description || "",
-        seo_keywords: editingItem.seo_keywords || "", seo_og_image: editingItem.seo_og_image || null,
+        name: editingItem.name,
+        description: editingItem.description || "",
+        is_active: editingItem.is_active,
+        sort_order: editingItem.sort_order || 0,
+        image: editingItem.image || null,
+        seo_title: editingItem.seo_title || "",
+        seo_description: editingItem.seo_description || "",
+        seo_keywords: editingItem.seo_keywords || "",
+        seo_og_image: editingItem.seo_og_image || null,
       });
     } else {
       setForm({ name: "", description: "", is_active: true, sort_order: 0, image: null, seo_title: "", seo_description: "", seo_keywords: "", seo_og_image: null });
@@ -59,7 +69,11 @@ export default function ActivitiesPage() {
 
   const handleSubmit = async () => {
     if (!form.name.trim()) { toast.error("Name is required"); return; }
-    const success = editingItem ? await update(editingItem.id, form) : await create(form);
+    const payload = {
+      ...form,
+      description: form.description || undefined,
+    };
+    const success = editingItem ? await update(editingItem.id, payload) : await create(payload);
     if (success) { setModalOpen(false); setEditingItem(null); }
   };
 
@@ -79,7 +93,9 @@ export default function ActivitiesPage() {
         data={data}
         columns={[
           {
-            key: "name", label: "Name", render: (i: Activity) => (
+            key: "name",
+            label: "Name",
+            render: (i: Activity) => (
               <div className="flex items-center gap-3">
                 {i.image ? (
                   <img src={i.image} alt={i.name} className="h-8 w-8 rounded-[2px] object-cover" />
@@ -92,7 +108,9 @@ export default function ActivitiesPage() {
               </div>
             ),
           },
-          { key: "is_active", label: "Status", render: (i: Activity) => <Badge variant={i.is_active ? "success" : "secondary"}>{i.is_active ? "Active" : "Inactive"}</Badge> },
+          {
+            key: "is_active", label: "Status", render: (i: Activity) => <Badge variant={i.is_active ? "success" : "secondary"}>{i.is_active ? "Active" : "Inactive"}</Badge>,
+          },
           { key: "sort_order", label: "Order" },
         ]}
         pagination={pagination || undefined}
