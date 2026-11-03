@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SiteSettings, MenuItemData, FooterMenus } from "@/lib/server-api";
-import { Phone, Mail, MapPin, Mountain } from "lucide-react";
+import { Phone, Mail, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils";
 import { api } from "@/lib/api";
@@ -55,7 +55,6 @@ export function Footer({ settings, footerMenus }: FooterProps) {
   const email = settings.site_email || "info@universehimayantrek@gmail.com";
   const phone = settings.site_phone || "+977 1 4700000";
   const address = settings.site_address || "Kathmandu, Nepal";
-  const logoUrl = getImageUrl(settings.site_logo);
 
   const companyItems = footerMenus?.company && footerMenus.company.length > 0 ? footerMenus.company : DEFAULT_COMPANY_ITEMS;
   const activitiesItems = footerMenus?.activities && footerMenus.activities.length > 0 ? footerMenus.activities : DEFAULT_ACTIVITIES_ITEMS;
@@ -245,81 +244,45 @@ export function Footer({ settings, footerMenus }: FooterProps) {
           </div>
         </div>
 
-        {/* Contact Badges Bar */}
-        <div className="pt-8 pb-10 border-t border-[#0E3D63] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-center">
-          {/* 1. Logo Area */}
-          <div className="flex items-center">
-            {logoUrl ? (
-              <div className="relative h-18 w-64 sm:h-20 sm:w-72 max-h-[88px]">
-                <Image
-                  src={logoUrl}
-                  alt={siteName}
-                  fill
-                  unoptimized
-                  sizes="288px"
-                  className="object-contain object-left"
-                />
-              </div>
-            ) : (
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#136CA7] flex items-center justify-center text-white shadow-md shrink-0">
-                  <Mountain className="w-7 h-7 text-[#9DE2B0]" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-clash font-bold text-xl text-white leading-none">
-                    Universe Himalayan
-                  </span>
-                  <span className="font-poppins text-xs text-[#9DE2B0] tracking-wider uppercase mt-1">
-                    Treks Pvt. Ltd
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 2. Call Us */}
-          <div className="flex items-center gap-3">
+        {/* Contact Bar */}
+        <div className="pt-8 pb-10 border-t border-[#0E3D63] grid grid-cols-1 sm:grid-cols-3 gap-8 justify-items-center text-center">
+          {/* 1. Call Us */}
+          <div className="flex flex-col items-center gap-2">
             <div className="w-10 h-10 rounded-full bg-[#32A85A] flex items-center justify-center text-white shrink-0 shadow-sm">
               <Phone className="w-4 h-4" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-semibold text-white/60 tracking-wider uppercase">
-                CALL US
-              </span>
-              <a href={`tel:${phone.replace(/\s+/g, "")}`} className="text-sm font-semibold text-white hover:underline">
-                {phone}
-              </a>
-            </div>
+            <span className="text-[10px] font-semibold text-white/60 tracking-wider uppercase">
+              CALL US
+            </span>
+            <a href={`tel:${phone.replace(/\s+/g, "")}`} className="text-sm font-semibold text-white hover:underline">
+              {phone}
+            </a>
           </div>
 
-          {/* 3. Email */}
-          <div className="flex items-center gap-3">
+          {/* 2. Email */}
+          <div className="flex flex-col items-center gap-2 max-w-full">
             <div className="w-10 h-10 rounded-full bg-[#32A85A] flex items-center justify-center text-white shrink-0 shadow-sm">
               <Mail className="w-4 h-4" />
             </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[10px] font-semibold text-white/60 tracking-wider uppercase">
-                EMAIL
-              </span>
-              <a href={`mailto:${email}`} className="text-sm font-semibold text-white hover:underline truncate">
-                {email}
-              </a>
-            </div>
+            <span className="text-[10px] font-semibold text-white/60 tracking-wider uppercase">
+              EMAIL
+            </span>
+            <a href={`mailto:${email}`} className="text-sm font-semibold text-white hover:underline break-all px-2">
+              {email}
+            </a>
           </div>
 
-          {/* 4. Address */}
-          <div className="flex items-center gap-3">
+          {/* 3. Address */}
+          <div className="flex flex-col items-center gap-2">
             <div className="w-10 h-10 rounded-full bg-[#32A85A] flex items-center justify-center text-white shrink-0 shadow-sm">
               <MapPin className="w-4 h-4" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-semibold text-white/60 tracking-wider uppercase">
-                ADDRESS
-              </span>
-              <span className="text-sm font-semibold text-white">
-                {address}
-              </span>
-            </div>
+            <span className="text-[10px] font-semibold text-white/60 tracking-wider uppercase">
+              ADDRESS
+            </span>
+            <span className="text-sm font-semibold text-white">
+              {address}
+            </span>
           </div>
         </div>
       </div>

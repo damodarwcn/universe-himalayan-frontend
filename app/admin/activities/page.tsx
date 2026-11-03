@@ -6,6 +6,7 @@ import { DataTable } from "@/components/admin/data-table";
 import { CrudModal } from "@/components/admin/crud-modal";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { TextEditor } from "@/components/admin/text-editor";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -119,10 +120,13 @@ export default function ActivitiesPage() {
               <Label>Name *</Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Activity name" />
             </div>
-            <div className="space-y-2">
-              <Label>Description</Label>
-              <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" />
-            </div>
+            <TextEditor
+              value={form.description}
+              onChange={(v) => setForm({ ...form, description: v })}
+              label="Description"
+              placeholder="Write the activity description..."
+              minHeight="180px"
+            />
             <ImageUpload value={form.image} onChange={(url) => setForm({ ...form, image: url })} label="Activity Image" />
             <div className="space-y-2">
               <Label>Sort Order</Label>

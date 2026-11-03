@@ -54,7 +54,7 @@ export function CmsPageClient({ initialPage, slug }: CmsPageClientProps) {
   return (
     <div className="bg-[#F2FAFF] font-poppins text-[#172B3A] antialiased min-h-screen">
       {/* Page header: breadcrumb (left) + heading only */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8">
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 sm:pt-8">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-1.5 text-xs text-[#5D7180] mb-3"
@@ -76,10 +76,8 @@ export function CmsPageClient({ initialPage, slug }: CmsPageClientProps) {
       </section>
 
       {/* Page content */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-12 sm:pb-16">
-        <div className="max-w-4xl">
-          <CmsPageContent content={page.content} />
-        </div>
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-12 sm:pb-16">
+        <CmsPageContent content={page.content} />
       </section>
     </div>
   );

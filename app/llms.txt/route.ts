@@ -1,4 +1,4 @@
-import { getBlogListingData, getAllTripsData, getSiteSettings } from "@/lib/server-api";
+import { getBlogListingData, getAllTripsData, getAllActivitiesData, getSiteSettings } from "@/lib/server-api";
 import { getSiteUrl, isOn } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,11 @@ export async function GET() {
     });
   }
 
-  const [tripsData, blogData] = await Promise.all([getAllTripsData(), getBlogListingData()]);
+  const [tripsData, blogData, activitiesData] = await Promise.all([
+    getAllTripsData(),
+    getBlogListingData(),
+    getAllActivitiesData(),
+  ]);
   const siteUrl = getSiteUrl(settings);
   const siteName = settings.site_name || "Universe Himalayan Treks";
   const summary =
@@ -57,6 +61,14 @@ export async function GET() {
     lines.push("");
   }
 
+  if (activitiesData.activities.length) {
+    lines.push("## Activities", "");
+    activitiesData.activities.forEach((activity) => {
+      lines.push(`- [${activity.name}](${siteUrl}/activities/${activity.slug})`);
+    });
+    lines.push("");
+  }
+
   if (blogData.articles.length) {
     lines.push("## Travel guides", "");
     blogData.articles.slice(0, 40).forEach((article) => {
@@ -69,6 +81,8 @@ export async function GET() {
   [
     ["Home", "/"],
     ["All trips", "/trips"],
+    ["All activities", "/activities"],
+    ["Destinations", "/destinations"],
     ["Travel guide", "/blogs"],
     ["Our team", "/team"],
     ["Testimonials", "/testimonials"],

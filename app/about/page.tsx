@@ -68,7 +68,7 @@ export default async function AboutPage() {
   return (
     <div className="bg-[#F2FAFF] font-poppins text-[#172B3A] antialiased min-h-screen">
       {/* Page header: breadcrumb (left) + heading only */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8">
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 sm:pt-8">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-1.5 text-xs text-[#5D7180] mb-3"
@@ -90,21 +90,19 @@ export default async function AboutPage() {
       </section>
 
       {/* Story content (editable from Admin → Pages → About Us) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-12 sm:pb-16">
-        <div className="max-w-4xl">
-          {page?.content ? (
-            <CmsPageContent content={page.content} />
-          ) : (
-            <div className="page-prose">{fallbackContent}</div>
-          )}
-        </div>
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-12 sm:pb-16">
+        {page?.content ? (
+          <CmsPageContent content={page.content} />
+        ) : (
+          <div className="page-prose">{fallbackContent}</div>
+        )}
       </section>
 
       {/* Team */}
       <AboutTeamSection initialMembers={teamMembers} />
 
       {/* CTA strip */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-12">
         <div className="relative overflow-hidden rounded-md bg-[#073B63] px-6 py-10 sm:px-12 text-center">
           <div className="relative z-10 space-y-4">
             <h2 className="font-clash font-bold text-2xl sm:text-4xl text-white tracking-tight">

@@ -1,4 +1,4 @@
-import { getBlogListingData, getAllTripsData, getSiteSettings } from "@/lib/server-api";
+import { getBlogListingData, getAllTripsData, getAllActivitiesData, getSiteSettings } from "@/lib/server-api";
 import { getSiteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +21,11 @@ function escapeXml(value: string) {
 }
 
 export async function GET() {
-  const [settings, tripsData, blogData] = await Promise.all([
+  const [settings, tripsData, blogData, activitiesData] = await Promise.all([
     getSiteSettings(),
     getAllTripsData(),
     getBlogListingData(),
+    getAllActivitiesData(),
   ]);
   const siteUrl = getSiteUrl(settings);
   const today = new Date().toISOString().slice(0, 10);
@@ -33,6 +34,7 @@ export async function GET() {
     { loc: "/", changefreq: "daily", priority: "1.0" },
     { loc: "/trips", changefreq: "daily", priority: "0.9" },
     { loc: "/destinations", changefreq: "weekly", priority: "0.8" },
+    { loc: "/activities", changefreq: "weekly", priority: "0.8" },
     { loc: "/blogs", changefreq: "weekly", priority: "0.8" },
     { loc: "/team", changefreq: "monthly", priority: "0.5" },
     { loc: "/testimonials", changefreq: "monthly", priority: "0.5" },
@@ -50,6 +52,15 @@ export async function GET() {
         loc: `/trips/destination/${destination.slug}`,
         changefreq: "weekly",
         priority: "0.6",
+      });
+    }
+  });
+  activitiesData.activities.forEach((activity) => {
+    if (activity.slug) {
+      entries.push({
+        loc: `/activities/${activity.slug}`,
+        changefreq: "weekly",
+        priority: "0.7",
       });
     }
   });

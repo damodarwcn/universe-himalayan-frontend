@@ -276,6 +276,7 @@ export interface ActivityPreferenceItem {
   image?: string | null;
   is_active: boolean;
   sort_order?: number;
+  trips_count?: number;
   seo_title?: string | null;
   seo_description?: string | null;
   seo_keywords?: string | null;
@@ -1030,6 +1031,39 @@ export async function getActivityBySlug(slug: string): Promise<{
     : null;
 
   return { activity: activity || null };
+}
+
+export async function getAllActivitiesData(): Promise<{
+  activities: ActivityPreferenceItem[];
+  settings: SiteSettings;
+}> {
+  const [activitiesRes, settingsRaw] = await Promise.all([
+    fetchFromApi<{ data?: ActivityPreferenceItem[] } | ActivityPreferenceItem[]>(
+      "/activity-preferences/active?per_page=100",
+      []
+    ),
+    fetchFromApi<Record<string, unknown>>("/settings/public", {}),
+  ]);
+
+  return {
+    activities: Array.isArray(activitiesRes)
+      ? activitiesRes
+      : (activitiesRes as { data?: ActivityPreferenceItem[] })?.data || [],
+    settings: normalizeSettingsMap(settingsRaw),
+  };
+}
+
+export async function getActivityPageData(slug: string): Promise<{
+  activity: (ActivityPreferenceItem & { trips?: TripItem[] }) | null;
+  settings: SiteSettings;
+}> {
+  const { activity } = await getActivityBySlug(slug);
+  const { trips } = await getAllTripsData({ activity: slug });
+
+  return {
+    activity: activity ? { ...activity, trips: trips || [] } : null,
+    settings: await getSiteSettings(),
+  };
 }
 
 export async function getBlogListingData(): Promise<{

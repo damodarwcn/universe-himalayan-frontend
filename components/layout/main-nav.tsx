@@ -25,6 +25,25 @@ const DEFAULT_MENU_ITEMS: MenuItemData[] = [
   { id: 6, label: "Contact Us", url: "/contact" },
 ];
 
+/* ── Menu URL normaliser: converts legacy query links to path routes ── */
+function normalizeMenuUrl(url?: string | null): string {
+  if (!url || url === "#") return "#";
+  try {
+    const parsed = new URL(url, "https://placeholder.local");
+    if (parsed.pathname === "/trips" || parsed.pathname.endsWith("/trips")) {
+      const destination = parsed.searchParams.get("destination");
+      if (destination) return `/destinations/${destination}`;
+      const type = parsed.searchParams.get("type");
+      if (type) return `/trips/type/${type}`;
+      const activity = parsed.searchParams.get("activity");
+      if (activity) return `/activities/${activity}`;
+    }
+  } catch {
+    /* keep original url */
+  }
+  return url;
+}
+
 /* ── Mega Menu Dropdown ── */
 function MegaMenuDropdown({
   item,
@@ -129,11 +148,11 @@ function MegaMenuDropdown({
   const getViewAllLink = () => {
     if (activeTab === "activities" && selectedId) {
       const act = activities.find((a) => a.id === selectedId);
-      return act ? `/trips/activity/${act.slug}` : "/trips";
+      return act ? `/activities/${act.slug}` : "/trips";
     }
     if (activeTab === "destinations" && selectedId) {
       const dest = destinations.find((d) => d.id === selectedId);
-      return dest ? `/trips/destination/${dest.slug}` : "#";
+      return dest ? `/destinations/${dest.slug}` : "#";
     }
     return "#";
   };
@@ -175,7 +194,7 @@ function MegaMenuDropdown({
               </div>
             </div>
             <Link
-              href={item.url && item.url !== "#" ? item.url : "/trips"}
+              href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/trips"}
               onClick={onClose}
               className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
             >
@@ -260,7 +279,7 @@ function MegaMenuDropdown({
               Showing {trips.length} featured {trips.length === 1 ? "package" : "packages"}
             </p>
             <Link
-              href={item.url && item.url !== "#" ? item.url : "/trips"}
+              href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/trips"}
               onClick={onClose}
               className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
             >
@@ -582,11 +601,11 @@ function MobileMegaMenu({
   const getViewAllLink = () => {
     if (activeTab === "activities" && selectedId) {
       const act = activities.find((a) => a.id === selectedId);
-      return act ? `/trips/activity/${act.slug}` : "/trips";
+      return act ? `/activities/${act.slug}` : "/trips";
     }
     if (activeTab === "destinations" && selectedId) {
       const dest = destinations.find((d) => d.id === selectedId);
-      return dest ? `/trips/destination/${dest.slug}` : "#";
+      return dest ? `/destinations/${dest.slug}` : "#";
     }
     return "#";
   };
@@ -610,7 +629,7 @@ function MobileMegaMenu({
         <div className="flex items-center justify-between px-1">
           <p className="text-xs font-semibold text-gray-700">Featured Trips</p>
           <Link
-            href={item.url && item.url !== "#" ? item.url : "/trips"}
+            href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/trips"}
             onClick={onClose}
             className="text-[11px] text-[#32A85A] font-semibold"
           >
@@ -1207,7 +1226,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
                   onMouseLeave={handleMouseLeave}
                 >
                   <Link
-                    href={item.url || "#"}
+                    href={normalizeMenuUrl(item.url)}
                     className={`flex items-center gap-1 text-[13px] font-poppins font-bold uppercase tracking-wider py-6 transition-colors ${
                       isOpen ? "text-[#32A85A]" : "text-[#132B37] hover:text-[#32A85A]"
                     }`}
@@ -1235,7 +1254,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
                         {item.children!.map((child) => (
                           <Link
                             key={child.id}
-                            href={child.url || "#"}
+                            href={normalizeMenuUrl(child.url)}
                             onClick={() => setActiveDropdownId(null)}
                             className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A] transition-colors"
                           >
@@ -1327,7 +1346,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
               <div key={item.id} className="border-b border-gray-100 last:border-0 pb-1">
                 <div className="flex items-center justify-between">
                   <Link
-                    href={isMega ? "#" : item.url || "#"}
+                    href={isMega ? "#" : normalizeMenuUrl(item.url)}
                     onClick={() => !isMega && setMobileOpen(false)}
                     className="block py-2 text-sm font-semibold text-gray-800 hover:text-[#32A85A] uppercase tracking-wide flex-1"
                   >
@@ -1354,7 +1373,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
                     {item.children!.map((child) => (
                       <Link
                         key={child.id}
-                        href={child.url || "#"}
+                        href={normalizeMenuUrl(child.url)}
                         onClick={() => setMobileOpen(false)}
                         className="block px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-[#32A85A] hover:bg-emerald-50 rounded"
                       >
