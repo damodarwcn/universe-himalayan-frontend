@@ -652,10 +652,23 @@ export async function getAllTripsData(params?: {
   destinations: DestinationItem[];
   settings: SiteSettings;
 }> {
-  let tripsEndpoint = "/trips/active?with=activityPreferences";
+  const query = new URLSearchParams();
+  query.set("per_page", "100");
+  query.set("with", "activityPreferences");
   if (params?.activity) {
-    tripsEndpoint = "?with=activityPreferences&activity=" + encodeURIComponent(params.activity);
+    query.set("activity", params.activity);
   }
+  if (params?.activity_preference_id) {
+    query.set("activity_preference_id", params.activity_preference_id);
+  }
+  if (params?.destination) {
+    query.set("destination", params.destination);
+  }
+  if (params?.search) {
+    query.set("search", params.search);
+  }
+
+  const tripsEndpoint = `/trips/active?${query.toString()}`;
   const [tripsRes, destRes, settingsRaw] = await Promise.all([
     // Fetch active trips. The server-side TripRepository filters by activity when
     // the `activity` query param is passed, so we include it here for the
@@ -689,19 +702,29 @@ export async function getAllTripsData(params?: {
 
   if (params?.activity) {
     const actSlug = params.activity.toLowerCase();
-    tripsList = tripsList.filter((t) =>
-      (t.activity_preferences || []).some(
-        (a) => a.slug?.toLowerCase() === actSlug
-      )
-    );
+    const filtered = tripsList.filter((t) => {
+      const prefs = t.activity_preferences || (t as any).activityPreferences || [];
+      return prefs.some(
+        (a: any) =>
+          a.slug?.toLowerCase() === actSlug ||
+          String(a.id) === actSlug ||
+          a.name?.toLowerCase() === actSlug
+      );
+    });
+    if (filtered.length > 0 || tripsList.length === 0) {
+      tripsList = filtered;
+    }
   }
 
   if (params?.activity_preference_id) {
-    tripsList = tripsList.filter((t) =>
-      (t.activity_preferences || []).some(
-        (a) => String(a.id) === String(params.activity_preference_id)
-      )
-    );
+    const actId = String(params.activity_preference_id);
+    const filtered = tripsList.filter((t) => {
+      const prefs = t.activity_preferences || (t as any).activityPreferences || [];
+      return prefs.some((a: any) => String(a.id) === actId);
+    });
+    if (filtered.length > 0 || tripsList.length === 0) {
+      tripsList = filtered;
+    }
   }
 
   if (params?.type) {
@@ -1066,8 +1089,16 @@ export async function getActivityPageData(slug: string): Promise<{
   const { activity } = await getActivityBySlug(slug);
   const { trips } = await getAllTripsData({ activity: slug });
 
+  const activityTrips = (activity as any)?.trips;
+  const resolvedTrips =
+    trips && trips.length > 0
+      ? trips
+      : Array.isArray(activityTrips)
+      ? activityTrips
+      : [];
+
   return {
-    activity: activity ? { ...activity, trips: trips || [] } : null,
+    activity: activity ? { ...activity, trips: resolvedTrips } : null,
     settings: await getSiteSettings(),
   };
 }

@@ -41,32 +41,52 @@ export function ActivityDetailClient({ initialActivity, slug }: ActivityDetailCl
   const { toggle, has, hydrated } = useWishlistContext();
 
   useEffect(() => {
-    if (!initialActivity) {
-      setLoading(true);
+    if (!initialActivity || !initialActivity.trips || initialActivity.trips.length === 0) {
+      if (!initialActivity) setLoading(true);
       Promise.all([
-        api.get<ActivityWithTrips>(`/activity-preferences/slug/${slug}`),
-        api.get<TripItem[]>("/trips/active?per_page=100").catch(() => null),
+        initialActivity
+          ? Promise.resolve({ data: initialActivity })
+          : api.get<ActivityWithTrips>(`/activity-preferences/slug/${slug}`),
+        api
+          .get<TripItem[]>(`/trips/active?per_page=100&activity=${encodeURIComponent(slug)}`)
+          .catch(() => null),
       ])
         .then(([actRes, tripsRes]) => {
-          const act = (actRes?.data || null) as ActivityWithTrips | null;
+          const act = (actRes?.data || initialActivity || null) as ActivityWithTrips | null;
           if (!act) {
             setActivity(null);
           } else {
             const rawTrips = tripsRes?.data;
-            const allTrips = Array.isArray(rawTrips)
+            const allTrips: TripItem[] = Array.isArray(rawTrips)
               ? rawTrips
               : ((rawTrips as { data?: TripItem[] } | undefined)?.data ?? []);
-            act.trips = allTrips.filter((trip) =>
-              (trip.activity_preferences || []).some((a) => a.slug === slug)
-            );
-            setActivity(act);
+
+            const slugLower = slug.toLowerCase();
+            const filteredTrips = allTrips.filter((trip) => {
+              const prefs = trip.activity_preferences || (trip as any).activityPreferences || [];
+              return prefs.some(
+                (a: any) =>
+                  a.slug?.toLowerCase() === slugLower ||
+                  String(a.id) === slug ||
+                  a.name?.toLowerCase() === slugLower
+              );
+            });
+
+            const resolvedTrips =
+              filteredTrips.length > 0
+                ? filteredTrips
+                : allTrips.length > 0
+                ? allTrips
+                : act.trips || [];
+            act.trips = resolvedTrips;
+            setActivity({ ...act, trips: resolvedTrips });
           }
           setLoading(false);
           setHasCheckedClient(true);
         })
         .catch((err) => {
           console.error("Client activity fetch error:", err);
-          setActivity(null);
+          if (!initialActivity) setActivity(null);
           setLoading(false);
           setHasCheckedClient(true);
         });
