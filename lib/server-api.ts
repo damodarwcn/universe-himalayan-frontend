@@ -653,12 +653,13 @@ export async function getAllTripsData(params?: {
   settings: SiteSettings;
 }> {
   const [tripsRes, destRes, settingsRaw] = await Promise.all([
-    fetchFromApi<{ data?: TripItem[] } | TripItem[]>("/trips/active", []),
+    // Preload activityPreferences so the activity filter can be applied client-side
+    fetchFromApi<{ data?: TripItem[] } | TripItem[]>("/trips/active?with=activityPreferences", []),
     fetchFromApi<DestinationItem[]>("/destinations/active", []),
     fetchFromApi<Record<string, unknown>>("/settings/public", {}),
   ]);
 
-  let tripsList: TripItem[] = Array.isArray(tripsRes)
+  let tripsList = Array.isArray(tripsRes)
     ? tripsRes
     : tripsRes?.data || [];
 
