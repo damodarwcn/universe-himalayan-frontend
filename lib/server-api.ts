@@ -652,9 +652,15 @@ export async function getAllTripsData(params?: {
   destinations: DestinationItem[];
   settings: SiteSettings;
 }> {
+  let tripsEndpoint = "/trips/active?with=activityPreferences";
+  if (params?.activity) {
+    tripsEndpoint = "?with=activityPreferences&activity=" + encodeURIComponent(params.activity);
+  }
   const [tripsRes, destRes, settingsRaw] = await Promise.all([
-    // Preload activityPreferences so the activity filter can be applied client-side
-    fetchFromApi<{ data?: TripItem[] } | TripItem[]>("/trips/active?with=activityPreferences", []),
+    // Fetch active trips. The server-side TripRepository filters by activity when
+    // the `activity` query param is passed, so we include it here for the
+    // activity detail pages to show the correct trips.
+    fetchFromApi<{ data?: TripItem[] } | TripItem[]>(tripsEndpoint, []),
     fetchFromApi<DestinationItem[]>("/destinations/active", []),
     fetchFromApi<Record<string, unknown>>("/settings/public", {}),
   ]);
