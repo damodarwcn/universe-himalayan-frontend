@@ -253,7 +253,7 @@ export function ActivityDetailClient({ initialActivity, slug }: ActivityDetailCl
                 <span>Available Itineraries</span>
               </div>
               <h2 className="font-clash font-bold text-2xl sm:text-3xl text-[#172B3A]">
-                {activity.name} Trips ({trips.length})
+                {activity.name} ({trips.length})
               </h2>
             </div>
 
