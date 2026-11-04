@@ -1,6 +1,6 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://project.webcreationnepal.com/universe-himalayan-backend/public/api";
+  "https://api.universehimalayan.com/api";
 
 interface ApiResponse<T = unknown> {
   success: boolean;

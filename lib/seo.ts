@@ -9,7 +9,7 @@ import type { SiteSettings } from "@/lib/server-api";
  * stay editable from Admin -> Settings without code changes.
  */
 
-export const FALLBACK_SITE_URL = "https://universehimalayantreks.com";
+export const FALLBACK_SITE_URL = "https://universehimalayan.com";
 
 export function isOn(value?: string | null): boolean {
   return value === "true" || value === "1";

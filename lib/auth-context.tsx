@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await fetch(
         `${
           process.env.NEXT_PUBLIC_API_URL ||
-          "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"
+          "https://api.universehimalayan.com/api"
         }/auth/me`,
         { headers: { Authorization: `Bearer ${authToken}`, Accept: "application/json" } }
       );

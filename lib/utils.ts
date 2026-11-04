@@ -58,10 +58,10 @@ export function getImageUrl(path?: string | null): string {
 
   const storageBase =
     process.env.NEXT_PUBLIC_STORAGE_URL ||
-    "https://project.webcreationnepal.com/universe-himalayan-backend/public/storage";
+    "https://api.universehimalayan.com/storage";
   const baseUrl =
     process.env.NEXT_PUBLIC_IMAGE_URL ||
-    "https://project.webcreationnepal.com/universe-himalayan-backend/public";
+    "https://api.universehimalayan.com/images";
 
   if (path.startsWith("data:") || path.startsWith("blob:")) {
     return path;
