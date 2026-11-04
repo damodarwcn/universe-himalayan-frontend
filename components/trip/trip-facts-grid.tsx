@@ -73,14 +73,14 @@ export function TripFactsGrid({ facts }: TripFactsGridProps) {
               className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-2 group"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <span className="text-[13px] font-semibold text-gray-500 uppercase tracking-wider">
                   {item.label}
                 </span>
                 <div className={`w-8 h-8 rounded-lg ${item.color} flex items-center justify-center transition-transform group-hover:scale-110`}>
                   <Icon className="w-4 h-4" />
                 </div>
               </div>
-              <p className="font-poppins font-medium text-[13px] sm:text-sm text-[#172B3A] leading-snug">
+              <p className="font-poppins font-medium text-[14.5px] sm:text-[15.5px] text-[#172B3A] leading-snug">
                 {item.value}
               </p>
             </div>

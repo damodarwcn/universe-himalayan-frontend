@@ -114,7 +114,7 @@ export function TripRouteMap({ itineraries, tripTitle }: TripRouteMapProps) {
                 }}
               >
                 <Tooltip direction="top" offset={[0, -20]} opacity={1} permanent={false}>
-                  <span className="font-poppins font-semibold text-xs">Day {item.day}: {item.title}</span>
+                  <span className="font-poppins font-semibold text-[13px]">Day {item.day}: {item.title}</span>
                 </Tooltip>
               </Marker>
             );
@@ -136,7 +136,7 @@ export function TripRouteMap({ itineraries, tripTitle }: TripRouteMapProps) {
                     {selectedDay.title}
                   </h3>
                   {selectedDay.location && (
-                    <p className="text-[11px] text-gray-500 flex items-center gap-1">
+                    <p className="text-[12.5px] text-gray-500 flex items-center gap-1">
                       <MapPin className="w-3 h-3" /> {selectedDay.location}
                     </p>
                   )}
@@ -156,8 +156,8 @@ export function TripRouteMap({ itineraries, tripTitle }: TripRouteMapProps) {
                   <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2">
                     <Clock className="w-4 h-4 text-[#32A85A] shrink-0" />
                     <div>
-                      <span className="text-[10px] text-gray-400 font-medium uppercase block">Duration</span>
-                      <span className="text-[12px] text-gray-800 font-semibold">{selectedDay.duration}</span>
+                      <span className="text-[11.5px] text-gray-400 font-medium uppercase block">Duration</span>
+                      <span className="text-[13.5px] text-gray-800 font-semibold">{selectedDay.duration}</span>
                     </div>
                   </div>
                 )}
@@ -165,8 +165,8 @@ export function TripRouteMap({ itineraries, tripTitle }: TripRouteMapProps) {
                   <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2">
                     <Utensils className="w-4 h-4 text-[#F05A22] shrink-0" />
                     <div>
-                      <span className="text-[10px] text-gray-400 font-medium uppercase block">Meals</span>
-                      <span className="text-[12px] text-gray-800 font-semibold">{selectedDay.meal}</span>
+                      <span className="text-[11.5px] text-gray-400 font-medium uppercase block">Meals</span>
+                      <span className="text-[13.5px] text-gray-800 font-semibold">{selectedDay.meal}</span>
                     </div>
                   </div>
                 )}
@@ -174,8 +174,8 @@ export function TripRouteMap({ itineraries, tripTitle }: TripRouteMapProps) {
                   <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2">
                     <Hotel className="w-4 h-4 text-[#00456C] shrink-0" />
                     <div>
-                      <span className="text-[10px] text-gray-400 font-medium uppercase block">Stay</span>
-                      <span className="text-[12px] text-gray-800 font-semibold">{selectedDay.accommodation}</span>
+                      <span className="text-[11.5px] text-gray-400 font-medium uppercase block">Stay</span>
+                      <span className="text-[13.5px] text-gray-800 font-semibold">{selectedDay.accommodation}</span>
                     </div>
                   </div>
                 )}
@@ -183,8 +183,8 @@ export function TripRouteMap({ itineraries, tripTitle }: TripRouteMapProps) {
                   <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2">
                     <Mountain className="w-4 h-4 text-[#00456C] shrink-0" />
                     <div>
-                      <span className="text-[10px] text-gray-400 font-medium uppercase block">Altitude</span>
-                      <span className="text-[12px] text-gray-800 font-semibold">{selectedDay.max_altitude} m</span>
+                      <span className="text-[11.5px] text-gray-400 font-medium uppercase block">Altitude</span>
+                      <span className="text-[13.5px] text-gray-800 font-semibold">{selectedDay.max_altitude} m</span>
                     </div>
                   </div>
                 )}
@@ -197,7 +197,7 @@ export function TripRouteMap({ itineraries, tripTitle }: TripRouteMapProps) {
               )}
 
               {(selectedDay.latitude || selectedDay.longitude) && (
-                <div className="bg-gray-50 rounded-xl px-4 py-3 text-[11px] text-gray-500">
+                <div className="bg-gray-50 rounded-xl px-4 py-3 text-[12.5px] text-gray-500">
                   <span className="font-semibold">Coordinates:</span>{" "}
                   {selectedDay.latitude}, {selectedDay.longitude}
                 </div>

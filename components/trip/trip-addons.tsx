@@ -29,7 +29,7 @@ export function TripAddons({
               Add-ons &amp; Optional Upgrades
             </h3>
           </div>
-          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
+          <p className="text-[12.5px] sm:text-[13.5px] text-gray-500 mt-0.5">
             Select any optional service below to customize your trip. Price updates automatically.
           </p>
         </div>
@@ -58,17 +58,17 @@ export function TripAddons({
                     {addon.name}
                   </h4>
                   {priceNum > 0 ? (
-                    <span className="font-clash font-bold text-xs sm:text-sm text-[#00456C] bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
+                    <span className="font-clash font-bold text-[13px] sm:text-[14.5px] text-[#00456C] bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
                       +US${priceNum.toLocaleString()} / person
                     </span>
                   ) : (
-                    <span className="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
+                    <span className="text-[12.5px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
                       On Request
                     </span>
                   )}
                 </div>
                 {addon.description && (
-                  <p className="text-[12px] text-gray-600 leading-relaxed whitespace-pre-line">
+                  <p className="text-[13.5px] text-gray-600 leading-relaxed whitespace-pre-line">
                     {addon.description}
                   </p>
                 )}
@@ -79,7 +79,7 @@ export function TripAddons({
                 <button
                   type="button"
                   aria-label={isSelected ? "Remove add-on" : "Add add-on"}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl text-[13px] font-semibold flex items-center gap-1.5 transition-all ${
                     isSelected
                       ? "bg-[#32A85A] text-white shadow-xs"
                       : "bg-gray-100 hover:bg-gray-200 text-gray-700"

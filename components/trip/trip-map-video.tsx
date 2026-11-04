@@ -70,7 +70,7 @@ export function TripMapVideo({ mapImage, mapUrl, ytVideoUrl, tripTitle, itinerar
               <iframe src={mapUrl} title={`${tripTitle} Map`} className="w-full h-full border-0" loading="lazy" />
             ) : null}
             {mapUrl && mapImage && (
-              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-xs text-xs font-semibold text-[#00456C] px-3.5 py-2 rounded-xl border border-gray-200 shadow-md hover:bg-white flex items-center gap-1.5 transition-all">
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-xs text-[13px] font-semibold text-[#00456C] px-3.5 py-2 rounded-xl border border-gray-200 shadow-md hover:bg-white flex items-center gap-1.5 transition-all">
                 <span>Open Interactive Google Map</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -106,17 +106,17 @@ export function TripMapVideo({ mapImage, mapUrl, ytVideoUrl, tripTitle, itinerar
                 {elevPoints.map((p) => (
                   <g key={p.day}>
                     <circle cx={p.x} cy={p.y} r="5" fill="#32A85A" stroke="white" strokeWidth="2" />
-                    <text x={p.x} y={p.y - 12} textAnchor="middle" className="text-[9px] font-semibold" fill="#172B3A">
+                    <text x={p.x} y={p.y - 12} textAnchor="middle" className="text-[10.5px] font-semibold" fill="#172B3A">
                       {p.altitude.toLocaleString()}m
                     </text>
-                    <text x={p.x} y={195} textAnchor="middle" className="text-[8px]" fill="#6b7280">
+                    <text x={p.x} y={195} textAnchor="middle" className="text-[9.5px]" fill="#6b7280">
                       D{p.day}
                     </text>
                   </g>
                 ))}
               </svg>
             </div>
-            <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 text-[11px] text-gray-500">
+            <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 text-[12.5px] text-gray-500">
               <span>Day 1 → Day {elevationData[elevationData.length - 1]?.day}</span>
               <span className="font-semibold text-[#00456C]">Max: {maxAlt.toLocaleString()}m</span>
             </div>

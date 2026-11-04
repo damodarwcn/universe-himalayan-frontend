@@ -100,7 +100,7 @@ export function TripFaqs({ faqs, tripTitle }: TripFaqsProps) {
           <button
             type="button"
             onClick={toggleAll}
-            className="self-start sm:self-auto uppercase tracking-wider text-[11px] sm:text-xs font-semibold px-4 py-1.5 rounded-full border border-gray-400 text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer select-none"
+            className="self-start sm:self-auto uppercase tracking-wider text-[12.5px] sm:text-[13.5px] font-semibold px-4 py-1.5 rounded-full border border-gray-400 text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer select-none"
           >
             {isAllExpanded ? "COLLAPSE ALL" : "EXPAND ALL"}
           </button>
@@ -129,7 +129,7 @@ export function TripFaqs({ faqs, tripTitle }: TripFaqsProps) {
                       onClick={() => toggleFaq(faq.id)}
                       className="w-full px-5 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 text-left transition-colors hover:bg-gray-50/70 focus:outline-hidden cursor-pointer"
                     >
-                      <span className="text-[14px] sm:text-[15px] font-medium text-gray-800 hover:text-[#0B64A0] transition-colors leading-snug">
+                      <span className="text-[15px] sm:text-[16px] font-medium text-gray-800 hover:text-[#0B64A0] transition-colors leading-snug">
                         {faq.question}
                       </span>
                       <ChevronDown
@@ -140,7 +140,7 @@ export function TripFaqs({ faqs, tripTitle }: TripFaqsProps) {
                     </button>
 
                     {isOpen && (
-                      <div className="px-5 pb-5 pt-1 sm:px-6 sm:pb-6 text-sm sm:text-[14.5px] text-gray-600 leading-relaxed border-t border-gray-100/90 animate-in fade-in duration-150 prose prose-sm prose-slate max-w-none">
+                      <div className="px-5 pb-5 pt-1 sm:px-6 sm:pb-6 text-[14.5px] sm:text-[15.5px] text-gray-600 leading-relaxed border-t border-gray-100/90 animate-in fade-in duration-150 prose prose-sm prose-slate max-w-none">
                         <div
                           dangerouslySetInnerHTML={{ __html: faq.answer || "" }}
                         />

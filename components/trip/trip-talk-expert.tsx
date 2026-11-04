@@ -45,7 +45,7 @@ export function TripTalkExpert({
           {activeMembers && activeMembers.length > 1 ? "Talk to Our Experts" : "Talk to Expert"}
         </h3>
         {activeMembers && activeMembers.length > 1 && (
-          <span className="text-xs bg-[#00456C]/10 text-[#00456C] font-semibold px-2 py-0.5 rounded-full">
+          <span className="text-[13px] bg-[#00456C]/10 text-[#00456C] font-semibold px-2 py-0.5 rounded-full">
             {activeMembers.length} Experts
           </span>
         )}
@@ -82,7 +82,7 @@ export function TripTalkExpert({
 
                 {/* Info */}
                 <div className="space-y-1 min-w-0 flex-1">
-                  <span className="text-[11px] font-semibold text-[#005B82] tracking-wider uppercase block truncate">
+                  <span className="text-[12.5px] font-semibold text-[#005B82] tracking-wider uppercase block truncate">
                     {role}
                   </span>
                   <h4 className="font-clash font-semibold text-base text-gray-900 leading-tight truncate">
@@ -106,7 +106,7 @@ export function TripTalkExpert({
                   {member.email && (
                     <a
                       href={`mailto:${member.email}?subject=${encodeURIComponent(tripTitle || "Trip Inquiry")}`}
-                      className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#00456C] transition-colors truncate"
+                      className="flex items-center gap-1.5 text-[13px] text-gray-500 hover:text-[#00456C] transition-colors truncate"
                     >
                       <Mail className="w-3.5 h-3.5 shrink-0 text-gray-400" />
                       <span className="truncate">{member.email}</span>
@@ -145,7 +145,7 @@ export function TripTalkExpert({
 
               {/* Info */}
               <div className="space-y-1 min-w-0 flex-1">
-                <span className="text-[11px] font-semibold text-[#005B82] tracking-wider uppercase block truncate">
+                <span className="text-[12.5px] font-semibold text-[#005B82] tracking-wider uppercase block truncate">
                   {role}
                 </span>
                 <h4 className="font-clash font-semibold text-base text-gray-900 leading-tight truncate">

@@ -44,7 +44,7 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
           <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
             Detailed Daily Itinerary
           </h3>
-          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
+          <p className="text-[12.5px] sm:text-[13.5px] text-gray-500 mt-0.5">
             Total {items.length} Days Itinerary · Click any day to view details &amp; day highlights
           </p>
         </div>
@@ -52,7 +52,7 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
         <button
           type="button"
           onClick={toggleAll}
-          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[13px] font-semibold flex items-center gap-1.5 transition-colors shrink-0"
         >
           {allExpanded ? (
             <>
@@ -91,7 +91,7 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
               >
                 <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1">
                   {/* Day Badge */}
-                  <div className={`px-3 py-1.5 rounded-xl font-clash font-semibold text-xs sm:text-sm shrink-0 uppercase tracking-wider ${
+                  <div className={`px-3 py-1.5 rounded-xl font-clash font-semibold text-[13px] sm:text-sm shrink-0 uppercase tracking-wider ${
                     isOpen ? "bg-[#32A85A] text-white" : "bg-[#EBF7EF] text-[#2FA855]"
                   }`}>
                     Day {dayNum}
@@ -113,10 +113,10 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
 
               {/* Day Accordion Body */}
               {isOpen && (
-                <div className="px-5 pb-5 pt-1 space-y-4 border-t border-gray-100 text-[13px] text-gray-700 animate-in fade-in duration-200">
+                <div className="px-5 pb-5 pt-1 space-y-4 border-t border-gray-100 text-[14.5px] text-gray-700 animate-in fade-in duration-200">
                   {/* Description Paragraph */}
                   <div
-                    className="leading-relaxed text-gray-700 prose prose-slate max-w-none text-sm"
+                    className="leading-relaxed text-gray-700 prose prose-slate max-w-none text-[15px]"
                     dangerouslySetInnerHTML={{ __html: dayItem.description || "" }}
                   />
 
@@ -126,8 +126,8 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
                       <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
                         <Clock className="w-4 h-4 text-[#32A85A] shrink-0" />
                         <div>
-                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Duration</span>
-                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.duration}</span>
+                          <span className="text-[11.5px] text-gray-400 font-medium uppercase tracking-wider block">Duration</span>
+                          <span className="text-[13.5px] text-gray-800 font-semibold">{dayItem.duration}</span>
                         </div>
                       </div>
                     )}
@@ -135,8 +135,8 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
                       <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
                         <Utensils className="w-4 h-4 text-[#F05A22] shrink-0" />
                         <div>
-                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Meals</span>
-                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.meal}</span>
+                          <span className="text-[11.5px] text-gray-400 font-medium uppercase tracking-wider block">Meals</span>
+                          <span className="text-[13.5px] text-gray-800 font-semibold">{dayItem.meal}</span>
                         </div>
                       </div>
                     )}
@@ -144,8 +144,8 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
                       <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
                         <Hotel className="w-4 h-4 text-[#00456C] shrink-0" />
                         <div>
-                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Stay</span>
-                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.accommodation}</span>
+                          <span className="text-[11.5px] text-gray-400 font-medium uppercase tracking-wider block">Stay</span>
+                          <span className="text-[13.5px] text-gray-800 font-semibold">{dayItem.accommodation}</span>
                         </div>
                       </div>
                     )}
@@ -153,8 +153,8 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
                       <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
                         <Mountain className="w-4 h-4 text-[#00456C] shrink-0" />
                         <div>
-                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Altitude</span>
-                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.max_altitude} m</span>
+                          <span className="text-[11.5px] text-gray-400 font-medium uppercase tracking-wider block">Altitude</span>
+                          <span className="text-[13.5px] text-gray-800 font-semibold">{dayItem.max_altitude} m</span>
                         </div>
                       </div>
                     )}
@@ -162,8 +162,8 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
                       <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2">
                         <MapPin className="w-4 h-4 text-[#F05A22] shrink-0" />
                         <div>
-                          <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider block">Location</span>
-                          <span className="text-[12px] text-gray-800 font-semibold">{dayItem.location}</span>
+                          <span className="text-[11.5px] text-gray-400 font-medium uppercase tracking-wider block">Location</span>
+                          <span className="text-[13.5px] text-gray-800 font-semibold">{dayItem.location}</span>
                         </div>
                       </div>
                     )}
@@ -198,7 +198,7 @@ export function TripItineraryAccordion({ itineraries, itineraryNote }: TripItine
 
       {/* Itinerary Note */}
       {itineraryNote && itineraryNote.replace(/<[^>]*>/g, "").trim() && (
-        <div className="bg-amber-50 p-4 rounded-xl border border-amber-200/70 text-xs text-amber-900 leading-relaxed">
+        <div className="bg-amber-50 p-4 rounded-xl border border-amber-200/70 text-[13.5px] text-amber-900 leading-relaxed">
           <strong>Important Note:</strong> {itineraryNote.replace(/<[^>]*>/g, "").trim()}
         </div>
       )}

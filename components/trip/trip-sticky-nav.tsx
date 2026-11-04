@@ -141,7 +141,7 @@ export function TripStickyNav({ trip }: TripStickyNavProps) {
               <button
                 key={sec.id}
                 onClick={(e) => scrollToSection(e, sec.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all ${
+                className={`px-3.5 py-1.5 rounded-full text-[13.5px] sm:text-[14.5px] font-semibold whitespace-nowrap transition-all ${
                   isActive
                     ? "bg-[#32A85A] text-white shadow-xs"
                     : "text-[#172B3A]/80 hover:text-[#32A85A] hover:bg-emerald-50"

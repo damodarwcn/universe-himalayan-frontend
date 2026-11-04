@@ -82,7 +82,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
     <div id="booking-card-container" className="relative bg-white rounded-2xl border border-gray-200/90 shadow-lg p-6 font-poppins space-y-5">
       {/* Top Right Discount Badge */}
       {discountPercent > 0 && (
-        <div className="absolute -top-3.5 right-6 bg-[#E84A3B] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md tracking-wider">
+        <div className="absolute -top-3.5 right-6 bg-[#E84A3B] text-white text-[13px] font-bold px-3 py-1 rounded-full shadow-md tracking-wider">
           {discountPercent}% OFF
         </div>
       )}
@@ -90,7 +90,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
       {/* Price Header */}
       <div className="flex items-start justify-between gap-4 pt-1">
         <div>
-          <span className="text-xs text-gray-500 font-medium block">Price from:</span>
+          <span className="text-[13px] text-gray-500 font-medium block">Price from:</span>
           <div className="flex items-baseline gap-2.5 mt-0.5">
             {discountPercent > 0 && (
               <span className="text-base sm:text-lg font-semibold text-gray-400 line-through">
@@ -129,7 +129,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
         </button>
 
         {showGroupPrice && (
-          <div className="p-3.5 bg-white border-t border-gray-200 text-xs space-y-2">
+          <div className="p-3.5 bg-white border-t border-gray-200 text-[13.5px] space-y-2">
             <div className="flex justify-between py-1 border-b border-gray-100">
               <span className="text-gray-600">1 - 2 Persons:</span>
               <span className="font-bold text-gray-900">US${finalPerPersonPrice.toLocaleString()} / person</span>
@@ -148,7 +148,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
 
       {/* Departure Date Picker */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-gray-700 block">
+        <label className="text-[13px] font-semibold text-gray-700 block">
           Departure Date
         </label>
         <div className="relative">
@@ -163,12 +163,12 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
 
       {/* Selected Add-ons Breakdown Badge */}
       {selectedAddons.length > 0 && (
-        <div className="p-3 bg-emerald-50/80 border border-emerald-200/90 rounded-xl text-xs space-y-1.5 animate-in fade-in duration-200">
+        <div className="p-3 bg-emerald-50/80 border border-emerald-200/90 rounded-xl text-[13px] space-y-1.5 animate-in fade-in duration-200">
           <div className="flex items-center justify-between font-semibold text-[#16582E]">
             <span>Included Add-ons ({selectedAddons.length}):</span>
             <span>+US${addonsTotal.toLocaleString()}</span>
           </div>
-          <ul className="text-[11px] text-gray-700 space-y-0.5 pl-3 list-disc">
+          <ul className="text-[12.5px] text-gray-700 space-y-0.5 pl-3 list-disc">
             {selectedAddons.map((a, i) => (
               <li key={i} className="truncate">
                 {a.name} ({Number(a.price) > 0 ? `+US$${Number(a.price).toLocaleString()} × ${travelers}` : "On Request"})
@@ -181,10 +181,10 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
       {/* No. of Traveler & Total Price Row */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold text-gray-700">
+          <label className="text-[13px] font-semibold text-gray-700">
             No. of Traveler
           </label>
-          <span className="text-xs text-gray-500 font-medium">Total Price</span>
+          <span className="text-[13px] text-gray-500 font-medium">Total Price</span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
@@ -217,7 +217,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
               US${totalPrice.toLocaleString()}
             </span>
             {addonsTotal > 0 && (
-              <span className="text-[10px] text-gray-500 block">
+              <span className="text-[11.5px] text-gray-500 block">
                 (Base: ${baseTotal.toLocaleString()} + Addons: ${addonsTotal.toLocaleString()})
               </span>
             )}
@@ -232,14 +232,14 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
           <button
             type="button"
             onClick={goBooking}
-            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-[#32A85A] hover:bg-[#288849] text-white font-poppins font-semibold text-xs uppercase tracking-wider shadow-xs hover:shadow-sm transition-all"
+            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-[#32A85A] hover:bg-[#288849] text-white font-poppins font-semibold text-[13px] uppercase tracking-wider shadow-xs hover:shadow-sm transition-all"
           >
             BOOK NOW
           </button>
           <button
             type="button"
             onClick={goCustomize}
-            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-white hover:bg-[#E8F6EE] text-[#1F7A43] border border-[#32A85A] font-poppins font-semibold text-xs uppercase tracking-wider transition-all"
+            className="w-full h-9 sm:h-10 px-2 rounded-lg bg-white hover:bg-[#E8F6EE] text-[#1F7A43] border border-[#32A85A] font-poppins font-semibold text-[13px] uppercase tracking-wider transition-all"
           >
             CUSTOMIZE TRIP
           </button>
@@ -249,7 +249,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
         <button
           type="button"
           onClick={() => handleAction("availability")}
-          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-poppins font-semibold text-xs uppercase tracking-wider transition-colors shadow-xs"
+          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-poppins font-semibold text-[13px] uppercase tracking-wider transition-colors shadow-xs"
         >
           CHECK AVAILABILITY
         </button>
@@ -258,14 +258,14 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
         <button
           type="button"
           onClick={() => handleAction("inquiry")}
-          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-poppins font-semibold text-xs uppercase tracking-wider transition-colors shadow-xs"
+          className="w-full h-9 sm:h-10 px-3 rounded-lg bg-[#00456C] hover:bg-[#003452] text-white font-poppins font-semibold text-[13px] uppercase tracking-wider transition-colors shadow-xs"
         >
           SEND INQUIRY
         </button>
       </div>
 
       {/* Trust guarantees footer */}
-      <div className="pt-3 border-t border-gray-100 grid grid-cols-2 gap-2 text-[11px] text-gray-500 font-medium">
+      <div className="pt-3 border-t border-gray-100 grid grid-cols-2 gap-2 text-[12.5px] text-gray-500 font-medium">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-[#32A85A] shrink-0" />
           <span>100% Guaranteed Departure</span>
@@ -293,14 +293,14 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
               </button>
             </div>
 
-            <div className="bg-blue-50/60 p-3 rounded-lg text-xs space-y-1 text-[#00456C]">
+            <div className="bg-blue-50/60 p-3 rounded-lg text-[13px] space-y-1 text-[#00456C]">
               <p className="font-semibold">{trip.title}</p>
               <p>Travelers: {travelers} · Date: {departureDate || "Flexible"} · Est. Total: US${totalPrice.toLocaleString()}</p>
             </div>
 
             <form onSubmit={handleSubmitModal} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-gray-700 block mb-1">Full Name *</label>
+                <label className="text-[13px] font-semibold text-gray-700 block mb-1">Full Name *</label>
                 <input
                   type="text"
                   required
@@ -313,7 +313,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 block mb-1">Email Address *</label>
+                  <label className="text-[13px] font-semibold text-gray-700 block mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
@@ -324,7 +324,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-gray-700 block mb-1">Phone / WhatsApp</label>
+                  <label className="text-[13px] font-semibold text-gray-700 block mb-1">Phone / WhatsApp</label>
                   <input
                     type="tel"
                     value={phone}
@@ -336,7 +336,7 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-gray-700 block mb-1">Special Requirements / Notes</label>
+                <label className="text-[13px] font-semibold text-gray-700 block mb-1">Special Requirements / Notes</label>
                 <textarea
                   rows={3}
                   value={message}
@@ -350,13 +350,13 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
                 <button
                   type="button"
                   onClick={() => setModalType(null)}
-                  className="px-4 py-2.5 rounded-lg border border-gray-300 text-gray-700 font-semibold text-xs hover:bg-gray-50"
+                  className="px-4 py-2.5 rounded-lg border border-gray-300 text-gray-700 font-semibold text-[13px] hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-lg bg-[#F05A22] hover:bg-[#d84a16] text-white font-bold text-xs uppercase tracking-wider shadow-md"
+                  className="px-6 py-2.5 rounded-lg bg-[#F05A22] hover:bg-[#d84a16] text-white font-bold text-[13px] uppercase tracking-wider shadow-md"
                 >
                   Submit Request
                 </button>

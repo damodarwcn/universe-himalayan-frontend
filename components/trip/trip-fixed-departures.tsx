@@ -219,7 +219,7 @@ export function TripFixedDepartures({
           <button
             type="button"
             onClick={() => setViewMode("list")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 transition-all ${
               viewMode === "list"
                 ? "bg-white text-[#00456C] shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
@@ -231,7 +231,7 @@ export function TripFixedDepartures({
           <button
             type="button"
             onClick={() => setViewMode("calendar")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 transition-all ${
               viewMode === "calendar"
                 ? "bg-white text-[#00456C] shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
@@ -264,19 +264,19 @@ export function TripFixedDepartures({
                     {/* Date Block */}
                     <div className="flex flex-col items-center shrink-0">
                       <div className="w-14 sm:w-16 rounded-xl overflow-hidden border border-blue-200 shadow-xs bg-white text-center">
-                        <div className="bg-[#0084C7] text-white text-[10px] font-bold uppercase py-0.5 tracking-wider">
+                        <div className="bg-[#0084C7] text-white text-[11.5px] font-bold uppercase py-0.5 tracking-wider">
                           {dep.monthName}
                         </div>
                         <div className="py-0.5">
                           <span className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] block leading-tight">
                             {dep.dayNum}
                           </span>
-                          <span className="text-[9px] text-gray-500 font-medium block">
+                          <span className="text-[10.5px] text-gray-500 font-medium block">
                             {dep.year}
                           </span>
                         </div>
                       </div>
-                      <span className="mt-1.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                      <span className="mt-1.5 text-[11.5px] font-medium px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
                         {dep.durationDays} days
                       </span>
                     </div>
@@ -291,31 +291,31 @@ export function TripFixedDepartures({
 
                       <div className="flex items-center gap-2.5 flex-wrap text-xs">
                         {isAvailable && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16582E] font-medium border border-emerald-200 text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16582E] font-medium border border-emerald-200 text-[12.5px]">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#32A85A]" />
                             Available · {dep.seatsLeft} spaces left
                           </span>
                         )}
                         {isFilling && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium border border-amber-200 text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-medium border border-amber-200 text-[12.5px]">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                             Filling fast · Only {dep.seatsLeft} left
                           </span>
                         )}
                         {isSoldOut && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium text-[12.5px]">
                             Sold Out
                           </span>
                         )}
 
-                        <span className="inline-flex items-center gap-1 text-gray-500 text-[11px]">
+                        <span className="inline-flex items-center gap-1 text-gray-500 text-[12.5px]">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#32A85A]" />
                           Guaranteed to run
                         </span>
                       </div>
 
                       {/* Travelers Going */}
-                      <div className="flex items-center gap-1.5 text-xs text-gray-600 font-normal pt-0.5">
+                      <div className="flex items-center gap-1.5 text-[13px] text-gray-600 font-normal pt-0.5">
                         <span className="text-sm">{dep.travelerInfo.flag}</span>
                         <span>{dep.travelerInfo.count} going</span>
                         <span className="text-[#0084C7] hover:underline cursor-pointer ml-1">
@@ -332,7 +332,7 @@ export function TripFixedDepartures({
                         USD {dep.finalPrice.toLocaleString()}
                       </div>
                       {dep.saveAmount > 0 && (
-                        <div className="text-[11px] text-gray-400 font-normal">
+                        <div className="text-[12.5px] text-gray-400 font-normal">
                           <span className="line-through mr-1.5">
                             USD {dep.basePrice.toLocaleString()}
                           </span>
@@ -376,7 +376,7 @@ export function TripFixedDepartures({
                       <button
                         type="button"
                         onClick={() => handleBookNow(dep)}
-                        className="px-5 h-9 rounded-full bg-[#0084C7] hover:bg-[#0275b0] text-white font-clash font-semibold text-xs tracking-wide shadow-xs hover:shadow-sm transition-all"
+                        className="px-5 h-9 rounded-full bg-[#0084C7] hover:bg-[#0275b0] text-white font-clash font-semibold text-[13px] tracking-wide shadow-xs hover:shadow-sm transition-all"
                       >
                         Book Now
                       </button>
@@ -385,7 +385,7 @@ export function TripFixedDepartures({
                 </div>
 
                 {/* Bottom Social Proof Bar */}
-                <div className="bg-[#FFFDF7] px-4 sm:px-5 py-2 border-t border-amber-100/80 flex items-center justify-between text-[11px] text-gray-600 gap-3 flex-wrap">
+                <div className="bg-[#FFFDF7] px-4 sm:px-5 py-2 border-t border-amber-100/80 flex items-center justify-between text-[12.5px] text-gray-600 gap-3 flex-wrap">
                   <div className="flex items-center gap-2">
                     <div className="relative w-5 h-5 rounded-full bg-amber-200 text-amber-900 font-semibold text-[9px] flex items-center justify-center shrink-0">
                       RM
@@ -399,7 +399,7 @@ export function TripFixedDepartures({
                       <span className="text-gray-400">Latest booking on this departure</span>
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 text-amber-700 font-normal text-[10px]">
+                  <div className="flex items-center gap-1 text-amber-700 font-normal text-[11.5px]">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                     Booked {dep.travelerInfo.bookedDate}
                   </div>
@@ -468,7 +468,7 @@ export function TripFixedDepartures({
             </div>
 
             {/* Weekday Headers */}
-            <div className="grid grid-cols-7 gap-1 text-center font-clash font-semibold text-[11px] text-gray-500 uppercase tracking-wider py-2 bg-gray-50/80 rounded-xl border border-gray-100 mb-1">
+            <div className="grid grid-cols-7 gap-1 text-center font-clash font-semibold text-[12.5px] text-gray-500 uppercase tracking-wider py-2 bg-gray-50/80 rounded-xl border border-gray-100 mb-1">
               <span>SUN</span>
               <span>MON</span>
               <span>TUE</span>
@@ -534,7 +534,7 @@ export function TripFixedDepartures({
                     <span className="font-clash font-semibold text-xs sm:text-sm leading-none">
                       {slot.day}
                     </span>
-                    <span className={`text-[9px] sm:text-[10px] mt-0.5 leading-tight line-clamp-1 ${subtextColors}`}>
+                    <span className={`text-[10px] sm:text-[11.5px] mt-0.5 leading-tight line-clamp-1 ${subtextColors}`}>
                       {isSoldOut
                         ? "Sold out"
                         : isAlmostSold
@@ -547,7 +547,7 @@ export function TripFixedDepartures({
             </div>
 
             {/* Calendar Legend Bar */}
-            <div className="flex items-center justify-center gap-3 sm:gap-6 pt-3 border-t border-gray-100 text-[11px] font-medium text-gray-600 flex-wrap">
+            <div className="flex items-center justify-center gap-3 sm:gap-6 pt-3 border-t border-gray-100 text-[12.5px] font-medium text-gray-600 flex-wrap">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] border border-emerald-300" />
                 <span>Available</span>
@@ -576,19 +576,19 @@ export function TripFixedDepartures({
                   <div className="flex items-start sm:items-center gap-4 sm:gap-5 flex-1 min-w-0">
                     <div className="flex flex-col items-center shrink-0">
                       <div className="w-14 sm:w-16 rounded-xl overflow-hidden border border-blue-200 shadow-xs bg-white text-center">
-                        <div className="bg-[#0084C7] text-white text-[10px] font-bold uppercase py-0.5 tracking-wider">
+                        <div className="bg-[#0084C7] text-white text-[11.5px] font-bold uppercase py-0.5 tracking-wider">
                           {selectedDeparture.monthName}
                         </div>
                         <div className="py-0.5">
                           <span className="font-clash font-semibold text-xl sm:text-2xl text-[#172B3A] block leading-tight">
                             {selectedDeparture.dayNum}
                           </span>
-                          <span className="text-[9px] text-gray-500 font-medium block">
+                          <span className="text-[10.5px] text-gray-500 font-medium block">
                             {selectedDeparture.year}
                           </span>
                         </div>
                       </div>
-                      <span className="mt-1.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                      <span className="mt-1.5 text-[11.5px] font-medium px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
                         {selectedDeparture.durationDays} days
                       </span>
                     </div>
@@ -601,17 +601,17 @@ export function TripFixedDepartures({
                       </h4>
 
                       <div className="flex items-center gap-2.5 flex-wrap text-xs">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16582E] font-medium border border-emerald-200 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16582E] font-medium border border-emerald-200 text-[12.5px]">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#32A85A]" />
                           Available · {selectedDeparture.seatsLeft} spaces left
                         </span>
-                        <span className="inline-flex items-center gap-1 text-gray-500 text-[11px]">
+                        <span className="inline-flex items-center gap-1 text-gray-500 text-[12.5px]">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#32A85A]" />
                           Guaranteed to run
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs text-gray-600 font-normal pt-0.5">
+                      <div className="flex items-center gap-1.5 text-[13px] text-gray-600 font-normal pt-0.5">
                         <span className="text-sm">{selectedDeparture.travelerInfo.flag}</span>
                         <span>{selectedDeparture.travelerInfo.count} going</span>
                         <span className="text-[#0084C7] hover:underline cursor-pointer ml-1">
@@ -628,7 +628,7 @@ export function TripFixedDepartures({
                         USD {selectedDeparture.finalPrice.toLocaleString()}
                       </div>
                       {selectedDeparture.saveAmount > 0 && (
-                        <div className="text-[11px] text-gray-400 font-normal">
+                        <div className="text-[12.5px] text-gray-400 font-normal">
                           <span className="line-through mr-1.5">
                             USD {selectedDeparture.basePrice.toLocaleString()}
                           </span>
@@ -664,7 +664,7 @@ export function TripFixedDepartures({
                       <button
                         type="button"
                         onClick={() => handleBookNow(selectedDeparture)}
-                        className="px-5 h-9 rounded-full bg-[#0084C7] hover:bg-[#0275b0] text-white font-clash font-semibold text-xs tracking-wide shadow-xs hover:shadow-sm transition-all"
+                        className="px-5 h-9 rounded-full bg-[#0084C7] hover:bg-[#0275b0] text-white font-clash font-semibold text-[13px] tracking-wide shadow-xs hover:shadow-sm transition-all"
                       >
                         Book Now
                       </button>

@@ -26,7 +26,7 @@ export function TripReviews({ testimonials, tripTitle }: TripReviewsProps) {
           <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
             Traveler Reviews &amp; Experiences
           </h3>
-          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
+          <p className="text-[12.5px] sm:text-[13.5px] text-gray-500 mt-0.5">
             Verified ratings and feedback from adventurers who completed this trek.
           </p>
         </div>
@@ -36,7 +36,7 @@ export function TripReviews({ testimonials, tripTitle }: TripReviewsProps) {
           <div className="flex text-[#FF9500]">
             {"★".repeat(Math.round(Number(avgRating)) || 5)}
           </div>
-          <div className="text-xs font-bold text-[#172B3A]">
+          <div className="text-[13.5px] font-bold text-[#172B3A]">
             <span className="text-base font-clash">{avgRating}</span> / 5.0 ({testimonials.length} {testimonials.length === 1 ? "Review" : "Reviews"})
           </div>
         </div>
@@ -56,7 +56,7 @@ export function TripReviews({ testimonials, tripTitle }: TripReviewsProps) {
               </div>
 
               {/* Quote */}
-              <p className="text-[12px] sm:text-[13px] text-gray-700 leading-relaxed italic line-clamp-5">
+              <p className="text-[13.5px] sm:text-[14.5px] text-gray-700 leading-relaxed italic line-clamp-5">
                 “{rev.message}”
               </p>
             </div>
@@ -84,7 +84,7 @@ export function TripReviews({ testimonials, tripTitle }: TripReviewsProps) {
                   {rev.name}
                 </h4>
                 {rev.designation && (
-                  <p className="text-[11px] text-gray-500 font-medium truncate">
+                  <p className="text-[12.5px] text-gray-500 font-medium truncate">
                     {rev.designation}
                   </p>
                 )}

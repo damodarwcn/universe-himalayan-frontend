@@ -130,7 +130,7 @@ export function TripEquipment({ equipments, tripTitle }: TripEquipmentProps) {
               {bullets.length > 0 ? (
                 <div className="pl-1 sm:pl-2 space-y-3">
                   {bullets.map((bullet, bIdx) => (
-                    <div key={bIdx} className="flex items-start gap-3 text-[13.5px] sm:text-[14.5px] text-gray-700 leading-relaxed">
+                    <div key={bIdx} className="flex items-start gap-3 text-[14.5px] sm:text-[15.5px] text-gray-700 leading-relaxed">
                       {/* Blue Circled Arrow Bullet matching design */}
                       <svg
                         className="w-4 h-4 text-[#0066FF] shrink-0 mt-1"
@@ -160,7 +160,7 @@ export function TripEquipment({ equipments, tripTitle }: TripEquipmentProps) {
       </div>
 
       {/* 3. Rental Gear Advisory Footer Banner */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F7FA] border border-[#D0E6F0] flex items-start gap-3.5 text-xs sm:text-sm text-gray-700 shadow-xs">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F7FA] border border-[#D0E6F0] flex items-start gap-3.5 text-[13.5px] sm:text-[14.5px] text-gray-700 shadow-xs">
         <Sparkles className="w-5 h-5 text-[#00456C] shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-semibold text-[#00456C]">Rental Gear in Kathmandu</p>

@@ -25,7 +25,7 @@ export function TripEssentialInfo({ essentials }: TripEssentialInfoProps) {
         <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
           Essential Trip Information
         </h3>
-        <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
+        <p className="text-[12.5px] sm:text-[13.5px] text-gray-500 mt-0.5">
           Everything you need to know before packing your bags for the Himalayas.
         </p>
       </div>
@@ -47,7 +47,7 @@ export function TripEssentialInfo({ essentials }: TripEssentialInfoProps) {
                 </h4>
               </div>
               <div
-                className="text-[12px] sm:text-[13px] text-gray-600 leading-relaxed pl-12 prose prose-sm prose-slate max-w-none"
+                className="text-[13.5px] sm:text-[14.5px] text-gray-600 leading-relaxed pl-12 prose prose-sm prose-slate max-w-none"
                 dangerouslySetInnerHTML={{ __html: item.detail || "" }}
               />
             </div>

@@ -72,7 +72,7 @@ export function TripSimilarTrips({ similarTrips }: TripSimilarTripsProps) {
           <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#172B3A] tracking-tight">
             Similar Trips You May Like
           </h3>
-          <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
+          <p className="text-[12.5px] sm:text-[13.5px] text-gray-500 mt-0.5">
             Discover other high-rated adventures in the same region and difficulty category.
           </p>
         </div>
@@ -181,7 +181,7 @@ export function TripSimilarTrips({ similarTrips }: TripSimilarTripsProps) {
 
                     {/* Discount Badge */}
                     {trip.discount > 0 && (
-                      <span className="absolute top-3 left-3 bg-[#E84A3B] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+                      <span className="absolute top-3 left-3 bg-[#E84A3B] text-white text-[12.5px] font-bold px-2 py-0.5 rounded-full shadow-xs">
                         {trip.discount}% OFF
                       </span>
                     )}
@@ -190,7 +190,7 @@ export function TripSimilarTrips({ similarTrips }: TripSimilarTripsProps) {
                   {/* Body Content */}
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-3 text-xs text-gray-500 font-medium">
+                      <div className="flex items-center gap-3 text-[13.5px] text-gray-500 font-medium">
                         <div className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-[#32A85A]" />
                           <span>{duration}</span>
@@ -211,10 +211,10 @@ export function TripSimilarTrips({ similarTrips }: TripSimilarTripsProps) {
                     </div>
 
                     <div className="pt-2 border-t border-gray-100 flex items-baseline justify-between">
-                      <span className="text-xs text-gray-500">From</span>
+                      <span className="text-[13px] text-gray-500">From</span>
                       <div className="flex items-baseline gap-1.5">
                         {trip.discount > 0 && (
-                          <span className="text-xs text-gray-400 line-through">
+                          <span className="text-[13px] text-gray-400 line-through">
                             US${trip.default_price.toLocaleString()}
                           </span>
                         )}

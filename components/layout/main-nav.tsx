@@ -191,13 +191,13 @@ function MegaMenuDropdown({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-gray-900">{item.label}</h3>
-                <p className="text-[11px] text-gray-500">Browse adventures by activity</p>
+                <p className="text-xs text-gray-500">Browse adventures by activity</p>
               </div>
             </div>
             <Link
               href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/activities"}
               onClick={onClose}
-              className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
+              className="text-[13px] font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
             >
               <span>View All Activities</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -207,7 +207,7 @@ function MegaMenuDropdown({
           {activities.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-gray-400 gap-1.5">
               <Compass className="w-9 h-9 opacity-40" />
-              <p className="text-xs">No activities found for this selection.</p>
+              <p className="text-sm">No activities found for this selection.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -229,7 +229,7 @@ function MegaMenuDropdown({
                       <Compass className="w-4 h-4 text-[#32A85A]" />
                     </div>
                   )}
-                  <span className="text-xs font-semibold text-gray-800 group-hover/act:text-[#32A85A] transition-colors truncate">
+                  <span className="text-[13.5px] font-semibold text-gray-800 group-hover/act:text-[#32A85A] transition-colors truncate">
                     {act.name}
                   </span>
                 </Link>
@@ -260,13 +260,13 @@ function MegaMenuDropdown({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-gray-900">{item.label}</h3>
-                <p className="text-[11px] text-gray-500">Handpicked featured packages & adventures</p>
+                <p className="text-xs text-gray-500">Handpicked featured packages &amp; adventures</p>
               </div>
             </div>
             <Link
               href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/trips"}
               onClick={onClose}
-              className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
+              className="text-[13px] font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
             >
               <span>View All Trips</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -278,12 +278,12 @@ function MegaMenuDropdown({
             {loadingTrips ? (
               <div className="flex items-center justify-center py-20 gap-2 text-gray-400">
                 <Loader2 className="w-5 h-5 animate-spin text-[#32A85A]" />
-                <span className="text-xs">Loading trips...</span>
+                <span className="text-sm">Loading trips...</span>
               </div>
             ) : trips.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-gray-400 gap-1.5">
                 <Mountain className="w-9 h-9 opacity-40" />
-                <p className="text-xs">No trips found for this selection.</p>
+                <p className="text-sm">No trips found for this selection.</p>
               </div>
             ) : (
               <div
@@ -317,21 +317,21 @@ function MegaMenuDropdown({
 
                     {/* Right Column: Title, Destination, Price */}
                     <div className="flex-1 min-w-0 flex flex-col justify-start gap-1">
-                      <h4 className="text-[12px] xl:text-[13px] font-semibold text-gray-900 leading-snug group-hover/trip:text-[#32A85A] transition-colors break-words">
+                      <h4 className="text-[13.5px] xl:text-[14.5px] font-semibold text-gray-900 leading-snug group-hover/trip:text-[#32A85A] transition-colors break-words">
                         {trip.title}
                       </h4>
                       {trip.destination?.name && (
-                        <p className="text-[10px] text-gray-500 font-medium flex items-center gap-1">
+                        <p className="text-[11.5px] text-gray-500 font-medium flex items-center gap-1">
                           <MapPin className="w-2.5 h-2.5 text-gray-400 shrink-0" />
                           <span className="truncate">{trip.destination.name}</span>
                         </p>
                       )}
                       <div className="flex items-baseline gap-1 mt-0.5">
-                        <span className="text-[11px] xl:text-xs font-bold text-[#32A85A]">
+                        <span className="text-[12.5px] xl:text-[13.5px] font-bold text-[#32A85A]">
                           ${trip.default_price.toLocaleString()}
                         </span>
                         {trip.discount > 0 && (
-                          <span className="text-[9px] text-gray-400 line-through font-normal">
+                          <span className="text-[10.5px] text-gray-400 line-through font-normal">
                             ${(trip.default_price + trip.discount).toLocaleString()}
                           </span>
                         )}
@@ -345,13 +345,13 @@ function MegaMenuDropdown({
 
           {/* Footer Bar */}
           <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between px-1">
-            <p className="text-[11px] text-gray-400">
+            <p className="text-xs text-gray-400">
               Showing {trips.length} featured {trips.length === 1 ? "package" : "packages"}
             </p>
             <Link
               href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/trips"}
               onClick={onClose}
-              className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
+              className="text-[13px] font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors"
             >
               <span>Explore All Adventures</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -379,7 +379,7 @@ function MegaMenuDropdown({
             <div className="flex border-b border-gray-100">
               <button
                 onClick={() => setActiveTab("activities")}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                   activeTab === "activities"
                     ? "text-[#32A85A] border-b-2 border-[#32A85A] bg-white"
                     : "text-gray-500 hover:text-gray-700"
@@ -390,7 +390,7 @@ function MegaMenuDropdown({
               </button>
               <button
                 onClick={() => setActiveTab("destinations")}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                   activeTab === "destinations"
                     ? "text-[#32A85A] border-b-2 border-[#32A85A] bg-white"
                     : "text-gray-500 hover:text-gray-700"
@@ -405,7 +405,7 @@ function MegaMenuDropdown({
           {/* Single tab header if only one type */}
           {(!hasActivities || !hasDestinations) && (
             <div className="px-3 py-2.5 border-b border-gray-100">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+              <p className="text-[11.5px] font-bold uppercase tracking-widest text-gray-400">
                 {hasActivities ? "Activities" : "Destinations"}
               </p>
             </div>
@@ -419,7 +419,7 @@ function MegaMenuDropdown({
                     key={act.id}
                     onMouseEnter={() => setSelectedId(act.id)}
                     onClick={() => setSelectedId(act.id)}
-                    className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14.5px] font-medium transition-colors ${
                       selectedId === act.id
                         ? "bg-[#32A85A] text-white shadow-sm"
                         : "text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A]"
@@ -453,7 +453,7 @@ function MegaMenuDropdown({
                     key={dest.id}
                     onMouseEnter={() => setSelectedId(dest.id)}
                     onClick={() => setSelectedId(dest.id)}
-                    className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14.5px] font-medium transition-colors ${
                       selectedId === dest.id
                         ? "bg-[#32A85A] text-white shadow-sm"
                         : "text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A]"
@@ -490,12 +490,12 @@ function MegaMenuDropdown({
           {loadingTrips ? (
             <div className="flex items-center justify-center h-full gap-2 text-gray-400 py-16">
               <Loader2 className="w-5 h-5 animate-spin text-[#32A85A]" />
-              <span className="text-xs">Loading trips...</span>
+              <span className="text-sm">Loading trips...</span>
             </div>
           ) : trips.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-1.5 py-16">
               <Mountain className="w-9 h-9 opacity-40" />
-              <p className="text-xs">No trips found for this selection.</p>
+              <p className="text-sm">No trips found for this selection.</p>
             </div>
           ) : (
             <div>
@@ -530,21 +530,21 @@ function MegaMenuDropdown({
 
                     {/* Right Column: Title, Destination/Activity, Price */}
                     <div className="flex-1 min-w-0 flex flex-col justify-start gap-1">
-                      <h4 className="text-[12px] xl:text-[13px] font-semibold text-gray-900 leading-snug group-hover/trip:text-[#32A85A] transition-colors break-words">
+                      <h4 className="text-[13.5px] xl:text-[14.5px] font-semibold text-gray-900 leading-snug group-hover/trip:text-[#32A85A] transition-colors break-words">
                         {trip.title}
                       </h4>
                       {trip.destination?.name && (
-                        <p className="text-[10px] text-gray-500 font-medium flex items-center gap-1">
+                        <p className="text-[11.5px] text-gray-500 font-medium flex items-center gap-1">
                           <MapPin className="w-2.5 h-2.5 text-gray-400 shrink-0" />
                           <span className="truncate">{trip.destination.name}</span>
                         </p>
                       )}
                       <div className="flex items-baseline gap-1 mt-0.5">
-                        <span className="text-[11px] xl:text-xs font-bold text-[#32A85A]">
+                        <span className="text-[12.5px] xl:text-[13.5px] font-bold text-[#32A85A]">
                           ${trip.default_price.toLocaleString()}
                         </span>
                         {trip.discount > 0 && (
-                          <span className="text-[9px] text-gray-400 line-through font-normal">
+                          <span className="text-[10.5px] text-gray-400 line-through font-normal">
                             ${(trip.default_price + trip.discount).toLocaleString()}
                           </span>
                         )}
@@ -559,13 +559,13 @@ function MegaMenuDropdown({
           {/* View All Link */}
           {selectedId && (
             <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between px-1">
-              <p className="text-[11px] text-gray-400 hidden sm:block">
+              <p className="text-xs text-gray-400 hidden sm:block">
                 Showing popular packages
               </p>
               <Link
                 href={getViewAllLink()}
                 onClick={onClose}
-                className="text-xs font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors ml-auto sm:ml-0"
+                className="text-[13px] font-semibold text-[#32A85A] hover:text-[#288849] flex items-center gap-1 transition-colors ml-auto sm:ml-0"
               >
                 <span>{getViewAllLabel()}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -699,11 +699,11 @@ function MobileMegaMenu({
     return (
       <div className="bg-gray-50/70 rounded-lg p-2.5 mt-1.5 space-y-2 border border-gray-100">
         <div className="flex items-center justify-between px-1">
-          <p className="text-xs font-semibold text-gray-700">Activities</p>
+          <p className="text-[13px] font-semibold text-gray-700">Activities</p>
           <Link
             href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/activities"}
             onClick={onClose}
-            className="text-[11px] text-[#32A85A] font-semibold"
+            className="text-xs text-[#32A85A] font-semibold"
           >
             View all
           </Link>
@@ -730,7 +730,7 @@ function MobileMegaMenu({
                     <Compass className="w-3.5 h-3.5 text-[#32A85A]" />
                   </div>
                 )}
-                <span className="text-xs font-semibold text-gray-800 truncate">{act.name}</span>
+                <span className="text-[13px] font-semibold text-gray-800 truncate">{act.name}</span>
               </Link>
             ))}
           </div>
@@ -744,11 +744,11 @@ function MobileMegaMenu({
     return (
       <div className="bg-gray-50/70 rounded-lg p-2.5 mt-1.5 space-y-2 border border-gray-100">
         <div className="flex items-center justify-between px-1">
-          <p className="text-xs font-semibold text-gray-700">Featured Trips</p>
+          <p className="text-[13px] font-semibold text-gray-700">Featured Trips</p>
           <Link
             href={item.url && item.url !== "#" ? normalizeMenuUrl(item.url) : "/trips"}
             onClick={onClose}
-            className="text-[11px] text-[#32A85A] font-semibold"
+            className="text-xs text-[#32A85A] font-semibold"
           >
             View all
           </Link>
@@ -783,17 +783,17 @@ function MobileMegaMenu({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-xs font-semibold text-gray-900 truncate">
+                  <h4 className="text-[13px] font-semibold text-gray-900 truncate">
                     {trip.title}
                   </h4>
                   {trip.destination?.name && (
-                    <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                    <p className="text-[11.5px] text-gray-500 flex items-center gap-1 mt-0.5">
                       <MapPin className="w-2.5 h-2.5 text-gray-400" />
                       <span className="truncate">{trip.destination.name}</span>
                     </p>
                   )}
                   <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-xs font-bold text-[#32A85A]">
+                    <span className="text-[13px] font-bold text-[#32A85A]">
                       ${trip.default_price.toLocaleString()}
                     </span>
                   </div>
@@ -814,7 +814,7 @@ function MobileMegaMenu({
           <button
             type="button"
             onClick={() => setActiveTab("activities")}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[13px] font-semibold rounded transition-colors ${
               activeTab === "activities"
                 ? "bg-white text-[#32A85A] shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
@@ -826,7 +826,7 @@ function MobileMegaMenu({
           <button
             type="button"
             onClick={() => setActiveTab("destinations")}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold rounded transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[13px] font-semibold rounded transition-colors ${
               activeTab === "destinations"
                 ? "bg-white text-[#32A85A] shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
@@ -847,7 +847,7 @@ function MobileMegaMenu({
               key={cat.id}
               type="button"
               onClick={() => setSelectedId(cat.id)}
-              className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
+              className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[13px] font-medium transition-colors ${
                 isSelected
                   ? "bg-[#32A85A] text-white shadow-xs"
                   : "bg-white text-gray-700 hover:bg-emerald-50 border border-gray-200"
@@ -871,10 +871,10 @@ function MobileMegaMenu({
         {loadingTrips ? (
           <div className="flex items-center justify-center gap-2 text-gray-400 py-6">
             <Loader2 className="w-4 h-4 animate-spin text-[#32A85A]" />
-            <span className="text-xs">Loading trips...</span>
+            <span className="text-sm">Loading trips...</span>
           </div>
         ) : trips.length === 0 ? (
-          <div className="text-center py-4 text-xs text-gray-400">
+          <div className="text-center py-4 text-sm text-gray-400">
             No trips found.
           </div>
         ) : (
@@ -900,16 +900,16 @@ function MobileMegaMenu({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-xs font-semibold text-gray-900 leading-snug break-words">
+                  <h4 className="text-[13px] font-semibold text-gray-900 leading-snug break-words">
                     {trip.title}
                   </h4>
                   {trip.destination?.name && (
-                    <p className="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
+                    <p className="text-[11.5px] text-gray-500 flex items-center gap-1 mt-0.5">
                       <MapPin className="w-2.5 h-2.5 text-gray-400 shrink-0" />
                       <span className="truncate">{trip.destination.name}</span>
                     </p>
                   )}
-                  <p className="text-xs font-bold text-[#32A85A] mt-1">
+                  <p className="text-[13px] font-bold text-[#32A85A] mt-1">
                     ${trip.default_price.toLocaleString()}
                   </p>
                 </div>
@@ -1367,13 +1367,13 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
                     >
                       {/* Invisible hover bridge to prevent closing on gap */}
                       <div className="absolute -top-3 left-0 right-0 h-4 bg-transparent" />
-                      <div className="w-52 bg-white border border-gray-100 shadow-xl rounded-lg py-2 overflow-hidden">
+                      <div className="w-56 bg-white border border-gray-100 shadow-xl rounded-lg py-2 overflow-hidden">
                         {item.children!.map((child) => (
                           <Link
                             key={child.id}
                             href={normalizeMenuUrl(child.url)}
                             onClick={() => setActiveDropdownId(null)}
-                            className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A] transition-colors"
+                            className="block px-4 py-2.5 text-[13.5px] font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#32A85A] transition-colors"
                           >
                             {child.label}
                           </Link>
@@ -1492,7 +1492,7 @@ export function MainNav({ menuItems, settings }: MainNavProps) {
                         key={child.id}
                         href={normalizeMenuUrl(child.url)}
                         onClick={() => setMobileOpen(false)}
-                        className="block px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-[#32A85A] hover:bg-emerald-50 rounded"
+                        className="block px-3 py-1.5 text-[13.5px] font-medium text-gray-600 hover:text-[#32A85A] hover:bg-emerald-50 rounded"
                       >
                         {child.label}
                       </Link>

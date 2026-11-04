@@ -10,7 +10,7 @@ export function TripBreadcrumb({ trip }: TripHeaderProps) {
   const regionName = trip.destination?.name || "Himalayan Region";
 
   return (
-    <nav className="flex items-center gap-2 text-xs font-poppins text-gray-500 overflow-x-auto pb-1">
+    <nav className="flex items-center gap-2 text-[13.5px] font-poppins text-gray-500 overflow-x-auto pb-1">
       <Link href="/" className="hover:text-[#32A85A] transition-colors shrink-0">
         Home
       </Link>
@@ -45,7 +45,7 @@ export function TripTitleSection({ trip }: TripHeaderProps) {
         <div className="flex items-center">
           <a
             href="#reviews"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF9500] hover:text-[#E08500] transition-colors"
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#FF9500] hover:text-[#E08500] transition-colors"
           >
             <Star className="w-3.5 h-3.5 fill-[#FF9500]" />
             <span>{avgRating} / 5</span>

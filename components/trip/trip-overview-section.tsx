@@ -55,7 +55,7 @@ export function TripOverviewSection({
             </h3>
           </div>
 
-          <div className="prose prose-slate max-w-none text-gray-700 leading-relaxed text-[14px] sm:text-[15px]">
+          <div className="prose prose-slate max-w-none text-gray-700 leading-relaxed text-[15px] sm:text-[16px]">
             {hasOverview && (
               <div
                 dangerouslySetInnerHTML={{ __html: tripOverview || "" }}
@@ -76,7 +76,7 @@ export function TripOverviewSection({
             <button
               type="button"
               onClick={() => setShowMoreOverview(!showMoreOverview)}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#00456C] hover:text-[#32A85A] transition-colors pt-1"
+              className="inline-flex items-center gap-1.5 text-[13.5px] sm:text-[14.5px] font-bold text-[#00456C] hover:text-[#32A85A] transition-colors pt-1"
             >
               <span>{showMoreOverview ? "Read Less" : "Read More"}</span>
               {showMoreOverview ? (
@@ -108,7 +108,7 @@ export function TripOverviewSection({
                 className="flex items-start gap-2.5 py-0.5"
               >
                 <div className="w-2 h-2 rounded-full bg-[#32A85A] mt-2 shrink-0" />
-                <p className="text-[13px] sm:text-sm text-gray-700 leading-relaxed">
+                <p className="text-[14.5px] sm:text-[15.5px] text-gray-700 leading-relaxed">
                   {highlight}
                 </p>
               </div>
@@ -119,7 +119,7 @@ export function TripOverviewSection({
             <button
               type="button"
               onClick={() => setShowAllHighlights(!showAllHighlights)}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#00456C] hover:text-[#32A85A] transition-colors pt-1"
+              className="inline-flex items-center gap-1.5 text-[13.5px] sm:text-[14.5px] font-bold text-[#00456C] hover:text-[#32A85A] transition-colors pt-1"
             >
               <span>{showAllHighlights ? "Show Less" : `View More (${highlightList.length - HIGHLIGHTS_INITIAL_LIMIT})`}</span>
               {showAllHighlights ? (
@@ -142,7 +142,7 @@ export function TripOverviewSection({
             </h3>
           </div>
 
-          <div className="p-5 sm:p-6 rounded-2xl bg-[#F0F7FA] border border-[#D0E6F0] text-gray-800 text-sm sm:text-[15px] leading-relaxed prose prose-slate max-w-none shadow-xs">
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#F0F7FA] border border-[#D0E6F0] text-gray-800 text-[15px] sm:text-[16px] leading-relaxed prose prose-slate max-w-none shadow-xs">
             <div
               dangerouslySetInnerHTML={{ __html: tripBriefing || "" }}
             />
