@@ -395,7 +395,7 @@ export interface HomeData {
 function getApiUrl(endpoint: string): string {
   let base = (
     process.env.NEXT_PUBLIC_API_URL ||
-    "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"
+    "https://api.universehimalayan.com/api"
   ).trim().replace(/\/+$/, "");
 
   // If base doesn't end with /api, ensure it's not missing

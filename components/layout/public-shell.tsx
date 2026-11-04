@@ -34,12 +34,12 @@ export function PublicShell({
     // If settings or menus were empty from SSR (due to Vercel 403), fetch in browser
     if (!settings.site_logo || !headerMenu || headerMenu.length <= 1) {
       Promise.allSettled([
-        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"}/settings/public`).then(r => r.json()),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"}/menus/header`).then(r => r.json()),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"}/menus/company`).then(r => r.json()),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"}/menus/activities`).then(r => r.json()),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"}/menus/nepal-trekking`).then(r => r.json()),
-        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://project.webcreationnepal.com/universe-himalayan-backend/public/api"}/menus/top-seller-trips`).then(r => r.json()),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.universehimalayan.com/api"}/settings/public`).then(r => r.json()),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.universehimalayan.com/api"}/menus/header`).then(r => r.json()),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.universehimalayan.com/api"}/menus/company`).then(r => r.json()),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.universehimalayan.com/api"}/menus/activities`).then(r => r.json()),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.universehimalayan.com/api"}/menus/nepal-trekking`).then(r => r.json()),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.universehimalayan.com/api"}/menus/top-seller-trips`).then(r => r.json()),
       ]).then(([setRes, menuRes, compRes, actRes, trekRes, topRes]) => {
         if (setRes.status === "fulfilled" && setRes.value?.data) {
           const raw = setRes.value.data;
