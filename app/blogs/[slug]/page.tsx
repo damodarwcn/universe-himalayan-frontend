@@ -72,9 +72,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     : [];
 
   return (
-    <div className="bg-[#F2FAFF] font-poppins text-[#172B3A] antialiased min-h-screen">
+    <div className="bg-white font-poppins text-[#172B3A] antialiased min-h-screen">
       <JsonLd data={schema} />
-      <ArticleDetailClient initialArticle={article} slug={slug} related={related} />
+      <ArticleDetailClient initialArticle={article} slug={slug} related={related} settings={settings} />
     </div>
   );
 }
