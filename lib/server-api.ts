@@ -104,8 +104,15 @@ export interface TripGroupSizeItem {
   name: string;
   min_pax?: number;
   max_pax?: number;
-  price?: number;
-  pivot?: { price?: number };
+  min_size?: number;
+  max_size?: number;
+  sort_order?: number;
+  price?: number | string;
+  pivot?: {
+    trip_id?: number;
+    group_size_id?: number;
+    price?: number | string;
+  };
 }
 
 export interface TripDepartureItem {

@@ -32,8 +32,31 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
 
+  const groupSizes = (trip.group_sizes || trip.groupSizes || []).slice().sort((a, b) => {
+    if (a.sort_order !== undefined && b.sort_order !== undefined && a.sort_order !== b.sort_order) {
+      return a.sort_order - b.sort_order;
+    }
+    const minA = a.min_size ?? a.min_pax ?? 0;
+    const minB = b.min_size ?? b.min_pax ?? 0;
+    return minA - minB;
+  });
+
+  // Find applicable group size tier based on current traveler count
+  const matchedTier = groupSizes.find((gs) => {
+    const min = gs.min_size ?? gs.min_pax;
+    const max = gs.max_size ?? gs.max_pax;
+    if (min !== undefined && max !== undefined) {
+      return travelers >= min && travelers <= max;
+    }
+    if (min !== undefined) return travelers >= min;
+    return false;
+  });
+
+  const tierPrice = matchedTier ? Number(matchedTier.pivot?.price ?? matchedTier.price ?? 0) : 0;
+  const applicablePerPersonPrice = tierPrice > 0 ? tierPrice : finalPerPersonPrice;
+
   const addonsTotalPerPerson = selectedAddons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
-  const baseTotal = finalPerPersonPrice * travelers;
+  const baseTotal = applicablePerPersonPrice * travelers;
   const addonsTotal = addonsTotalPerPerson * travelers;
   const totalPrice = baseTotal + addonsTotal;
 
@@ -116,35 +139,58 @@ export function TripBookingCard({ trip, selectedAddons = [] }: TripBookingCardPr
       </div>
 
       {/* We offer group price Toggle Box */}
-      <div className="rounded-xl border border-gray-200 overflow-hidden bg-gray-50/50">
-        <button
-          type="button"
-          onClick={() => setShowGroupPrice(!showGroupPrice)}
-          className="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold text-gray-800 hover:bg-gray-100/70 transition-colors"
-        >
-          <span>We offer group price</span>
-          <span className="text-[#F05A22] text-base font-bold">
-            {showGroupPrice ? "−" : "+"}
-          </span>
-        </button>
+      {groupSizes.length > 0 && (
+        <div className="rounded-xl border border-gray-200 overflow-hidden bg-gray-50/50">
+          <button
+            type="button"
+            onClick={() => setShowGroupPrice(!showGroupPrice)}
+            className="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold text-gray-800 hover:bg-gray-100/70 transition-colors"
+          >
+            <span>We offer group price</span>
+            <span className="text-[#F05A22] text-base font-bold">
+              {showGroupPrice ? "−" : "+"}
+            </span>
+          </button>
 
-        {showGroupPrice && (
-          <div className="p-3.5 bg-white border-t border-gray-200 text-[13.5px] space-y-2">
-            <div className="flex justify-between py-1 border-b border-gray-100">
-              <span className="text-gray-600">1 - 2 Persons:</span>
-              <span className="font-bold text-gray-900">US${finalPerPersonPrice.toLocaleString()} / person</span>
+          {showGroupPrice && (
+            <div className="p-3.5 bg-white border-t border-gray-200 text-[13.5px] space-y-2">
+              {groupSizes.map((gs, idx) => {
+                const rawPrice = Number(gs.pivot?.price ?? gs.price ?? 0);
+                const displayPrice = rawPrice > 0 ? rawPrice : finalPerPersonPrice;
+                const isFirst = idx === 0;
+                const isLast = idx === groupSizes.length - 1;
+                const isCurrent = matchedTier?.id === gs.id;
+                const rawName = (gs.name || "").trim();
+                const displayName = rawName.endsWith(":") ? rawName : `${rawName}:`;
+
+                return (
+                  <div
+                    key={gs.id || idx}
+                    className={`flex justify-between py-1 transition-colors ${
+                      !isLast ? "border-b border-gray-100" : ""
+                    } ${isCurrent ? "font-semibold text-gray-900" : ""}`}
+                  >
+                    <span className={isCurrent ? "text-[#00456C] font-semibold" : "text-gray-600"}>
+                      {displayName}
+                    </span>
+                    <span
+                      className={`font-bold ${
+                        isCurrent
+                          ? "text-[#00456C]"
+                          : isFirst
+                          ? "text-gray-900"
+                          : "text-[#32A85A]"
+                      }`}
+                    >
+                      US${displayPrice.toLocaleString()} / person
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-            <div className="flex justify-between py-1 border-b border-gray-100">
-              <span className="text-gray-600">3 - 5 Persons:</span>
-              <span className="font-bold text-[#32A85A]">US${Math.round(finalPerPersonPrice * 0.94).toLocaleString()} / person</span>
-            </div>
-            <div className="flex justify-between py-1">
-              <span className="text-gray-600">6+ Persons:</span>
-              <span className="font-bold text-[#32A85A]">US${Math.round(finalPerPersonPrice * 0.88).toLocaleString()} / person</span>
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* Departure Date Picker */}
       <div className="space-y-1.5">
