@@ -18,7 +18,7 @@ import { ImageUpload } from "@/components/admin/image-upload";
 import { TextEditor } from "@/components/admin/text-editor";
 import {
   Save, ArrowLeft, Plus, Trash2, Info, MapPin, FileText,
-  Map, Calendar, Image, Video, Users, Package, Star,
+  Map as MapIcon, Calendar, Image, Video, Users, Package, Star,
   Link, Settings, Sparkles, HelpCircle, MessageSquareQuote,
   Search, CheckSquare, Square, X, Check, Filter, FolderPlus,
   ChevronDown
@@ -245,7 +245,17 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         itineraries: (data.itineraries as TripData["itineraries"]) || [],
         essentials: (data.essentials as TripData["essentials"]) || [],
         departures: (data.departures as TripData["departures"]) || [],
-        group_size_prices: (data.group_size_prices as TripData["group_size_prices"]) || [],
+        group_size_prices: Array.from(
+          ((data.group_size_prices as Array<{ group_size_id: string | number; price: string | number }>) || [])
+            .reduce((map, g) => {
+              const gid = String(g.group_size_id);
+              if (gid && gid !== "undefined" && gid !== "null") {
+                map.set(gid, { group_size_id: gid, price: String(g.price ?? "") });
+              }
+              return map;
+            }, new Map<string, { group_size_id: string; price: string }>())
+            .values()
+        ),
         equipment_ids: (data.equipment_ids as number[])?.map(String) || [],
         team_member_ids: (data.team_member_ids as number[])?.map(String) || [],
         activity_preference_ids: (data.activity_preference_ids as number[])?.map(String) || [],
@@ -292,7 +302,17 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
         similar_trip_ids: trip.similar_trip_ids.map(Number),
         faq_ids: trip.faq_ids.map(Number),
         testimonial_ids: trip.testimonial_ids.map(Number),
-        group_size_prices: trip.group_size_prices,
+        group_size_prices: Array.from(
+          trip.group_size_prices
+            .reduce((map, g) => {
+              const gid = Number(g.group_size_id);
+              if (gid && !isNaN(gid)) {
+                map.set(gid, { group_size_id: gid, price: Number(g.price) || 0 });
+              }
+              return map;
+            }, new Map<number, { group_size_id: number; price: number }>())
+            .values()
+        ),
         trip_images: trip.trip_images.filter(Boolean),
         images: trip.trip_images.filter(Boolean),
       };
@@ -617,7 +637,7 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
           <TabsTrigger value="info"><Info className="h-3.5 w-3.5 mr-1" /> Info</TabsTrigger>
           <TabsTrigger value="facts"><FileText className="h-3.5 w-3.5 mr-1" /> Facts</TabsTrigger>
           <TabsTrigger value="details"><Settings className="h-3.5 w-3.5 mr-1" /> Details</TabsTrigger>
-          <TabsTrigger value="maps"><Map className="h-3.5 w-3.5 mr-1" /> Maps</TabsTrigger>
+          <TabsTrigger value="maps"><MapIcon className="h-3.5 w-3.5 mr-1" /> Maps</TabsTrigger>
           <TabsTrigger value="itinerary"><MapPin className="h-3.5 w-3.5 mr-1" /> Itinerary</TabsTrigger>
           <TabsTrigger value="images"><Image className="h-3.5 w-3.5 mr-1" /> Images</TabsTrigger>
           <TabsTrigger value="videos"><Video className="h-3.5 w-3.5 mr-1" /> Videos</TabsTrigger>
@@ -972,17 +992,20 @@ export default function TripCreatePage({ params }: { params: Promise<{ id?: stri
             <CardHeader><CardTitle>Group Size Prices</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {groupSizes.map((gs) => {
-                const existing = trip.group_size_prices.find((g) => g.group_size_id === String(gs.id));
+                const existing = trip.group_size_prices.find((g) => String(g.group_size_id) === String(gs.id));
                 return (
                   <div key={gs.id} className="flex items-center gap-3">
                     <span className="text-sm font-medium w-32">{gs.name}</span>
                     <Input
                       type="number"
                       placeholder="Price"
-                      value={existing?.price || ""}
+                      value={existing?.price ?? ""}
                       onChange={(e) => {
-                        const updated = trip.group_size_prices.filter((g) => g.group_size_id !== String(gs.id));
-                        if (e.target.value) updated.push({ group_size_id: String(gs.id), price: e.target.value });
+                        const val = e.target.value;
+                        const updated = trip.group_size_prices.filter((g) => String(g.group_size_id) !== String(gs.id));
+                        if (val !== "") {
+                          updated.push({ group_size_id: String(gs.id), price: val });
+                        }
                         setTrip({ ...trip, group_size_prices: updated });
                       }}
                       className="w-40"
