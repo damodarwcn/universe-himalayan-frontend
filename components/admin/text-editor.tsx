@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Underline } from "@tiptap/extension-underline";
@@ -125,6 +125,15 @@ export function TextEditor({
       },
     },
   });
+
+  // Keep Tiptap content synced when value changes externally (e.g., opening Edit modal)
+  useEffect(() => {
+    if (!editor) return;
+    const nextContent = value || "";
+    if (nextContent !== editor.getHTML()) {
+      editor.commands.setContent(nextContent, { emitUpdate: false });
+    }
+  }, [editor, value]);
 
   const setLink = useCallback(() => {
     if (!editor) return;
